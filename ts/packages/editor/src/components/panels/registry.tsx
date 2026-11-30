@@ -9,9 +9,11 @@ import { PalettePanel } from './PalettePanel.js';
 import { PartProperties } from './PartProperties.js';
 import { PartsPanel } from './PartsPanel.js';
 import { PreviewPanel } from './PreviewPanel.js';
+import { RegionsPanel } from './RegionsPanel.js';
 import { SourceEditor } from './SourceEditor.js';
 import { TimelinePanel } from './TimelinePanel.js';
 import type { PaletteTargetInfo } from '../../lib/derived-model.js';
+import type { RegionSummary } from '../../lib/region-view.js';
 import { filePanelPath, type PanelId } from '../../lib/panels.js';
 import { fileText, manifestText, mergeGeometries } from '../../lib/source-ops.js';
 import type { LoadedSource } from '../../lib/types.js';
@@ -61,11 +63,17 @@ export interface EditorPanelContext {
   previewToolDisabled: Partial<Record<PreviewTool, string>>;
   gizmoVis: GizmoVisibility;
   showGrid: boolean;
+  // SPEC §7.13: the region view's on/off, the model's regions, and the
+  // geometry drawn in their colours while it is on (undefined while off).
+  showRegions: boolean;
+  regions: readonly RegionSummary[];
+  regionGeometry: Geometry | undefined;
   framingKey: number;
   activeColorIndex: number;
   onSetPreviewTool: (tool: PreviewTool) => void;
   onToggleGizmo: (kind: keyof GizmoVisibility) => void;
   onToggleGrid: () => void;
+  onToggleRegions: () => void;
   onChangeViewMode: (mode: ViewMode) => void;
   onPickColor: (index: number) => void;
   onOpenPath: (path: string) => void;
@@ -126,10 +134,12 @@ export function renderEditorPanel(
         fill: true,
         body: (
           <PreviewPanel
-            geometry={ctx.viewGeometry}
+            // The region view's geometry carries one palette for every
+            // part, so the per-part palettes are dropped while it is on.
+            geometry={ctx.regionGeometry ?? ctx.viewGeometry}
             manifest={manifest}
             animManifest={ctx.animManifest}
-            partPalettes={ctx.partPalettes}
+            partPalettes={ctx.regionGeometry === undefined ? ctx.partPalettes : undefined}
             stripPalette={stripPalette}
             activeColorIndex={ctx.activeColorIndex}
             viewMode={ctx.effectiveViewMode}
@@ -139,6 +149,7 @@ export function renderEditorPanel(
             toolDisabled={ctx.previewToolDisabled}
             gizmos={ctx.gizmoVis}
             showGrid={ctx.showGrid}
+            showRegions={ctx.showRegions}
             hiddenParts={partEdits.hiddenParts}
             selectedPart={ctx.effectiveSelectedPart}
             manifestEditsDisabled={ctx.manifestParseError !== null}
@@ -147,6 +158,7 @@ export function renderEditorPanel(
             onSetTool={ctx.onSetPreviewTool}
             onToggleGizmo={ctx.onToggleGizmo}
             onToggleGrid={ctx.onToggleGrid}
+            onToggleRegions={ctx.onToggleRegions}
             onChangeViewMode={ctx.onChangeViewMode}
             onSelectPart={partEdits.setSelectedPartName}
             onPickColor={ctx.onPickColor}
@@ -343,6 +355,18 @@ export function renderEditorPanel(
               Select a part to edit its properties.
             </p>
           ),
+      };
+    case 'regions':
+      return {
+        title,
+        body: (
+          <RegionsPanel
+            geometry={ctx.viewGeometry}
+            regions={ctx.regions}
+            showRegions={ctx.showRegions}
+            onToggleRegions={ctx.onToggleRegions}
+          />
+        ),
       };
     case 'palette': {
       // paletteTarget is defined whenever a source is, and already

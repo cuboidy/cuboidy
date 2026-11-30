@@ -448,3 +448,24 @@ test('open boundaries are toggled at model and part scope', async ({ page }) => 
   await openTab(page, 'Console');
   await expect(page.locator('.console-entry.error')).toHaveCount(0);
 });
+
+// SPEC §7.13 — the region view. While cells are drawn in region colours the
+// voxel tools are locked: a stroke would paint a palette index the user
+// cannot see.
+test('the region view recolours the preview and locks the voxel tools', async ({ page }) => {
+  await loadFolder(page, MULTIFILE);
+  await openTab(page, 'Regions');
+  await expect(page.getByText('No part has regions yet.')).toBeVisible();
+
+  const paint = page.getByRole('button', { name: 'Paint voxels' });
+  await expect(paint).toBeEnabled();
+  await page.getByRole('button', { name: 'Colour the model by region' }).click();
+  await expect(page.getByLabel('Colour the preview by region')).toBeChecked();
+  await expect(paint).toBeDisabled();
+
+  await page.getByLabel('Colour the preview by region').uncheck();
+  await expect(paint).toBeEnabled();
+
+  await openTab(page, 'Console');
+  await expect(page.locator('.console-entry.error')).toHaveCount(0);
+});
