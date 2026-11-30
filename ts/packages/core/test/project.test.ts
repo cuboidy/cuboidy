@@ -22,6 +22,7 @@ describe('projectFilePaths', () => {
     expect(projectFilePaths(null)).toEqual({
       geometry: ['voxels.json'],
       animations: [],
+      palettes: [],
     });
   });
 
@@ -35,7 +36,26 @@ describe('projectFilePaths', () => {
     expect(projectFilePaths(m)).toEqual({
       geometry: ['body.json', 'gear/hat.json'],
       animations: ['anims/walk.json'],
+      palettes: [],
     });
+  });
+
+  // §6.1 / §6.13: a palette the manifest writes is visible from the
+  // manifest alone, so round one reads it. Leaving it out made every staged
+  // loader report `"palette": "colors.json"` as missing.
+  it("lists the palettes the manifest writes: its default and an inline part's own", () => {
+    const shape = { size: [1, 1, 1], voxels: [['0']] };
+    const m = manifest({
+      name: 'm',
+      palette: './colors.json',
+      parts: [
+        { name: 'a', geometry: shape },
+        { name: 'b', geometry: { ...shape, palette: 'skins/b.json' } },
+        { name: 'c', geometry: { ...shape, palette: 'colors.json' } },
+        { name: 'd', geometry: { ...shape, palette: ['#fff'] } },
+      ],
+    });
+    expect(projectFilePaths(m).palettes).toEqual(['colors.json', 'skins/b.json']);
   });
 });
 

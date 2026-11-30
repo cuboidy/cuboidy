@@ -11,7 +11,8 @@
 //
 //   1  read <dir>/cuboidy.json                 — absent is `missing` (§11.5)
 //   2  ParseManifestText                       — stop here if it fails
-//   3  ProjectFilePaths(manifest)              — §6.9 geometry + §6.3 animation
+//   3  ProjectFilePaths(manifest)              — §6.9 geometry, §6.1/§6.13
+//                                                palette and §6.3 animation
 //                                                refs, already §8-normalised
 //   4  read all of those into the map
 //   5  ResolveGeometries(manifest, files)      — parse round one
@@ -79,6 +80,7 @@ public static class PackageLoader
         // Round one: everything the manifest names directly.
         ProjectPaths paths = Project.ProjectFilePaths(manifest);
         foreach (string reference in paths.Geometry) Stage(directory, reference, files);
+        foreach (string reference in paths.Palettes) Stage(directory, reference, files);
         foreach (string reference in paths.Animations) Stage(directory, reference, files);
 
         // Round two: the §7.4 palette references, which only became visible

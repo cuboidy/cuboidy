@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
+using System.Linq;
 
 namespace Cuboidy.Tests;
 
@@ -17,6 +19,23 @@ internal static class TestPaths
     public static string FixturesDir => Path.Combine(RepoRoot, "fixtures");
 
     public static string ModelsDir => Path.Combine(RepoRoot, "models");
+
+    // The packages `parity/` holds a section for, labelled as
+    // `dump-parity.ts` labels them: every model by name, then every positive
+    // fixture (`fixtures/resolves/`) as `resolves/<name>`. Ordinal order.
+    public static IEnumerable<(string Label, string Dir)> ParityPackages()
+    {
+        foreach (string dir in Directory.GetDirectories(ModelsDir).OrderBy(d => d, StringComparer.Ordinal))
+        {
+            yield return (Path.GetFileName(dir), dir);
+        }
+
+        string resolves = Path.Combine(FixturesDir, "resolves");
+        foreach (string dir in Directory.GetDirectories(resolves).OrderBy(d => d, StringComparer.Ordinal))
+        {
+            yield return ($"resolves/{Path.GetFileName(dir)}", dir);
+        }
+    }
 
     private static string FindRepoRoot()
     {

@@ -1,6 +1,6 @@
-"""The shared negative corpus, `fixtures/`: every document reports the §11.2
-code its directory is named after, and every `project/` package does not
-resolve. The cross-implementation contract; passing it is what "an
+"""The shared corpus, `fixtures/`: every document reports the §11.2 code its
+directory is named after, every `project/` package does not resolve, and
+every `resolves/` package does -- read off disk by `load` itself. The cross-implementation contract; passing it is what "an
 implementation exists" means here.
 
 The kinds are DISCOVERED from the directory, as in the TypeScript test
@@ -20,7 +20,7 @@ DOCUMENT_READERS = {
     "manifest": parse_manifest_text,
     "palette": parse_palette_file_text,
 }
-PACKAGE_KINDS = {"project"}
+PACKAGE_KINDS = {"project", "resolves"}
 
 
 def _read(path):
@@ -69,6 +69,30 @@ class FixtureTests(unittest.TestCase):
                     self.assertTrue(r.value.project.complete, f"{where}: every file it names was read")
                 packages += 1
         self.assertGreater(packages, 0)
+
+    def test_every_resolving_package_loads_whole_through_the_loader(self):
+        # Through `load`, never a map of every file in the directory: the
+        # staged reader decides what to read, and a manifest's own
+        # `"palette": "colors.json"` went unread by it.
+        root = os.path.join(FIXTURES_DIR, "resolves")
+        names = sorted(os.listdir(root))
+        self.assertTrue(names)
+        for name in names:
+            with self.subTest(fixture=f"fixtures/resolves/{name}"):
+                r = CuboidyModel.load(os.path.join(root, name))
+                self.assertTrue(r.ok, r.message)
+                self.assertEqual(r.value.project.diagnostics, ())
+                self.assertTrue(r.value.resolved)
+
+    def test_a_manifest_palette_file_colours_the_inline_parts_that_take_it(self):
+        # §6.13, both routes: `body` takes the manifest's `colors.json`, `cap`
+        # names its own `skins/cap.json`.
+        parts = CuboidyModel.load(os.path.join(FIXTURES_DIR, "resolves", "manifest-palette")).value.project.parts
+        rgba = lambda rp: [(e.color.r, e.color.g, e.color.b, e.color.a) for e in rp.palette]
+        self.assertEqual(rgba(parts["body"]), [(0xC0, 0x39, 0x2B, 255), (0x7F, 0x8C, 0x8D, 255)])
+        self.assertEqual(parts["body"].palette[1].material.metallic, 1)
+        self.assertEqual(parts["body"].palette[1].material.roughness, 0.3)
+        self.assertEqual(rgba(parts["cap"]), [(0x2E, 0x86, 0xDE, 255)])
 
     def test_an_ambiguous_name_binds_to_nothing(self):
         # §11.6: a runtime that bound one of two candidate shapes would make

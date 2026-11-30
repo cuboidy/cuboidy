@@ -1,8 +1,9 @@
 # Cuboidy Test Fixtures
 
-Shared negative fixtures for all Cuboidy implementations (TS, C#, ...).
-Each subdirectory is named after a structural diagnostic code from `SPEC.md`
-§11; every file inside that subdirectory must fail with that code.
+Shared fixtures for all Cuboidy implementations (TS, C#, Python, ...).
+Most are negative: each subdirectory is named after a structural diagnostic
+code from `SPEC.md` §11, and every file inside that subdirectory must fail
+with that code. `resolves/` is the exception — packages that must load.
 
 Every file kind is JSON, so a fixture only fails structurally — a malformed
 *document* is the JSON parser's business and needs no shared fixture. Each
@@ -137,6 +138,12 @@ fixtures/
     └── missing/
         └── part-in-no-file/           a manifest part that no listed file
                                        defines
+└── resolves/                          packages that MUST load (no code level)
+    └── manifest-palette/              §6.1 / §6.13: the manifest names its own
+                                       palette file, `colors.json`, for inline
+                                       parts, and one inline part names
+                                       another, `skins/cap.json`. Neither is
+                                       referenced by any geometry file
 ```
 
 ### `project/` fixtures are packages, not documents
@@ -174,6 +181,25 @@ and cannot: a name defined twice leaves the part unbound, so the `duplicate`
 finding necessarily arrives with a `missing` one behind it and an `unknown`
 for each now-unused definition. The directory names the CAUSE, and the check
 is that the named code is among the findings — not that it is the only one.
+
+### `resolves/` fixtures must load
+
+A positive package: `fixtures/resolves/<descriptor>/`, a `cuboidy.json` and
+whatever it names. It must load **through the implementation's own
+directory loader** — the staged reader that decides which files to read —
+with no diagnostic, every part bound, and (in the reference) a clean
+`--strict` lint. Handing the resolver every file in the directory, as the
+`project/` check does, would defeat the point: a file the loader never
+knew to read would resolve anyway.
+
+`parity/` (`csharp/Cuboidy.Tests/parity/`) carries a section for each one,
+labelled `resolves/<descriptor>`, beside the models', so the implementations
+must also agree on its transforms, faces and colours.
+
+`manifest-palette/` is why the kind exists. Every implementation's loader
+read the geometry list, the parts' files, the animations and the palette
+files named *inside* geometry files — and not a palette the manifest names
+itself, so all three reported `"palette": "colors.json"` as `missing`.
 
 ## Cross-implementation parity
 

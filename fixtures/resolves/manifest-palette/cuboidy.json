@@ -1,0 +1,25 @@
+{
+  "name": "manifest-palette",
+  "palette": "colors.json",
+  "parts": [
+    {
+      "name": "body",
+      "geometry": {
+        "size": [3, 1, 1],
+        "pivot": { "pos": [1.5, 0, 0.5] },
+        "voxels": [["010"]]
+      }
+    },
+    {
+      "name": "cap",
+      "parent": "body",
+      "position": [0, 1, 0],
+      "geometry": {
+        "size": [1, 1, 1],
+        "pivot": { "pos": [0.5, 0, 0.5] },
+        "palette": "skins/cap.json",
+        "voxels": [["0"]]
+      }
+    }
+  ]
+}

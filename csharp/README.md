@@ -80,10 +80,12 @@ of them pass every test written under `en-US`.
 
 - **`fixtures/`** — the negative corpus. 65 documents, each reporting the
   §11.2 code its directory is named after, plus two packages that must not
-  resolve (§11.6).
+  resolve (§11.6). And `fixtures/resolves/`, packages that must: read off
+  disk by `PackageLoader`, they load clean and fully resolved.
 - **`models/`** — the positive half. All nine load clean and fully resolved.
 - **`parity/runtime.txt`** and **`parity/mesh.txt`** — `cuboidy-query`'s own
-  output over every model, every clip, and 27 sample times per clip
+  output over every model and every `fixtures/resolves/` package, every
+  clip, and 27 sample times per clip
   (`k·duration/24` for `k = -1 … 25`). The rig lines are compared as parsed
   doubles with a 2e-6 tolerance; the mesh lines exactly. Regenerate with
   `npm run -w @cuboidy/core dump:parity`.

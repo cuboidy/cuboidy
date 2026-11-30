@@ -72,6 +72,48 @@ public class ProjectFixtureTests
         Assert.That(p.Parts["head"].Source, Is.EqualTo(new PartSource("a.json", "head")));
     }
 
+    // `fixtures/resolves/` is the positive side: packages that must load, read
+    // off disk by `PackageLoader` itself. A map holding every file in the
+    // directory would resolve them whether or not the loader knew to read
+    // each one, which is how a manifest's own `"palette": "colors.json"` came
+    // to be reported `missing` here while it resolved everywhere else.
+    [Test]
+    public void EveryResolvingFixtureLoadsWholeThroughTheLoader()
+    {
+        string root = Path.Combine(TestPaths.FixturesDir, "resolves");
+        string[] packages = Directory.GetDirectories(root);
+        Assert.That(packages, Is.Not.Empty);
+
+        foreach (string dir in packages)
+        {
+            Result<CuboidyPackage> r = PackageLoader.LoadDirectory(dir);
+            Assert.That(r.Ok, Is.True, () => $"{dir}: {r.Message}");
+            ResolvedProject p = r.Value.Project;
+            Assert.That(p.Diagnostics.Select(d => $"{d.File}: {d.Diag.Message}"), Is.Empty, dir);
+            Assert.That(p.Resolved, Is.True, dir);
+        }
+    }
+
+    [Test]
+    public void AManifestPaletteFileColoursTheInlinePartsThatTakeIt()
+    {
+        // §6.13's scoping, both routes: `body` declares no palette and takes
+        // the manifest's `colors.json`; `cap` names its own `skins/cap.json`.
+        string dir = Path.Combine(TestPaths.FixturesDir, "resolves", "manifest-palette");
+        ResolvedProject p = PackageLoader.LoadDirectory(dir).Value.Project;
+
+        Assert.That(p.Parts["body"].Palette.Select(e => e.Color), Is.EqualTo(new[]
+        {
+            new Color(0xc0, 0x39, 0x2b, 0xff),
+            new Color(0x7f, 0x8c, 0x8d, 0xff),
+        }));
+        Assert.That(p.Parts["body"].Palette[1].Material, Is.EqualTo(new Material(1, 0.3, 0)));
+        Assert.That(p.Parts["cap"].Palette.Select(e => e.Color), Is.EqualTo(new[]
+        {
+            new Color(0x2e, 0x86, 0xde, 0xff),
+        }));
+    }
+
     [Test]
     public void TheProjectCorpusIsTwoPackages()
     {

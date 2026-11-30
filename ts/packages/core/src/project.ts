@@ -41,6 +41,11 @@ export interface ProjectPaths {
   // Normalized §6.3 external animation refs (deduped — two clips may
   // share one file).
   animations: string[];
+  // The palette files the MANIFEST names (deduped): its §6.1 default for
+  // inline parts, and any inline part's own §6.13 reference. Visible from
+  // the manifest alone, so they belong to round one. A geometry file's §7.4
+  // reference is not here — see palettePathsOf.
+  palettes: string[];
 }
 
 // SPEC §8: a reference resolves relative to **the file that contains it**.
@@ -122,10 +127,34 @@ export function projectFilePaths(manifest: Manifest | null): ProjectPaths {
         .map(normalizeRefPath),
     ),
   ];
-  // NOTE: palettes are absent here on purpose — a §7.4 reference lives
-  // INSIDE a geometry file, so it is only discoverable once those are read.
-  // Callers that stage IO up front do a second round via palettePathsOf().
-  return { geometry, animations };
+  // A palette the manifest writes is read here with everything else it
+  // names. Leaving these out used to make every staged reader — assemble,
+  // lint, the C# and Python loaders — report a §6.1 `"palette":
+  // "colors.json"` as `missing`, while the editor, which hands
+  // resolveProject the whole folder, drew the model fine.
+  //
+  // A §7.4 reference lives INSIDE a geometry file, so it is only
+  // discoverable once those are read: callers that stage IO up front do a
+  // second round via palettePathsOf().
+  return { geometry, animations, palettes: manifestPalettePaths(manifest) };
+}
+
+// SPEC §6.1 + §6.13: the palette references written in the manifest. Each
+// is contained by `cuboidy.json` at the package root, so (§8) the ref as
+// written is already the package-relative path. The model default is listed
+// whether or not an inline part ends up using it, because
+// resolvePartGeometry reads it either way.
+function manifestPalettePaths(manifest: Manifest | null): string[] {
+  if (manifest === null) return [];
+  const refs: string[] = [];
+  if (typeof manifest.palette === 'string') refs.push(manifest.palette);
+  for (const p of manifest.parts) {
+    const g = p.geometry;
+    if (g !== undefined && g.path === undefined && typeof g.palette === 'string') {
+      refs.push(g.palette);
+    }
+  }
+  return [...new Set(refs.map(normalizeRefPath))];
 }
 
 // A manifest part whose shape could not be found. Carries the explanation

@@ -72,10 +72,8 @@ public class MeshParityTests
         int compared = 0;
         var seen = new HashSet<string>(StringComparer.Ordinal);
 
-        foreach (string dir in Directory.GetDirectories(TestPaths.ModelsDir)
-                     .OrderBy(d => d, StringComparer.Ordinal))
+        foreach ((string model, string dir) in TestPaths.ParityPackages())
         {
-            string model = Path.GetFileName(dir);
             CuboidyPackage pkg = PackageLoader.LoadDirectory(dir).Value;
 
             var sections = new List<(string Label, string? Clip, double Time)>

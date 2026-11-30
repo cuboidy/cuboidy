@@ -17,6 +17,7 @@ import unittest
 from cuboidy import CuboidyModel
 
 from .parity_format import (
+    FIXTURES_DIR,
     MODELS_DIR,
     PARITY_DIR,
     compare_line,
@@ -32,8 +33,14 @@ MODELS = ["fox", "herbalist", "knight", "koi", "orrery", "owl", "submersible", "
 
 
 def _models():
+    """Every package `parity/` has a section for, labelled as
+    `dump-parity.ts` labels them: each model by name, then each positive
+    fixture as `resolves/<name>`."""
     for name in sorted(os.listdir(MODELS_DIR)):
         yield name, CuboidyModel.load(os.path.join(MODELS_DIR, name)).value
+    resolves = os.path.join(FIXTURES_DIR, "resolves")
+    for name in sorted(os.listdir(resolves)):
+        yield f"resolves/{name}", CuboidyModel.load(os.path.join(resolves, name)).value
 
 
 class ModelTests(unittest.TestCase):

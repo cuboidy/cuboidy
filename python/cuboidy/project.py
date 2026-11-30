@@ -49,6 +49,11 @@ class ProjectPaths:
     geometry: Tuple[str, ...]
     # §6.3 external animation refs, normalized, deduped.
     animations: Tuple[str, ...]
+    # The palette files the MANIFEST names, normalized, deduped: its §6.1
+    # default for inline parts and any inline part's own §6.13 reference.
+    # Visible from the manifest alone, so they belong to round one; a
+    # geometry file's §7.4 reference is not here (see `palette_paths_of`).
+    palettes: Tuple[str, ...]
 
 
 @dataclass(frozen=True)
@@ -182,14 +187,38 @@ def geometry_paths(manifest: Optional[Manifest]) -> Tuple[str, ...]:
 
 
 def project_file_paths(manifest: Optional[Manifest]) -> ProjectPaths:
-    """The package-relative files a project references, palettes excepted
-    (they live inside geometry files; see `palette_paths_of`)."""
+    """The package-relative files the manifest references: geometry,
+    palettes and animations. A geometry file's own §7.4 palette reference
+    is only visible once that file is read; see `palette_paths_of`."""
     animations: List[str] = []
     if manifest is not None:
         for anim in manifest.animations.values():
             if anim.ref is not None:
                 animations.append(normalize_ref_path(anim.ref))
-    return ProjectPaths(geometry_paths(manifest), tuple(_distinct(animations)))
+    return ProjectPaths(
+        geometry_paths(manifest), tuple(_distinct(animations)), _manifest_palette_paths(manifest)
+    )
+
+
+def _manifest_palette_paths(manifest: Optional[Manifest]) -> Tuple[str, ...]:
+    """SPEC §6.1 + §6.13: the palette references written in the manifest,
+    which at the package root are already package-relative (§8). The model
+    default is listed whether or not an inline part takes it, because
+    `resolve_part_geometry` reads it either way.
+
+    Leaving these out made `load` report a manifest's own
+    `"palette": "colors.json"` as `missing`, as the TypeScript and C# staged
+    readers did, while a whole-directory map resolved it fine."""
+    if manifest is None:
+        return ()
+    refs: List[str] = []
+    if manifest.palette is not None and manifest.palette.ref is not None:
+        refs.append(normalize_ref_path(manifest.palette.ref))
+    for p in manifest.parts:
+        g = p.geometry
+        if g is not None and g.path is None and g.palette is not None and g.palette.ref is not None:
+            refs.append(normalize_ref_path(g.palette.ref))
+    return tuple(_distinct(refs))
 
 
 def _missing(file: str, message: str) -> ProjectDiagnostic:

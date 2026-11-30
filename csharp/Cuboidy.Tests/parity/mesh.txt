@@ -5241,3 +5241,7 @@ mesh-part fan-2 faces=76 opaque-faces=76 opaque-split=ok materials=0.000000:1.00
 mesh-part fan-3 faces=76 opaque-faces=76 opaque-split=ok materials=0.000000:1.000000:0.000000:o
 mesh-part fan-4 faces=76 opaque-faces=76 opaque-split=ok materials=0.000000:1.000000:0.000000:o
 mesh-part fan-5 faces=76 opaque-faces=76 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/manifest-palette rest
+mesh faces=20 digest=956472cb
+mesh-part body faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o,1.000000:0.300000:0.000000:o
+mesh-part cap faces=6 opaque-faces=6 opaque-split=ok materials=0.000000:1.000000:0.000000:o

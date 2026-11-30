@@ -7,6 +7,8 @@ import { parseManifest } from '../src/manifest.js';
 import { parsePaletteFile } from '../src/palette-file.js';
 import { resolveProject } from '../src/project.js';
 import { lintProject } from '../src/lint/project-lint.js';
+import { loadAndAssemble } from '../src/cli/assemble.js';
+import { runLint } from '../src/cli/lint-runner.js';
 import type { Result } from '../src/result.js';
 import { readFixtureJson } from './helpers/fixtures.js';
 
@@ -34,16 +36,22 @@ const REPO_ROOT = resolve(
  * `cuboidy.json` and whatever it names. §11.6 was the only part of the port
  * scope with no shared fixture at all, which is how the two implementations
  * came to be pointed at different answers for it in prose.
+ *
+ * `resolves` is the one POSITIVE kind: packages that must load, through the
+ * same staged reader the CLIs use, and lint clean. There is no code level —
+ * `fixtures/resolves/<descriptor>/` — because there is no code to report.
  */
 type KindCheck =
   | { shape: 'document'; parse: (json: unknown) => Result<unknown> }
-  | { shape: 'package' };
+  | { shape: 'package' }
+  | { shape: 'resolving package' };
 
 const KINDS: Record<string, KindCheck> = {
   geometry: { shape: 'document', parse: parseGeometry },
   manifest: { shape: 'document', parse: parseManifest },
   palette: { shape: 'document', parse: parsePaletteFile },
   project: { shape: 'package' },
+  resolves: { shape: 'resolving package' },
 };
 
 async function kinds(): Promise<string[]> {
@@ -106,6 +114,23 @@ async function checkPackageFixture(
   ).toContain(code);
 }
 
+// A positive package is read OFF DISK, through `loadAndAssemble` and
+// `runLint`, never by handing every file in the directory to resolveProject.
+// That is the point: the staged reader decides which files to read, and a
+// manifest's own `"palette": "colors.json"` went unread by it — in all three
+// implementations — while a whole-directory map resolved it fine.
+async function checkResolvingFixture(name: string): Promise<void> {
+  const dir = join(REPO_ROOT, 'fixtures', 'resolves', name);
+  const where = `resolves/${name}`;
+  const loaded = await loadAndAssemble(dir);
+  expect(loaded.ok, `${where}: ${loaded.ok ? '' : loaded.message}`).toBe(true);
+  const lint = await runLint(dir, { strict: true });
+  expect(
+    lint.diagnostics.map((d) => `${d.diag.code}: ${d.diag.message}`),
+    `${where} must lint clean`,
+  ).toEqual([]);
+}
+
 describe('fixtures parity', () => {
   it('every fixture kind has a reader', async () => {
     const found = await kinds();
@@ -126,6 +151,13 @@ describe('fixtures parity', () => {
       const root = join(REPO_ROOT, 'fixtures', kind);
       const codeDirs = await readdir(root);
       expect(codeDirs.length, `fixtures/${kind} is empty`).toBeGreaterThan(0);
+      if (check.shape === 'resolving package') {
+        for (const name of codeDirs) {
+          await checkResolvingFixture(name);
+          checked += 1;
+        }
+        continue;
+      }
 
       for (const code of codeDirs) {
         const entries = await readdir(join(root, code));
@@ -175,6 +207,10 @@ describe('fixtures parity', () => {
     for (const kind of await kinds()) {
       const root = join(REPO_ROOT, 'fixtures', kind);
       for (const code of await readdir(root)) {
+        if (KINDS[kind]?.shape === 'resolving package') {
+          if (!readme.includes(`${code}/`)) missing.push(`${kind}/${code}`);
+          continue;
+        }
         for (const file of await readdir(join(root, code))) {
           if (!readme.includes(file)) missing.push(`${kind}/${code}/${file}`);
         }

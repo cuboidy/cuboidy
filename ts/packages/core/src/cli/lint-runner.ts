@@ -112,8 +112,8 @@ export async function runLint(
     }
   }
 
-  // Referenced files (§6.9 geometry list with default, §7.4 palettes,
-  // §6.3 external animations) are read here and resolved through the
+  // Referenced files (§6.9 geometry list with default, §6.1 / §6.13 / §7.4
+  // palettes, §6.3 external animations) are read here and resolved through the
   // shared project layer — the same layer view/query/snap and the editor
   // use, so lint agrees with them about what the model contains.
   // Unreadable files stay OUT of the map; resolveProject reports them as
@@ -128,10 +128,10 @@ export async function runLint(
   // ask what it references.
   const paths =
     manifest === null
-      ? { geometry: [], animations: [] }
+      ? { geometry: [], palettes: [], animations: [] }
       : projectFilePaths(manifest);
   const files = new Map<string, string>();
-  for (const ref of [...paths.geometry, ...paths.animations]) {
+  for (const ref of [...paths.geometry, ...paths.palettes, ...paths.animations]) {
     const text = await tryReadText(join(root, ref));
     if (text !== null) files.set(ref, text);
   }

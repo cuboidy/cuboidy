@@ -76,10 +76,24 @@ async function section(
   mesh.push(...keep(surface.text, faces ? ['mesh ', 'mesh-part ', 'face '] : ['mesh ', 'mesh-part ']));
 }
 
+// Every model, then every positive fixture package (`fixtures/resolves/`,
+// labelled `resolves/<name>`). The fixtures are here for what they make the
+// three readers agree on: a package the gallery has no example of, such as a
+// manifest naming its own palette file.
+function packages(): Array<[string, string]> {
+  const out: Array<[string, string]> = [];
+  for (const name of readdirSync(join(root, 'models')).sort()) {
+    out.push([name, join(root, 'models', name)]);
+  }
+  for (const name of readdirSync(join(root, 'fixtures', 'resolves')).sort()) {
+    out.push([`resolves/${name}`, join(root, 'fixtures', 'resolves', name)]);
+  }
+  return out;
+}
+
 async function main() {
   const faces = process.argv[3] === 'faces';
-  for (const name of readdirSync(join(root, 'models')).sort()) {
-    const dir = join(root, 'models', name);
+  for (const [name, dir] of packages()) {
     await section(`${name} rest`, dir, faces);
 
     const loaded = await loadAndAssemble(dir);

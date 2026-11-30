@@ -71,10 +71,8 @@ public class RuntimeParityTests
     private static List<(string Label, List<string> Lines)> Produce()
     {
         var produced = new List<(string, List<string>)>();
-        foreach (string dir in Directory.GetDirectories(TestPaths.ModelsDir)
-                     .OrderBy(d => d, StringComparer.Ordinal))
+        foreach ((string model, string dir) in TestPaths.ParityPackages())
         {
-            string model = Path.GetFileName(dir);
             Result<CuboidyPackage> loaded = PackageLoader.LoadDirectory(dir);
             Assert.That(loaded.Ok, Is.True, () => $"{model}: {loaded.Message}");
             CuboidyPackage pkg = loaded.Value;

@@ -7,7 +7,8 @@ files and are not visible until those have been parsed:
 
   1  read cuboidy.json                         -- absent is `missing`
   2  parse_manifest_text                       -- stop here if it fails
-  3  project_file_paths(manifest)              -- geometry + animation refs
+  3  project_file_paths(manifest)              -- geometry, §6.1/§6.13 palette
+                                                  and animation refs
   4  read all of those into the map
   5  resolve_geometries(manifest, files)       -- parse round one
   6  palette_paths_of(those geometries)        -- §7.4 refs, now visible
@@ -104,6 +105,8 @@ def _load(text: str, read: Callable[[str], Optional[str]], directory: Optional[s
     # Round one: everything the manifest names directly.
     paths = project_file_paths(manifest)
     for reference in paths.geometry:
+        stage(reference)
+    for reference in paths.palettes:
         stage(reference)
     for reference in paths.animations:
         stage(reference)

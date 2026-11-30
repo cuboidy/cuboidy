@@ -37,7 +37,12 @@ public sealed record ProjectPaths(
     IReadOnlyList<string> Geometry,
     // Normalized §6.3 external animation refs (deduped — two clips may share
     // one file).
-    IReadOnlyList<string> Animations);
+    IReadOnlyList<string> Animations,
+    // The palette files the MANIFEST names (deduped): its §6.1 default for
+    // inline parts, and any inline part's own §6.13 reference. Visible from
+    // the manifest alone, so they belong to round one. A geometry file's §7.4
+    // reference is not here — see `PalettePathsOf`.
+    IReadOnlyList<string> Palettes);
 
 // A manifest part whose shape could not be found. Carries the explanation
 // rather than a formatted diagnostic so the reporting layer decides where it
@@ -218,11 +223,33 @@ public static class Project
             }
         }
 
-        // NOTE: palettes are absent here on purpose — a §7.4 reference lives
-        // INSIDE a geometry file, so it is only discoverable once those are
-        // read. Callers that stage IO up front do a second round via
-        // `PalettePathsOf`.
-        return new ProjectPaths(geometry, Distinct(animations));
+        // A palette the manifest writes is read here with everything else it
+        // names. Leaving these out made `PackageLoader` report a §6.1
+        // `"palette": "colors.json"` as `missing` — as the reference's own
+        // staged readers did — while a whole-directory map resolved it fine.
+        //
+        // A §7.4 reference lives INSIDE a geometry file, so it is only
+        // discoverable once those are read: callers that stage IO up front do
+        // a second round via `PalettePathsOf`.
+        return new ProjectPaths(geometry, Distinct(animations), ManifestPalettePaths(manifest));
+    }
+
+    // SPEC §6.1 + §6.13: the palette references written in the manifest. Each
+    // is contained by `cuboidy.json` at the package root, so (§8) the ref as
+    // written is already the package-relative path. The model default is
+    // listed whether or not an inline part ends up using it, because
+    // `ResolvePartGeometry` reads it either way.
+    private static IReadOnlyList<string> ManifestPalettePaths(Manifest? manifest)
+    {
+        var refs = new List<string>();
+        if (manifest is null) return refs;
+        if (manifest.Palette?.Ref is { } model) refs.Add(NormalizeRefPath(model));
+        foreach (ManifestPart p in manifest.Parts)
+        {
+            if (p.Geometry is { Path: null, Palette.Ref: { } own }) refs.Add(NormalizeRefPath(own));
+        }
+
+        return Distinct(refs);
     }
 
     // Phase one of `ResolveProject`: parse the manifest's geometry files.

@@ -132,13 +132,13 @@ export async function loadAndAssemble(dir: string): Promise<LoadResult | LoadErr
   }
   const manifest = mR.value;
 
-  // Read every referenced file (§6.9 geometry list, §6.3
-  // external animations). An unreadable reference is a setup failure
+  // Read every file the manifest references (§6.9 geometry list, §6.1 /
+  // §6.13 palettes, §6.3 external animations). An unreadable reference is a setup failure
   // (exit 2) — same policy the fixed voxels.json had before the manifest
   // could name other files.
   const paths = projectFilePaths(manifest);
   const files = new Map<string, string>();
-  for (const ref of [...paths.geometry, ...paths.animations]) {
+  for (const ref of [...paths.geometry, ...paths.palettes, ...paths.animations]) {
     const text = await tryReadText(join(root, ref));
     if (text === null) {
       return { ok: false, message: `cannot read ${join(root, ref)}`, exitCode: 2 };

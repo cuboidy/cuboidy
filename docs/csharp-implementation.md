@@ -182,7 +182,8 @@ visible until those have been read and parsed:
 ```
 1  read <dir>/cuboidy.json                     — absent is `missing` (§11.5)
 2  parseManifest                               — stop here if it fails
-3  projectFilePaths(manifest)                  — §6.9 geometry + §6.3 animation
+3  projectFilePaths(manifest)                  — §6.9 geometry, §6.1/§6.13
+                                                 palette and §6.3 animation
                                                  refs, already §8-normalised
 4  read all of those into the map
 5  resolveGeometries(manifest, files)          — parse round one
@@ -355,6 +356,14 @@ directories rather than documents, and what they assert is that the package
 does not RESOLVE — `resolveProject(...).resolved === false` — which is the
 half of §11.6 this library owns. The lint half is checked too, by the
 TypeScript side only.
+
+`resolves/` is the positive counterpart: packages that MUST load, read off
+disk by the loader itself rather than handed every file in the directory,
+and that `parity/` carries a section for beside the models. It exists
+because a manifest's own `"palette": "colors.json"` (§6.1, §6.13) was left
+out of step 3 above in every implementation, and a map of the whole
+directory — which is what the `project/` check hands the resolver — could
+never have shown it.
 
 The count and the model list below are written as digits and as names on
 purpose: `corpus-coverage.test.ts` reads this file and fails when either

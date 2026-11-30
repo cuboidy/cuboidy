@@ -88,22 +88,21 @@ canonical writer, the authoring operations (mirror, duplicate), and §13
 One thing the loader does exactly as the other two do, because two
 implementations disagreeing about which packages load is what a second one
 exists to prevent: the files a package is read from are the manifest's
-geometry list, the files its parts reference, its animation files, and the
-palette files its geometry files reference. A palette file that only the
-manifest references, at its top level or on an inline part (§6.1, §6.13), is
-not among them, so `load_directory` reports it `missing` and the model does
-not resolve — as `cuboidy-query` and the C# `PackageLoader` do today.
+geometry list, the files its parts reference, the palette files the manifest
+names (at its top level or on an inline part, §6.1 and §6.13), its animation
+files, and then the palette files its geometry files reference.
 `load_files` stages the same paths out of the map it is given.
 
 ## How it is checked
 
 - **`fixtures/`** — every document reports the §11.2 code its directory is
-  named after, and every `project/` package does not resolve. The kinds are
+  named after, every `project/` package does not resolve, and every
+  `resolves/` package loads clean through `load`. The kinds are
   discovered from the directory, so a new kind with no reader fails.
 - **`models/`** — all nine load clean and fully resolved.
 - **`csharp/Cuboidy.Tests/parity/runtime.txt`** and **`mesh.txt`** —
-  `cuboidy-query`'s own output over every model, every clip and 27 sample
-  times per clip. The rig lines are compared as parsed doubles with the C#
+  `cuboidy-query`'s own output over every model and every `resolves/`
+  fixture, every clip and 27 sample times per clip. The rig lines are compared as parsed doubles with the C#
   port's 2e-6 tolerance; the mesh lines, a face count with a digest over the
   sorted face lines, exactly.
 - **A zip of the package** is imported by a fresh `python -I` and asked to
