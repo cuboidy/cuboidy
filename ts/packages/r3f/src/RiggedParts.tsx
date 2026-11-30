@@ -36,14 +36,21 @@ interface Props {
   // Marker picking for the SELECTED part's gizmos — see PartGizmos.
   picking?: GizmoPicking | null | undefined;
   // Voxel-tool stroke handlers, attached to the SELECTED part's mesh
-  // group only (other parts are inert while a voxel tool
-  // is active).
+  // group only — or to every part's, with `anyPart`.
   voxelStroke?: VoxelStrokeHandlers | null | undefined;
 }
 
 export interface VoxelStrokeHandlers {
-  onPointerDown: (e: ThreeEvent<PointerEvent>) => void;
-  onPointerMove: (e: ThreeEvent<PointerEvent>) => void;
+  // Strokes may start on any part, not only the selected one (the editor's
+  // region tool: marking cells changes no shape, so there is no reason to
+  // make you select a part first). A stroke still stays on the part it
+  // started on.
+  anyPart: boolean;
+  // The part the stroke in progress belongs to (the snapshot's and the
+  // ghost's), else the one a stroke would start on.
+  part: string | null;
+  onPointerDown: (e: ThreeEvent<PointerEvent>, part: string) => void;
+  onPointerMove: (e: ThreeEvent<PointerEvent>, part: string) => void;
   // Non-null while a stroke is in progress: the part's geometry as it
   // was at STROKE START. Rendered as an invisible hit proxy so the
   // whole drag raycasts against the start-of-stroke surface — erasing
@@ -177,10 +184,12 @@ function RigNodeView({
         <group
           position={placement.pivotOffset}
           visible={meshVisible}
-          {...(part.name === selectedPart &&
-            voxelStroke != null && {
-              onPointerDown: voxelStroke.onPointerDown,
-              onPointerMove: voxelStroke.onPointerMove,
+          {...(voxelStroke != null &&
+            (voxelStroke.anyPart || part.name === selectedPart) && {
+              onPointerDown: (e: ThreeEvent<PointerEvent>) =>
+                voxelStroke.onPointerDown(e, part.name),
+              onPointerMove: (e: ThreeEvent<PointerEvent>) =>
+                voxelStroke.onPointerMove(e, part.name),
             })}
           onClick={(e) => {
             // An orbit drag ends in a click too — r3f's delta (px moved
@@ -206,7 +215,7 @@ function RigNodeView({
             part={part}
             palette={partPalettes?.get(part.name) ?? palette}
             raycastDisabled={
-              part.name === selectedPart && voxelStroke?.snapshot != null
+              part.name === voxelStroke?.part && voxelStroke.snapshot != null
             }
           />
           {/* Invisible stroke-start hit proxy (see VoxelStrokeHandlers.
@@ -214,8 +223,8 @@ function RigNodeView({
               stroke only removes material, its surface is always the
               NEAREST hit — the visible, partially-erased mesh sits at
               or behind it. */}
-          {part.name === selectedPart &&
-            voxelStroke != null &&
+          {voxelStroke != null &&
+            part.name === voxelStroke.part &&
             voxelStroke.snapshot !== null && (
               <group visible={false}>
                 <PartMesh
@@ -224,8 +233,8 @@ function RigNodeView({
                 />
               </group>
             )}
-          {part.name === selectedPart &&
-            voxelStroke?.ghost != null &&
+          {part.name === voxelStroke?.part &&
+            voxelStroke.ghost != null &&
             voxelStroke.ghost.cells.map(([x, y, z]) => (
               <mesh
                 key={`${x},${y},${z}`}

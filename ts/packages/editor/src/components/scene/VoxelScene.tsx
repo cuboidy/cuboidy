@@ -83,6 +83,9 @@ interface Props {
   // stroke commit — one completed stroke = one call = one undo.
   activeColorIndex: number;
   onStrokeVoxels: (name: string, edits: readonly VoxelEdit[]) => void;
+  // A stroke may start on any visible part rather than only the selected
+  // one, and does not select it (the region tool: see VoxelStrokeHandlers).
+  strokeAnyPart?: boolean;
   // Bumped by the App on model LOAD. Camera framing (orbit target +
   // radius) recomputes only then and on view switch — never on edits,
   // so a gizmo drag can't move the viewpoint under the user.
@@ -129,6 +132,7 @@ export function VoxelScene({
   onRotateSocket,
   activeColorIndex,
   onStrokeVoxels,
+  strokeAnyPart = false,
   framingKey,
 }: Props) {
   const rigMode = viewMode !== 'geometry' && manifest !== undefined;
@@ -149,6 +153,10 @@ export function VoxelScene({
   // erasing can't tunnel into freshly-revealed voxels (one drag =
   // one layer). See VoxelStrokeHandlers.snapshot.
   const [strokeSnapshot, setStrokeSnapshot] = useState<Part | null>(null);
+  // The part the stroke in progress is on: the selected part, or with
+  // `strokeAnyPart` whichever part it started on. Null between strokes.
+  const [strokePart, setStrokePart] = useState<string | null>(null);
+  const strokePartRef = useRef<string | null>(null);
 
   const selectedPartData = useMemo(
     () =>
@@ -159,7 +167,10 @@ export function VoxelScene({
   );
 
   const strokeHit = (e: ThreeEvent<PointerEvent>) => {
-    if (selectedPartData === undefined) return;
+    const name = strokePartRef.current;
+    const target =
+      name === null ? undefined : geometry.parts.find((p) => p.name === name);
+    if (target === undefined) return;
     const face = e.face;
     if (face === undefined || face === null) return;
     // Hit point (world) → the mesh's local frame == part-local voxel
@@ -171,7 +182,7 @@ export function VoxelScene({
     // camera.
     const local = e.object.worldToLocal(e.point.clone());
     const n = face.normal;
-    const { w, h, d } = selectedPartData.size;
+    const { w, h, d } = target.size;
     if (tool === 'attach') {
       const value = activeColorIndex;
       if (value < 0) return; // empty palette
@@ -185,7 +196,7 @@ export function VoxelScene({
       if (strokeRef.current?.has(key) === true) return;
       const inBounds =
         cx >= 0 && cx < w && cy >= 0 && cy < h && cz >= 0 && cz < d;
-      if (inBounds && selectedPartData.voxels[cy]?.[cz]?.[cx] !== AIR) {
+      if (inBounds && target.voxels[cy]?.[cz]?.[cx] !== AIR) {
         return; // occupied
       }
       const next = new Map(strokeRef.current ?? []);
@@ -205,7 +216,7 @@ export function VoxelScene({
     const key = `${vx},${vy},${vz}`;
     const cur =
       strokeRef.current?.get(key) ??
-      selectedPartData.voxels[vy]?.[vz]?.[vx];
+      target.voxels[vy]?.[vz]?.[vx];
     if (cur === undefined || cur === value) return;
     const next = new Map(strokeRef.current ?? []);
     next.set(key, value);
@@ -253,19 +264,30 @@ export function VoxelScene({
   ]);
 
   const voxelStroke: VoxelStrokeHandlers | null =
-    voxelActive && selectedPart !== null && !hiddenParts.has(selectedPart)
+    voxelActive &&
+    (strokeAnyPart ||
+      (selectedPart !== null && !hiddenParts.has(selectedPart)))
       ? {
-          onPointerDown: (e) => {
+          anyPart: strokeAnyPart,
+          part: strokePart ?? selectedPart,
+          onPointerDown: (e, name) => {
             // Alt+drag stays the camera; only a plain
             // left press starts a stroke.
             if (e.altKey || e.button !== 0) return;
+            // A hidden part lets the ray through to what is behind it.
+            if (hiddenParts.has(name)) return;
+            if (!strokeAnyPart && name !== selectedPart) return;
             e.stopPropagation();
             strokeActiveRef.current = true;
-            setStrokeSnapshot(selectedPartData ?? null);
+            strokePartRef.current = name;
+            setStrokePart(name);
+            setStrokeSnapshot(geometry.parts.find((p) => p.name === name) ?? null);
             strokeHit(e);
           },
-          onPointerMove: (e) => {
-            if (!strokeActiveRef.current) return;
+          onPointerMove: (e, name) => {
+            // A stroke stays on its part; a part passed over in front of
+            // it lets the ray through to the stroke's own surface.
+            if (!strokeActiveRef.current || name !== strokePartRef.current) return;
             // The nearest intersection is the snapshot surface; stop
             // here so the same event doesn't ALSO fire for the visible
             // mesh's face behind it.
@@ -279,17 +301,20 @@ export function VoxelScene({
 
   const commitStroke = useCallback(() => {
     const s = strokeRef.current;
+    const name = strokePartRef.current;
     strokeRef.current = null;
     strokeActiveRef.current = false;
+    strokePartRef.current = null;
     setStroke(null);
     setStrokeSnapshot(null);
-    if (s === null || s.size === 0 || selectedPart === null) return;
+    setStrokePart(null);
+    if (s === null || s.size === 0 || name === null) return;
     const edits: VoxelEdit[] = [...s].map(([k, value]) => {
       const [x, y, z] = k.split(',').map(Number) as [number, number, number];
       return { x, y, z, value };
     });
-    onStrokeVoxels(selectedPart, edits);
-  }, [selectedPart, onStrokeVoxels]);
+    onStrokeVoxels(name, edits);
+  }, [onStrokeVoxels]);
 
   // The stroke ends wherever the pointer goes up — including off the
   // mesh and outside the canvas.
@@ -328,13 +353,13 @@ export function VoxelScene({
   }, []);
 
   // The rendered model: the base geometry with the in-progress stroke
-  // overlaid on the selected part.
+  // overlaid on the part it is on.
   const displayGeometry = useMemo(() => {
-    if (stroke === null || stroke.size === 0 || selectedPart === null) {
+    if (stroke === null || stroke.size === 0 || strokePart === null) {
       return geometry;
     }
     const parts = geometry.parts.map((p) => {
-      if (p.name !== selectedPart) return p;
+      if (p.name !== strokePart) return p;
       const voxels = p.voxels.map((layer, y) =>
         layer.map((row, z) =>
           row.map((v, x) => stroke.get(`${x},${y},${z}`) ?? v),
@@ -343,7 +368,7 @@ export function VoxelScene({
       return { ...p, voxels };
     });
     return { ...geometry, parts };
-  }, [geometry, stroke, selectedPart]);
+  }, [geometry, stroke, strokePart]);
 
   const visibleParts = displayGeometry.parts.filter(
     (p) => !hiddenParts.has(p.name),
@@ -596,10 +621,12 @@ export function VoxelScene({
           <group
             key={part.name}
             position={[0, 0, 0]}
-            {...(part.name === selectedPart &&
-              voxelStroke !== null && {
-                onPointerDown: voxelStroke.onPointerDown,
-                onPointerMove: voxelStroke.onPointerMove,
+            {...(voxelStroke !== null &&
+              (voxelStroke.anyPart || part.name === selectedPart) && {
+                onPointerDown: (e: ThreeEvent<PointerEvent>) =>
+                  voxelStroke.onPointerDown(e, part.name),
+                onPointerMove: (e: ThreeEvent<PointerEvent>) =>
+                  voxelStroke.onPointerMove(e, part.name),
               })}
             onClick={(e) => {
               // delta > 2px = an orbit drag's terminal click, not a
@@ -621,12 +648,12 @@ export function VoxelScene({
               part={part}
               palette={partPalettes?.get(part.name) ?? geometry.palette}
               raycastDisabled={
-                part.name === selectedPart && voxelStroke?.snapshot != null
+                part.name === voxelStroke?.part && voxelStroke.snapshot != null
               }
             />
             {/* Invisible stroke-start hit proxy — see RiggedParts. */}
-            {part.name === selectedPart &&
-              voxelStroke !== null &&
+            {voxelStroke !== null &&
+              part.name === voxelStroke.part &&
               voxelStroke.snapshot !== null && (
                 <group visible={false}>
                   <PartMesh
@@ -635,8 +662,8 @@ export function VoxelScene({
                   />
                 </group>
               )}
-            {part.name === selectedPart &&
-              voxelStroke?.ghost != null &&
+            {part.name === voxelStroke?.part &&
+              voxelStroke.ghost != null &&
               voxelStroke.ghost.cells.map(([x, y, z]) => (
                 <mesh
                   key={`${x},${y},${z}`}

@@ -265,6 +265,7 @@ export function PreviewPanel({
           onRotateSocket={onRotateSocket}
           activeColorIndex={sceneColor}
           onStrokeVoxels={handleStroke}
+          strokeAnyPart={tool === 'region'}
           framingKey={framingKey}
         />
       )}
