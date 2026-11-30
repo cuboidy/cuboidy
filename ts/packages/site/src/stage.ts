@@ -36,8 +36,6 @@ export type Phase = 'parts' | 'rig' | 'clip' | 'out';
 export interface StageCallbacks {
   onModel(index: number, model: LoadedModel): void;
   onPhase(phase: Phase): void;
-  // 0..1 through the current model's time on stage.
-  onProgress(t: number): void;
 }
 
 export interface Stage {
@@ -107,16 +105,14 @@ export function createStage(
 
   const camera = new PerspectiveCamera(FOV, 1, 0.1, 2000);
 
-  // ── Floor: a voxel-unit grid that fades out, a pool of accent light under
-  // the model, and the ring that goes out when the rig locks. ─────────────
+  // ── Floor: a voxel-unit grid that fades out, and a little light under
+  // the model. ────────────────────────────────────────────────────────────
   const floorMat = new ShaderMaterial({
     transparent: true,
     depthWrite: false,
     uniforms: {
       uCenter: { value: new Vector3() },
       uRadius: { value: 40 },
-      uRing: { value: 0 },
-      uRingAlpha: { value: 0 },
     },
     vertexShader: /* glsl */ `
       varying vec3 vWorld;
@@ -129,8 +125,6 @@ export function createStage(
     fragmentShader: /* glsl */ `
       uniform vec3 uCenter;
       uniform float uRadius;
-      uniform float uRing;
-      uniform float uRingAlpha;
       varying vec3 vWorld;
 
       float grid(vec2 p) {
@@ -145,13 +139,11 @@ export function createStage(
         float minor = grid(xz) * 0.10;
         float major = grid(xz / 8.0) * 0.32;
         float lines = max(minor, major) * fade;
-        float pool = (1.0 - smoothstep(0.0, uRadius * 0.55, d)) * 0.16;
-        float w = max(uRadius * 0.012, 0.35);
-        float ring = exp(-pow((d - uRing) / w, 2.0)) * uRingAlpha;
+        float pool = (1.0 - smoothstep(0.0, uRadius * 0.55, d)) * 0.07;
         vec3 line = vec3(0.24, 0.27, 0.32);
-        vec3 accent = vec3(0.514, 0.22, 0.925);
-        vec3 col = mix(line, accent, clamp(pool * 4.0 + ring * 2.0, 0.0, 1.0));
-        gl_FragColor = vec4(col, clamp(lines + pool + ring, 0.0, 1.0));
+        vec3 lit = vec3(0.42, 0.45, 0.5);
+        vec3 col = mix(line, lit, clamp(pool * 6.0, 0.0, 1.0));
+        gl_FragColor = vec4(col, clamp(lines + pool, 0.0, 1.0));
       }
     `,
   });
@@ -216,7 +208,7 @@ export function createStage(
     // Wide screens put the copy on the left, so the model's centre of frame
     // moves right; narrow ones stack the copy below, so it moves up.
     if (width >= 900) camera.setViewOffset(width, height, -width * 0.17, 0, width, height);
-    else camera.setViewOffset(width, height, 0, height * 0.17, width, height);
+    else camera.setViewOffset(width, height, 0, height * 0.13, width, height);
     camera.updateProjectionMatrix();
     if (shown !== null) view.wantRadius = fitDistance(shown.radius);
   };
@@ -241,7 +233,6 @@ export function createStage(
   let queued: number | null = null;
   let loading = false;
   let first = true;
-  let ring = 0;
   const tClip = reducedMotion ? T_CLIP_REDUCED : T_CLIP;
   const total = reducedMotion ? tClip : T_PARTS + T_RIG + tClip + T_OUT;
 
@@ -399,7 +390,6 @@ export function createStage(
       return;
     }
     if (t < tOutStart) {
-      if (phase === 'rig') ring = 0.0001;
       setPhase('clip');
       clipTime += dt;
       s.model.setPose(poseAt(s));
@@ -438,7 +428,6 @@ export function createStage(
     if (shown !== null) {
       t += dt;
       pose(shown, dt);
-      cb.onProgress(clamp(t / total, 0, 1));
       if (t >= total && !loading) {
         const next = queued ?? (shown.index + 1) % SHOWCASE.length;
         queued = null;
@@ -446,14 +435,6 @@ export function createStage(
       }
     }
 
-    // The shockwave when the rig locks.
-    if (ring > 0 && shown !== null) {
-      ring += dt / 0.9;
-      const k = clamp(ring, 0, 1);
-      floorMat.uniforms.uRing!.value = shown.radius * (0.3 + 2.4 * easeOutCubic(k));
-      floorMat.uniforms.uRingAlpha!.value = 0.55 * (1 - k);
-      if (ring >= 1) ring = 0;
-    }
 
     if (!reducedMotion && dragging === null && idleFor > 1.5) view.theta += dt * 0.12;
     const ease = 1 - Math.exp(-dt * 3);
