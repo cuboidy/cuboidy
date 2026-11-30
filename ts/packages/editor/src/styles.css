@@ -2006,3 +2006,56 @@ input[type='checkbox']:disabled {
   opacity: 0.45;
   cursor: not-allowed;
 }
+
+/* SPEC §7.13 Regions panel: the model's regions with the colour the
+   preview's region view paints each in. */
+.regions-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  padding: 0.75rem;
+}
+
+.region-list {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.region-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 0.25rem;
+  border-radius: var(--r-2);
+  font-size: 0.78rem;
+}
+
+.region-swatch {
+  flex-shrink: 0;
+  width: 0.8rem;
+  height: 0.8rem;
+  border-radius: 3px;
+}
+
+.region-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--txt-1);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.region-meta {
+  flex-shrink: 0;
+  color: var(--txt-3);
+  font-size: 0.7rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.region-row-none .region-name {
+  color: var(--txt-3);
+}

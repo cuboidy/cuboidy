@@ -16,6 +16,7 @@ export type ToolPanelId =
   | 'parts'
   | 'properties'
   | 'palette'
+  | 'regions'
   | 'inspector'
   | 'console';
 export type SourcePanelId = 'preview' | 'geometry' | 'manifest' | 'timeline';
@@ -38,6 +39,7 @@ export const ALL_PANELS: PanelId[] = [
   'parts',
   'properties',
   'palette',
+  'regions',
   'inspector',
   'preview',
   'geometry',
@@ -73,7 +75,14 @@ export const initialLayout: LayoutNode<PanelId> = split<PanelId>(
       { kind: 'leaf', panels: ['timeline', 'console'], active: 'timeline' },
       0.68,
     ),
-    split<PanelId>('col', leaf<PanelId>('palette'), leaf<PanelId>('inspector'), 0.55),
+    split<PanelId>(
+      'col',
+      // Regions behind the Palette: both say what a cell is, and the
+      // region view is the palette swapped out.
+      { kind: 'leaf', panels: ['palette', 'regions'], active: 'palette' },
+      leaf<PanelId>('inspector'),
+      0.55,
+    ),
     0.78,
   ),
   0.2,

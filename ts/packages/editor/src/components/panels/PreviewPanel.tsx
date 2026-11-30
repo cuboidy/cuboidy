@@ -1,4 +1,4 @@
-import { Box, Crosshair, Plug, Plus, Grid3x3 } from 'lucide-react';
+import { Box, Crosshair, Plug, Plus, Grid3x3, Shapes } from 'lucide-react';
 import type { Geometry, Manifest, Palette } from '@cuboidy/core';
 import { AnimationViewport } from '../scene/AnimationViewport.js';
 import { PaletteStrip } from '../ui/PaletteStrip.js';
@@ -30,6 +30,7 @@ interface Props {
   toolDisabled: Partial<Record<PreviewTool, string>>;
   gizmos: GizmoVisibility;
   showGrid: boolean;
+  showRegions: boolean;
   hiddenParts: ReadonlySet<string>;
   selectedPart: string | null;
   manifestEditsDisabled: boolean;
@@ -40,6 +41,7 @@ interface Props {
   onSetTool: (tool: PreviewTool) => void;
   onToggleGizmo: (kind: keyof GizmoVisibility) => void;
   onToggleGrid: () => void;
+  onToggleRegions: () => void;
   onChangeViewMode: (mode: ViewMode) => void;
   onSelectPart: (name: string | null) => void;
   onPickColor: (index: number) => void;
@@ -79,6 +81,7 @@ export function PreviewPanel({
   toolDisabled,
   gizmos,
   showGrid,
+  showRegions,
   hiddenParts,
   selectedPart,
   manifestEditsDisabled,
@@ -87,6 +90,7 @@ export function PreviewPanel({
   onSetTool,
   onToggleGizmo,
   onToggleGrid,
+  onToggleRegions,
   onChangeViewMode,
   onSelectPart,
   onPickColor,
@@ -168,8 +172,14 @@ export function PreviewPanel({
               label: 'Show the ground grid',
               on: showGrid,
             },
+            {
+              id: 'regions',
+              icon: Shapes,
+              label: 'Colour the model by region',
+              on: showRegions,
+            },
           ]}
-          onToggle={onToggleGrid}
+          onToggle={(id) => (id === 'grid' ? onToggleGrid() : onToggleRegions())}
         />
         <ViewModeToggle
           mode={viewMode}

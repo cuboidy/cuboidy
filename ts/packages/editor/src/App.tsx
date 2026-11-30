@@ -6,6 +6,7 @@ import {
 import { type Geometry } from '@cuboidy/core';
 import { type ConsoleEntry } from './components/panels/ConsolePanel.js';
 import { lintSource } from './lib/lint.js';
+import { modelRegions, regionViewGeometry } from './lib/region-view.js';
 
 import { ExportMenu } from './components/ui/ExportMenu.js';
 import { FolderOpen, Plus } from 'lucide-react';
@@ -70,6 +71,10 @@ export function App() {
   // this one.
   const [showGrid, setShowGrid] = useState(true);
   const handleToggleGrid = useCallback(() => setShowGrid((v) => !v), []);
+  // SPEC §7.13 region view: the preview colours cells by region instead of
+  // by palette. A viewer preference like the grid.
+  const [showRegions, setShowRegions] = useState(false);
+  const handleToggleRegions = useCallback(() => setShowRegions((v) => !v), []);
 
   const handleToggleGizmo = useCallback((kind: keyof GizmoVisibility) => {
     setGizmoVis((v) => ({ ...v, [kind]: !v[kind] }));
@@ -127,6 +132,8 @@ export function App() {
           return 'Properties';
         case 'palette':
           return 'Palette';
+        case 'regions':
+          return 'Regions';
         case 'inspector':
           return 'Key Inspector';
         case 'preview':
@@ -205,6 +212,13 @@ export function App() {
       d.attach = 'Voxel editing lives in the Rig and Geometry views for now';
       d.erase = 'Voxel editing lives in the Rig and Geometry views for now';
       d.paint = 'Voxel editing lives in the Rig and Geometry views for now';
+    } else if (showRegions) {
+      // The preview is drawing region colours, not the palette: a stroke
+      // would paint an index the user cannot see.
+      const msg = 'Turn off the region colours to edit voxels';
+      d.attach = msg;
+      d.erase = msg;
+      d.paint = msg;
     } else if (editsBlocked) {
       const msg = 'Fix the syntax errors first';
       d.move = msg;
@@ -214,7 +228,7 @@ export function App() {
       d.paint = msg;
     }
     return d;
-  }, [effectiveViewMode, editsBlocked]);
+  }, [effectiveViewMode, editsBlocked, showRegions]);
   const effectivePreviewTool: PreviewTool =
     previewToolDisabled[previewTool] !== undefined ? 'select' : previewTool;
 
@@ -270,6 +284,19 @@ export function App() {
   // plus every part written inline (SPEC §6.13). This used to fall back to
   // the primary geometry file, which an all-inline model does not have.
   const viewGeometry: Geometry = modelGeometry ?? { palette: [], parts: [] };
+  // Every region the model uses (SPEC §7.13), and — while the region view is
+  // on — the geometry the preview draws instead, cells recoloured by region.
+  const regions = useMemo(
+    () => (modelGeometry === undefined ? [] : modelRegions(modelGeometry)),
+    [modelGeometry],
+  );
+  const regionGeometry = useMemo(
+    () =>
+      showRegions && modelGeometry !== undefined
+        ? regionViewGeometry(modelGeometry, regions)
+        : undefined,
+    [showRegions, modelGeometry, regions],
+  );
   // Per-part render palettes (SPEC §7.4 / §6.13): every part resolves
   // against its own source's colors — its defining file's, or, for a part
   // written inline in the manifest, whatever §6.13 resolved for it.
@@ -448,11 +475,15 @@ export function App() {
       previewToolDisabled,
       gizmoVis,
       showGrid,
+      showRegions,
+      regions,
+      regionGeometry,
       framingKey,
       activeColorIndex,
       onSetPreviewTool: setPreviewTool,
       onToggleGizmo: handleToggleGizmo,
       onToggleGrid: handleToggleGrid,
+      onToggleRegions: handleToggleRegions,
       onChangeViewMode: handleViewModeChange,
       onPickColor: setActiveColorIndex,
       onOpenPath: handleOpenPath,
