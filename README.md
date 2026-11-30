@@ -241,6 +241,12 @@ Shipped alongside it:
       (Remaining polish — dirty-state guard, timeline zoom, a11y — was tracked
       in `docs/ux-backlog.md`, removed in `b110ec7`; read it with
       `git show b110ec7^:docs/ux-backlog.md`.)
+- [x] **Python** (`python/`) — the reader and the runtime again, plus
+      `cuboidy-snap`'s pictures, in the standard library alone, for places
+      that run Python and nothing else. It passes every fixture and matches
+      `cuboidy-query` on every model's transforms, sockets and faces.
+      `cd python && python -m unittest discover -s tests -t .` (See
+      [python/README.md](python/README.md); not on PyPI.)
 
 Open, roughly in the order the work is worth doing:
 

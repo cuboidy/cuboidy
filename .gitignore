@@ -21,6 +21,7 @@ node_modules/
 dist/
 build/
 *.tsbuildinfo
+__pycache__/
 
 # API credentials — never commit. Kept even though nothing in this branch
 # reads one: the rule costs nothing and the eval branch, which does, was
