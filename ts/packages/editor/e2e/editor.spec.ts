@@ -321,3 +321,43 @@ test('a single-file model loads, renders and edits', async ({ page }) => {
   await openTab(page, 'Console');
   await expect(page.locator('.console-entry.error')).toHaveCount(0);
 });
+
+// SPEC §6.15 — the model's one-line description. Optional: empty is not a
+// value (`wrong-arity`), so clearing the field must drop the key.
+test('the model description is written, kept to one line, and cleared', async ({
+  page,
+}) => {
+  await loadFolder(page, MULTIFILE);
+  await openTab(page, 'Model');
+  const field = page.getByLabel('Model description');
+  await expect(field).toHaveValue('');
+
+  // A pasted line break becomes a space; Enter commits rather than breaking.
+  await field.fill('A small robot\nwith a round head.');
+  await expect(field).toHaveValue('A small robot with a round head.');
+  await field.press('Enter');
+
+  await openTab(page, 'cuboidy.json');
+  const manifestText = page.locator('.source-textarea').first();
+  await expect(manifestText).toHaveValue(
+    /"description": "A small robot with a round head\."/,
+  );
+  // Seated after the name, not appended at the end.
+  await expect(manifestText).toHaveValue(/"name"[^\n]*\n[\s\S]*"description"[\s\S]*"parts"/);
+
+  // Never more than §6.15's 200 code points.
+  await openTab(page, 'Model');
+  await field.fill('x'.repeat(250));
+  await expect(field).toHaveValue('x'.repeat(200));
+  await field.press('Escape');
+  await expect(field).toHaveValue('A small robot with a round head.');
+
+  // Empty removes the key.
+  await field.fill('');
+  await field.press('Enter');
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).not.toHaveValue(/"description"/);
+
+  await openTab(page, 'Console');
+  await expect(page.locator('.console-entry.error')).toHaveCount(0);
+});

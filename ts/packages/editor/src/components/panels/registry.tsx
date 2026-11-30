@@ -246,6 +246,7 @@ export function renderEditorPanel(
             disabled={ctx.manifestParseError !== null}
             onChangeName={partEdits.handleChangeModelName}
             onChangeVersion={partEdits.handleChangeModelVersion}
+            onChangeDescription={partEdits.handleChangeModelDescription}
           />
         ),
       };

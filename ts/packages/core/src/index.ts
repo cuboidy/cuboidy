@@ -1,4 +1,5 @@
 export {
+  DESCRIPTION_MAX,
   ManifestSchema,
   ManifestPartSchema,
   PublishedSocketSchema,

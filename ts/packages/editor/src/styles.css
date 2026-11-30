@@ -412,6 +412,36 @@ pre {
   width: 3rem;
 }
 
+/* A field whose input needs the panel's width (the model description):
+   label above, input below. */
+.property-field-stacked {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.25rem;
+}
+
+.description-input {
+  position: relative;
+  display: block;
+}
+
+.property-field .description-input .text-input {
+  display: block;
+  width: 100%;
+  resize: none;
+  line-height: 1.4;
+}
+
+.description-count {
+  position: absolute;
+  right: 0.35rem;
+  bottom: 0.2rem;
+  color: var(--txt-3);
+  font-size: 0.65rem;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
 .property-field select {
   flex: 1;
   background: var(--bg-2);

@@ -599,6 +599,28 @@ export function usePartEdits({
     [mutateManifest],
   );
 
+  // SPEC §6.15. Empty drops the key: the field is optional and an empty
+  // string is `wrong-arity`, so "no description" can only be its absence.
+  const handleChangeModelDescription = useCallback(
+    (description: string) => {
+      mutateManifest(null, (m) => {
+        const d = description.trim();
+        if (d === '') {
+          if (m.description === undefined) return m;
+          const { description: _drop, ...rest } = m;
+          return rest;
+        }
+        if (m.description === d) return m;
+        // Seated after name (and version) for a tidy diff, like version.
+        const { name, version, description: _old, ...rest } = m;
+        return version === undefined
+          ? { name, description: d, ...rest }
+          : { name, version, description: d, ...rest };
+      });
+    },
+    [mutateManifest],
+  );
+
   // Publish a declared socket under a model-level name, or unpublish it
   // (`publicName` null). Manifest-only: the socket itself is untouched, since
   // publication is pure aliasing (§6.12).
@@ -722,6 +744,7 @@ export function usePartEdits({
     handleDeletePart,
     handleChangeModelName,
     handleChangeModelVersion,
+    handleChangeModelDescription,
     handleChangePartParent,
     handleChangePartPosition,
     handleChangePartRotation,
