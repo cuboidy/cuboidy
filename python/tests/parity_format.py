@@ -11,7 +11,7 @@ import math
 import os
 from typing import Dict, List, Optional, Tuple
 
-from cuboidy import CuboidyModel, local_point_to_world, quat_rotate_vec3
+from cuboidy import CuboidyModel, compose_scale, local_point_to_world, quat_rotate_vec3
 from cuboidy.mesh import build_mesh
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -44,12 +44,20 @@ def quat(q) -> str:
     return f"{num(q[0])},{num(q[1])},{num(q[2])},{num(q[3])}"
 
 
+def _rest_scale(model: CuboidyModel, part: str):
+    return next((mp.scale for mp in model.manifest.parts if mp.name == part), None)
+
+
 def transforms_and_sockets(model: CuboidyModel, clip: Optional[str], time: float) -> List[str]:
     poses = model.pose(clip, time) if clip is not None else {}
     lines = []
     for name, frame in model.world_transforms(poses).items():
         pose = poses.get(name)
-        scale = pose.scale if pose is not None else (1.0, 1.0, 1.0)
+        # The TOTAL scale, §6.2's rest term times §6.5's, as the reference
+        # prints it. (The C# harness prints the posed term alone; no shipped
+        # model has a rest scale, so the parity files cannot tell the two
+        # apart.)
+        scale = compose_scale(_rest_scale(model, name), pose.scale if pose is not None else None) or (1.0, 1.0, 1.0)
         visible = pose is None or pose.visible
         lines.append(
             f"transform {name} pos={vec(frame.pos)} quat={quat(frame.quat)} "
@@ -109,9 +117,11 @@ def mesh_lines(model: CuboidyModel, clip: Optional[str], time: float, with_faces
         if pose is not None and not pose.visible:
             part_lines.append(f"mesh-part {name} hidden")
             continue
-        mesh = build_mesh(rp.part, rp.palette)
+        # §6.14 is a rest-pose statement: with no pose the seam faces are
+        # left out, as the reference's `--mesh` leaves them out.
+        mesh = model.build_mesh(name) if not poses else build_mesh(rp.part, rp.palette)
         pivot = rp.part.pivot.pos
-        scale = pose.scale if pose is not None else None
+        scale = compose_scale(_rest_scale(model, name), pose.scale if pose is not None else None)
         quad_count = len(mesh.positions) // 12
         mat_of_quad = [0] * quad_count
         for g in mesh.groups:
