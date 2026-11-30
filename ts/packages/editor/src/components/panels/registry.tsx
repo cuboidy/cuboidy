@@ -13,7 +13,7 @@ import { RegionsPanel } from './RegionsPanel.js';
 import { SourceEditor } from './SourceEditor.js';
 import { TimelinePanel } from './TimelinePanel.js';
 import type { PaletteTargetInfo } from '../../lib/derived-model.js';
-import type { ShownRegion } from '../../lib/region-view.js';
+import { NO_REGION, type ShownRegion } from '../../lib/region-view.js';
 import { filePanelPath, type PanelId } from '../../lib/panels.js';
 import { fileText, manifestText, mergeGeometries } from '../../lib/source-ops.js';
 import type { LoadedSource } from '../../lib/types.js';
@@ -164,6 +164,12 @@ export function renderEditorPanel(
                     onPick: ctx.onPickRegion,
                     onCreate: ctx.onCreateRegion,
                     onStroke: partEdits.handleStrokeRegions,
+                    onFill: (part, cell) =>
+                      partEdits.handleFillRegion(
+                        part,
+                        cell,
+                        ctx.activeRegion === NO_REGION ? null : ctx.activeRegion,
+                      ),
                   }
             }
             hiddenParts={partEdits.hiddenParts}

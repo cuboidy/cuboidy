@@ -2167,3 +2167,10 @@ input[type='checkbox']:disabled {
   border-radius: var(--r-2);
   background: var(--bg-2);
 }
+
+.region-hint {
+  padding: 0 0.3rem;
+  color: var(--txt-3);
+  font-size: 0.7rem;
+  white-space: nowrap;
+}

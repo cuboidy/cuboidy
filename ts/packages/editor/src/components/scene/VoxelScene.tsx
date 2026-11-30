@@ -86,6 +86,9 @@ interface Props {
   // A stroke may start on any visible part rather than only the selected
   // one, and does not select it (the region tool: see VoxelStrokeHandlers).
   strokeAnyPart?: boolean;
+  // Shift+click on a cell, when given: the cell is handed over instead of
+  // starting a stroke (the region tool's fill).
+  onFillCell?: ((part: string, cell: { x: number; y: number; z: number }) => void) | undefined;
   // Bumped by the App on model LOAD. Camera framing (orbit target +
   // radius) recomputes only then and on view switch — never on edits,
   // so a gizmo drag can't move the viewpoint under the user.
@@ -94,6 +97,23 @@ interface Props {
 
 // Ghost cubes never take raycasts (stroke targets are the snapshot).
 const ghostNoRaycast = () => null;
+
+// The cell whose face the pointer is on, in `part`'s voxel coordinates:
+// half a cell AGAINST the face normal lands inside the voxel that owns it.
+// Null off the grid.
+function ownedCell(
+  e: ThreeEvent<PointerEvent>,
+  part: Part | undefined,
+): { x: number; y: number; z: number } | null {
+  if (part === undefined || e.face === undefined || e.face === null) return null;
+  const local = e.object.worldToLocal(e.point.clone());
+  const n = e.face.normal;
+  const x = Math.floor(local.x - n.x * 0.5);
+  const y = Math.floor(local.y - n.y * 0.5);
+  const z = Math.floor(local.z - n.z * 0.5);
+  const { w, h, d } = part.size;
+  return x < 0 || x >= w || y < 0 || y >= h || z < 0 || z >= d ? null : { x, y, z };
+}
 
 // Renders the model in one of two static modes:
 //   - Geometry view: every part sits at world origin [0,0,0], the literal
@@ -133,6 +153,7 @@ export function VoxelScene({
   activeColorIndex,
   onStrokeVoxels,
   strokeAnyPart = false,
+  onFillCell,
   framingKey,
 }: Props) {
   const rigMode = viewMode !== 'geometry' && manifest !== undefined;
@@ -277,6 +298,13 @@ export function VoxelScene({
             // A hidden part lets the ray through to what is behind it.
             if (hiddenParts.has(name)) return;
             if (!strokeAnyPart && name !== selectedPart) return;
+            if (e.shiftKey && onFillCell !== undefined) {
+              const cell = ownedCell(e, geometry.parts.find((p) => p.name === name));
+              if (cell === null) return;
+              e.stopPropagation();
+              onFillCell(name, cell);
+              return;
+            }
             e.stopPropagation();
             strokeActiveRef.current = true;
             strokePartRef.current = name;

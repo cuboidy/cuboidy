@@ -120,3 +120,38 @@ function allocKey(name: string, keys: Map<string, string>): string {
   keys.set(key, name);
   return key;
 }
+
+// The cells a fill from (x, y, z) reaches: that solid cell and every solid
+// cell joined to it face to face through cells of the same palette entry.
+// Read from the voxels as they are, not from what the region view draws,
+// so cells already in a region are reached by their colour too — filling a
+// face reaches the skin cells that were marked one by one before.
+export function connectedSameColor(
+  part: Part,
+  x: number,
+  y: number,
+  z: number,
+): { x: number; y: number; z: number }[] {
+  const at = (cx: number, cy: number, cz: number) => part.voxels[cy]?.[cz]?.[cx];
+  const value = at(x, y, z);
+  if (value === undefined || value === AIR) return [];
+  const seen = new Set<string>();
+  const out: { x: number; y: number; z: number }[] = [];
+  const stack: [number, number, number][] = [[x, y, z]];
+  while (stack.length > 0) {
+    const [cx, cy, cz] = stack.pop()!;
+    const key = `${cx},${cy},${cz}`;
+    if (seen.has(key) || at(cx, cy, cz) !== value) continue;
+    seen.add(key);
+    out.push({ x: cx, y: cy, z: cz });
+    stack.push(
+      [cx + 1, cy, cz],
+      [cx - 1, cy, cz],
+      [cx, cy + 1, cz],
+      [cx, cy - 1, cz],
+      [cx, cy, cz + 1],
+      [cx, cy, cz - 1],
+    );
+  }
+  return out;
+}

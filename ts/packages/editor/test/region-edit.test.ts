@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AIR, type Part } from '@cuboidy/core';
-import { markRegions } from '../src/lib/region-edit.js';
+import { connectedSameColor, markRegions } from '../src/lib/region-edit.js';
 
 // A 2×1×2 part: [y][z][x]. Cell (1,0,1) is air.
 function part(regions?: Part['regions']): Part {
@@ -77,5 +77,33 @@ describe('markRegions', () => {
   it('ignores air and a mark that changes nothing', () => {
     const p = part('cloak');
     expect(markRegions(p, [at(1, 1, 'skin'), at(0, 0, 'cloak')])).toBe(p);
+  });
+});
+
+describe('connectedSameColor', () => {
+  // 3×1×2: [y][z][x]. Entry 0 runs along the front row and down the left,
+  // entry 1 sits between, and one more 0 at the back right is cut off from
+  // the rest by the 1 beside it.
+  const p: Part = {
+    name: 'face',
+    size: { w: 3, h: 1, d: 2 },
+    pivot: { pos: { x: 0, y: 0, z: 0 } },
+    sockets: [],
+    voxels: [
+      [
+        [0, 0, 1],
+        [0, 1, 0],
+      ],
+    ],
+  };
+  const key = (c: { x: number; z: number }) => `${c.x},${c.z}`;
+
+  it('reaches the same entry face to face, and stops at another', () => {
+    expect(connectedSameColor(p, 0, 0, 0).map(key).sort()).toEqual(['0,0', '0,1', '1,0']);
+    expect(connectedSameColor(p, 2, 0, 1).map(key)).toEqual(['2,1']);
+  });
+
+  it('reaches nothing from air or outside the grid', () => {
+    expect(connectedSameColor(p, 5, 0, 0)).toEqual([]);
   });
 });

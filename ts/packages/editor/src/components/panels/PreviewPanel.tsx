@@ -25,6 +25,8 @@ export interface RegionPaint {
   onPick: (name: string) => void;
   onCreate: (name: string) => void;
   onStroke: (part: string, marks: RegionMark[]) => void;
+  // Shift+click: fill the cells joined to this one through its colour.
+  onFill: (part: string, cell: { x: number; y: number; z: number }) => void;
 }
 
 interface Props {
@@ -266,6 +268,7 @@ export function PreviewPanel({
           activeColorIndex={sceneColor}
           onStrokeVoxels={handleStroke}
           strokeAnyPart={tool === 'region'}
+          onFillCell={regionPaint?.onFill}
           framingKey={framingKey}
         />
       )}

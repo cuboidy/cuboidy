@@ -41,6 +41,7 @@ export function RegionStrip({ regions, active, disabled, onPick, onCreate }: Pro
         disabled={disabled}
         onCreate={onCreate}
       />
+      <span className="region-hint">Shift+click fills a colour</span>
     </div>
   );
 }
