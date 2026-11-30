@@ -1,0 +1,82 @@
+/* Placeholder landing: the shared tokens, nothing else. The real page is a
+   later piece of work; this one only has to prove the deploy. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg-0);
+  color: var(--txt-1);
+  font-family: var(--ui);
+}
+
+.landing {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 32px 16px;
+  text-align: center;
+}
+
+.mark {
+  width: 72px;
+  height: 72px;
+}
+
+.mark path {
+  fill: var(--accent);
+}
+
+h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 600;
+}
+
+.lede {
+  margin: 0;
+  max-width: 34em;
+  color: var(--txt-2);
+  font-size: 17px;
+  line-height: 1.5;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 16px;
+}
+
+.btn {
+  padding: 9px 16px;
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  background: var(--bg-2);
+  color: var(--txt-1);
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.btn:hover {
+  background: var(--bg-3);
+}
+
+.btn.primary {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+.btn.primary:hover {
+  background: var(--accent-hi);
+}

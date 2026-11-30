@@ -1,0 +1,21 @@
+{
+  "name": "@cuboidy/site",
+  "version": "0.0.0",
+  "private": true,
+  "description": "cuboidy.com: the landing page, and the step that puts the editor and the workspace under it",
+  "license": "MIT",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "vite build",
+    "assemble": "node scripts/assemble.mjs",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@cuboidy/ui": "*",
+    "@fontsource/ibm-plex-sans": "^5.2.8"
+  },
+  "devDependencies": {
+    "vite": "^6.0.0"
+  }
+}

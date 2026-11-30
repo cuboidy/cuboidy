@@ -10,7 +10,8 @@
     "test": "npm run test --workspaces --if-present",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "lint": "eslint .",
-    "build": "npm run build --workspaces --if-present"
+    "build": "npm run build --workspaces --if-present",
+    "build:site": "npm run build -w @cuboidy/editor -w @cuboidy/workspace -w @cuboidy/site && npm run assemble -w @cuboidy/site"
   },
   "devDependencies": {
     "eslint": "^9.39.5",
