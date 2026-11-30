@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { AIR, type Part } from '@cuboidy/core';
-import { connectedSameColor, markRegions } from '../src/lib/region-edit.js';
+import { connectedSameColor, deleteRegion, markRegions, renameRegion } from '../src/lib/region-edit.js';
 
 // A 2×1×2 part: [y][z][x]. Cell (1,0,1) is air.
 function part(regions?: Part['regions']): Part {
@@ -105,5 +105,30 @@ describe('connectedSameColor', () => {
 
   it('reaches nothing from air or outside the grid', () => {
     expect(connectedSameColor(p, 5, 0, 0)).toEqual([]);
+  });
+});
+
+describe('renameRegion / deleteRegion', () => {
+  const grid = { keys: { c: 'cloth', s: 'skin' }, cells: [['sc', 'c.']] };
+
+  it('renames the name form and the keys that name it, leaving cells alone', () => {
+    expect(renameRegion(part('skin'), 'skin', 'flesh').regions).toBe('flesh');
+    expect(renameRegion(part(grid), 'skin', 'flesh').regions).toEqual({
+      keys: { c: 'cloth', s: 'flesh' },
+      cells: [['sc', 'c.']],
+    });
+    const other = part(grid);
+    expect(renameRegion(other, 'hair', 'fur')).toBe(other);
+  });
+
+  it('deletes a region from its cells, writing what is left in its form', () => {
+    // Only cloth is left, over every solid cell but one: still a grid.
+    expect(deleteRegion(part(grid), 'skin').regions).toEqual({
+      keys: { c: 'cloth' },
+      cells: [['.c', 'c.']],
+    });
+    expect(deleteRegion(part('skin'), 'skin')).not.toHaveProperty('regions');
+    const none = part();
+    expect(deleteRegion(none, 'skin')).toBe(none);
   });
 });

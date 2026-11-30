@@ -149,6 +149,26 @@ export function mapGeometryFiles(
   return withRebuiltParts({ ...src, geometries, files });
 }
 
+// Rewrite EVERY shape in the package — each geometry file's parts and each
+// part written inline in the manifest (§6.13) — in one source, so a
+// model-wide edit is one undo step. `fn` returns its input for a shape it
+// leaves alone; nothing is written for those. A shape two rig parts share
+// lives once in its file and is rewritten once.
+export function mapAllShapes(src: LoadedSource, fn: (part: Part) => Part): LoadedSource {
+  let next = mapGeometryFiles(src, (geometry) => {
+    const parts = geometry.parts.map(fn);
+    return parts.every((p, i) => p === geometry.parts[i]) ? null : { ...geometry, parts };
+  });
+  for (const name of [...next.parts.keys()]) {
+    if (!isInlinePart(next, name)) continue;
+    const current = next.parts.get(name)?.part;
+    if (current === undefined) continue;
+    const changed = fn(current);
+    if (changed !== current) next = withInlinePart(next, name, () => changed);
+  }
+  return next;
+}
+
 // Re-derive `parts` from the manifest and the geometry files (SPEC §6.13).
 // `parts` is DERIVED state: it is what the two of them resolve to, so any
 // write to either has to rebuild it or the model on screen drifts from the

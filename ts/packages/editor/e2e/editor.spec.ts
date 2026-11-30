@@ -520,3 +520,55 @@ test('a new region is named, checked, and picked for the region tool', async ({ 
   await openTab(page, 'body.json');
   await expect(page.locator('.source-textarea').first()).not.toHaveValue(/"regions"/);
 });
+
+// SPEC §7.13 — regions are model-wide, so renaming or deleting one rewrites
+// every file it is written in, as one undo step.
+test('a region is renamed and deleted across files, each as one undo', async ({ page }) => {
+  await loadFolder(page, MULTIFILE);
+  const source = page.locator('.source-textarea').first();
+  // Put `skin` on a part in each geometry file, by hand in the source.
+  for (const [file, part] of [
+    ['body.json', 'head'],
+    ['limbs.json', 'leg-l'],
+  ] as const) {
+    await openTab(page, 'Files');
+    await page.locator('.tree-name', { hasText: new RegExp(`^${file.replace('.', '\.')}$`) }).dblclick();
+    await openTab(page, file);
+    const doc = JSON.parse(await source.inputValue()) as { parts: { name: string; regions?: string }[] };
+    doc.parts.find((p) => p.name === part)!.regions = 'skin';
+    await source.fill(JSON.stringify(doc, null, 2));
+  }
+
+  await openTab(page, 'Regions');
+  const row = page.locator('.region-row', { hasText: 'skin' });
+  await expect(row).toContainText('2 parts');
+
+  await row.locator('.region-name').dblclick();
+  const rename = page.getByLabel('Rename region skin');
+  await rename.fill('flesh');
+  await rename.press('Enter');
+  await expect(page.locator('.region-row', { hasText: 'flesh' })).toContainText('2 parts');
+  for (const file of ['body.json', 'limbs.json']) {
+    await openTab(page, file);
+    await expect(source).toHaveValue(/"regions": "flesh"/);
+  }
+
+  // One undo brings the old name back in both files.
+  await page.keyboard.press('Control+z');
+  for (const file of ['body.json', 'limbs.json']) {
+    await openTab(page, file);
+    await expect(source).toHaveValue(/"regions": "skin"/);
+  }
+
+  await openTab(page, 'Regions');
+  await page.locator('.region-row', { hasText: 'skin' }).hover();
+  await page.getByRole('button', { name: 'Delete region skin' }).click();
+  await expect(page.getByText('No part has regions yet.')).toBeVisible();
+  for (const file of ['body.json', 'limbs.json']) {
+    await openTab(page, file);
+    await expect(source).not.toHaveValue(/"regions"/);
+  }
+
+  await openTab(page, 'Console');
+  await expect(page.locator('.console-entry.error')).toHaveCount(0);
+});

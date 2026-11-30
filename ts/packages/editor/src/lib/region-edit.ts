@@ -1,4 +1,5 @@
 import { AIR, indexToChar, isIdentifier, type Part, type RegionGrid, type Regions } from '@cuboidy/core';
+import { regionAt } from './region-view.js';
 
 // SPEC §7.13 region painting: one stroke's worth of cells put into a region
 // (or taken out of every region, `region: null`).
@@ -154,4 +155,33 @@ export function connectedSameColor(
     );
   }
   return out;
+}
+
+// A region renamed on one part (§7.13): the name form, or the grid's keys
+// that name it, now name `to`. Cells and keys stay as the author wrote them.
+// The caller refuses a `to` that is already a region; regions are
+// model-wide, so that would be a merge, not a rename.
+export function renameRegion(part: Part, from: string, to: string): Part {
+  const r = part.regions;
+  if (r === undefined) return part;
+  if (typeof r === 'string') return r === from ? { ...part, regions: to } : part;
+  if (!Object.values(r.keys).includes(from)) return part;
+  const keys = Object.fromEntries(
+    Object.entries(r.keys).map(([k, n]) => [k, n === from ? to : n]),
+  );
+  return { ...part, regions: { keys, cells: r.cells } };
+}
+
+// A region taken off one part: its cells go into no region, and what is
+// left is written in the form §7.13 calls for, as a brush stroke's is.
+export function deleteRegion(part: Part, name: string): Part {
+  const marks: RegionMark[] = [];
+  part.voxels.forEach((layer, y) =>
+    layer.forEach((row, z) =>
+      row.forEach((_, x) => {
+        if (regionAt(part, x, y, z) === name) marks.push({ x, y, z, region: null });
+      }),
+    ),
+  );
+  return marks.length === 0 ? part : markRegions(part, marks);
 }

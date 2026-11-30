@@ -78,6 +78,8 @@ export interface EditorPanelContext {
   onToggleRegions: () => void;
   onPickRegion: (name: string) => void;
   onCreateRegion: (name: string) => void;
+  onRenameRegion: (from: string, to: string) => void;
+  onDeleteRegion: (name: string) => void;
   onChangeViewMode: (mode: ViewMode) => void;
   onPickColor: (index: number) => void;
   onOpenPath: (path: string) => void;
@@ -389,6 +391,8 @@ export function renderEditorPanel(
             disabled={ctx.editsBlocked}
             onToggleRegions={ctx.onToggleRegions}
             onCreateRegion={ctx.onCreateRegion}
+            onRenameRegion={ctx.onRenameRegion}
+            onDeleteRegion={ctx.onDeleteRegion}
           />
         ),
       };

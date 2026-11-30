@@ -2174,3 +2174,43 @@ input[type='checkbox']:disabled {
   font-size: 0.7rem;
   white-space: nowrap;
 }
+
+/* Rename in place and delete, on a region row. */
+.region-rename {
+  flex: 1;
+  min-width: 0;
+}
+
+.region-rename .text-input {
+  width: 100%;
+}
+
+.region-rename .region-new-problem {
+  display: block;
+}
+
+.region-delete {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--r-2);
+  background: none;
+  color: var(--txt-3);
+  cursor: pointer;
+  opacity: 0;
+}
+
+.region-row:hover .region-delete,
+.region-delete:focus-visible {
+  opacity: 1;
+}
+
+.region-delete:hover:not(:disabled) {
+  background: var(--bg-3);
+  color: var(--txt-1);
+}

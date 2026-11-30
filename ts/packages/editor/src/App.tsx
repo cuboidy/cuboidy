@@ -305,6 +305,28 @@ export function App({ linkPayload }: Props) {
     () => withColors(listedRegions, slotsNow),
     [listedRegions, slotsNow],
   );
+  // A renamed region keeps its colour, and so does the old name, which an
+  // undo brings back; a deleted one keeps its slot for the same reason.
+  const handleRenameRegion = useCallback(
+    (from: string, to: string) => {
+      setNewRegions((r) => r.map((n) => (n === from ? to : n)));
+      setActiveRegion((a) => (a === from ? to : a));
+      setColorSlots((c) => {
+        const slot = c.slots.get(from);
+        if (slot === undefined || c.slots.has(to)) return c;
+        return { ...c, slots: new Map(c.slots).set(to, slot) };
+      });
+      partEdits.handleRenameRegion(from, to);
+    },
+    [partEdits],
+  );
+  const handleDeleteRegion = useCallback(
+    (name: string) => {
+      setNewRegions((r) => r.filter((n) => n !== name));
+      partEdits.handleDeleteRegion(name);
+    },
+    [partEdits],
+  );
   // What the Paint regions tool marks cells with: the pick while it still
   // exists, else the first region, else "none".
   const regionPaintTarget =
@@ -583,6 +605,8 @@ export function App({ linkPayload }: Props) {
       onToggleRegions: handleToggleRegions,
       onPickRegion: setActiveRegion,
       onCreateRegion: handleCreateRegion,
+      onRenameRegion: handleRenameRegion,
+      onDeleteRegion: handleDeleteRegion,
       onChangeViewMode: handleViewModeChange,
       onPickColor: setActiveColorIndex,
       onOpenPath: handleOpenPath,

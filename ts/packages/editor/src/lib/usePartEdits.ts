@@ -1,8 +1,8 @@
 import { useCallback, useState } from 'react';
 import { AIR, duplicatePart, isIdentifier, mirrorPart, remapPartPalette, type Axis, type BoundaryFace, type InlineAnimation, type Manifest, type ManifestPart, type Part, type PublishedSocket } from '@cuboidy/core';
 import { normalizePath } from './load-model.js';
-import { connectedSameColor, markRegions, type RegionMark } from './region-edit.js';
-import { isInlinePart, mapGeometryFiles, mapPublishedSockets, mergeGeometries, primaryGeometry, rekeyPartTracks, removePartsFromSource, rewriteExternalAnims, uniquePartName, withInlinePart, withManifest } from './source-ops.js';
+import { connectedSameColor, deleteRegion, markRegions, renameRegion, type RegionMark } from './region-edit.js';
+import { isInlinePart, mapAllShapes, mapGeometryFiles, mapPublishedSockets, mergeGeometries, primaryGeometry, rekeyPartTracks, removePartsFromSource, rewriteExternalAnims, uniquePartName, withInlinePart, withManifest } from './source-ops.js';
 import type { LoadResult } from './types.js';
 import { usePreviewEdits } from './usePreviewEdits.js';
 import { useSourceMutations } from './useSourceMutations.js';
@@ -797,6 +797,21 @@ export function usePartEdits({
     [mutateGeometryPart],
   );
 
+  // A region renamed or deleted across the whole model (regions are
+  // model-wide, §7.13), every file it is written in, as one undo step.
+  const handleRenameRegion = useCallback(
+    (from: string, to: string) => {
+      mutateSource(null, (src) => mapAllShapes(src, (p) => renameRegion(p, from, to)));
+    },
+    [mutateSource],
+  );
+  const handleDeleteRegion = useCallback(
+    (name: string) => {
+      mutateSource(null, (src) => mapAllShapes(src, (p) => deleteRegion(p, name)));
+    },
+    [mutateSource],
+  );
+
   // Absent `scale` is [1,1,1], so unchecking drops the field.
   const handleTogglePartScale = useCallback(
     (partName: string, on: boolean) => {
@@ -839,6 +854,8 @@ export function usePartEdits({
     handleChangePartOpenBoundaries,
     handleStrokeRegions,
     handleFillRegion,
+    handleRenameRegion,
+    handleDeleteRegion,
     handleRenameSocket,
     handleDeleteSocket,
     handlePublishSocket,

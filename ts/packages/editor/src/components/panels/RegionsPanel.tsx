@@ -1,4 +1,6 @@
-import { AIR, type Geometry } from '@cuboidy/core';
+import { useState, type KeyboardEvent } from 'react';
+import { X } from 'lucide-react';
+import { AIR, isIdentifier, type Geometry } from '@cuboidy/core';
 import { NewRegionField } from '../ui/NewRegionField.js';
 import { UNMARKED_COLOR, type ShownRegion } from '../../lib/region-view.js';
 
@@ -13,6 +15,9 @@ interface Props {
   // A region exists in the file only once a cell is in it, so a new one is
   // held by the editor until it is painted.
   onCreateRegion: (name: string) => void;
+  // Model-wide, one undo step each: every part the region is on.
+  onRenameRegion: (from: string, to: string) => void;
+  onDeleteRegion: (name: string) => void;
 }
 
 // SPEC §7.13: the model's regions, by name across every part. Each row's
@@ -24,7 +29,10 @@ export function RegionsPanel({
   disabled,
   onToggleRegions,
   onCreateRegion,
+  onRenameRegion,
+  onDeleteRegion,
 }: Props) {
+  const taken = new Set(regions.map((r) => r.name));
   const solid = countSolid(geometry);
   const marked = regions.reduce((n, r) => n + r.cells, 0);
 
@@ -40,19 +48,14 @@ export function RegionsPanel({
       ) : (
         <ul className="region-list" aria-label="Regions">
           {regions.map((r) => (
-            <li
+            <RegionRow
               key={r.name}
-              className="region-row"
-              title={r.parts.length === 0 ? 'Not painted yet' : r.parts.join(', ')}
-            >
-              <span className="region-swatch" style={{ background: r.color }} />
-              <span className="region-name">{r.name}</span>
-              <span className="region-meta">
-                {r.cells === 0
-                  ? 'not painted yet'
-                  : `${plural(r.parts.length, 'part')} · ${plural(r.cells, 'cell')}`}
-              </span>
-            </li>
+              region={r}
+              taken={taken}
+              disabled={disabled}
+              onRename={(to) => onRenameRegion(r.name, to)}
+              onDelete={() => onDeleteRegion(r.name)}
+            />
           ))}
           <li className="region-row region-row-none">
             <span className="region-swatch" style={{ background: UNMARKED_COLOR }} />
@@ -63,11 +66,102 @@ export function RegionsPanel({
       )}
 
       <NewRegionField
-        taken={new Set(regions.map((r) => r.name))}
+        taken={taken}
         disabled={disabled}
         onCreate={onCreateRegion}
       />
     </section>
+  );
+}
+
+// One region: double-click its name to rename it everywhere, × to take it
+// off every cell it is on. Neither asks first; both are one undo step.
+function RegionRow({
+  region,
+  taken,
+  disabled,
+  onRename,
+  onDelete,
+}: {
+  region: ShownRegion;
+  taken: ReadonlySet<string>;
+  disabled: boolean;
+  onRename: (to: string) => void;
+  onDelete: () => void;
+}) {
+  const [text, setText] = useState<string | null>(null);
+  const name = text?.trim() ?? '';
+  const problem =
+    text === null || name === '' || name === region.name
+      ? null
+      : !isIdentifier(name)
+        ? 'Letters, digits, _ and -, starting with a letter or _'
+        : taken.has(name)
+          ? 'There is already a region with that name'
+          : null;
+
+  const commit = () => {
+    if (name !== '' && name !== region.name && problem === null) onRename(name);
+    setText(null);
+  };
+  const handleKey = (e: KeyboardEvent<HTMLInputElement>) => {
+    if (e.key === 'Enter') {
+      if (problem === null) commit();
+    } else if (e.key === 'Escape') {
+      setText(null);
+    }
+  };
+
+  return (
+    <li
+      className="region-row"
+      title={region.parts.length === 0 ? 'Not painted yet' : region.parts.join(', ')}
+    >
+      <span className="region-swatch" style={{ background: region.color }} />
+      {text === null ? (
+        <span
+          className="region-name"
+          title="Double-click to rename"
+          onDoubleClick={() => {
+            if (!disabled) setText(region.name);
+          }}
+        >
+          {region.name}
+        </span>
+      ) : (
+        <span className="region-rename">
+          <input
+            className="text-input"
+            autoFocus
+            value={text}
+            aria-label={`Rename region ${region.name}`}
+            onChange={(e) => setText(e.target.value)}
+            onKeyDown={handleKey}
+            onBlur={() => (problem === null ? commit() : setText(null))}
+          />
+          {problem !== null && <span className="region-new-problem">{problem}</span>}
+        </span>
+      )}
+      <span className="region-meta">
+        {region.cells === 0
+          ? 'not painted yet'
+          : `${plural(region.parts.length, 'part')} · ${plural(region.cells, 'cell')}`}
+      </span>
+      <button
+        type="button"
+        className="region-delete"
+        aria-label={`Delete region ${region.name}`}
+        title={
+          region.cells === 0
+            ? 'Delete this region'
+            : `Take every cell out of ${region.name}`
+        }
+        disabled={disabled}
+        onClick={onDelete}
+      >
+        <X size={12} />
+      </button>
+    </li>
   );
 }
 
