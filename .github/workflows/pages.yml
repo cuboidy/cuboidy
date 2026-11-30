@@ -1,6 +1,7 @@
 # cuboidy.com: build the landing page, the editor and the workspace into one
-# directory and publish it with GitHub Pages. Custom domain comes from
-# ts/packages/site/public/CNAME.
+# directory and publish it with GitHub Pages. The custom domain is set in the
+# repository's Settings > Pages: a Pages site deployed from Actions ignores a
+# CNAME file in the artifact.
 name: Deploy site
 
 on:
