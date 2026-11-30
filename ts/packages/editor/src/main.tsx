@@ -1,6 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
+import { takeModelLinkPayload } from './lib/model-link.js';
 // Self-hosted UI + code fonts (bundled, so the editor works offline).
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
@@ -24,8 +25,11 @@ const rootEl = document.getElementById('root');
 if (rootEl === null) {
   throw new Error('Root element #root not found in document');
 }
+// Taken here, before the first render, so StrictMode's doubled renders and
+// effects cannot read the address twice — or once after it was cleared.
+const linkPayload = takeModelLinkPayload();
 createRoot(rootEl).render(
   <StrictMode>
-    <App />
+    <App linkPayload={linkPayload} />
   </StrictMode>,
 );

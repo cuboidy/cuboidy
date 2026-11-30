@@ -104,6 +104,39 @@ pre {
   min-width: 14rem;
 }
 
+/* Copy's by-hand fallback: the model's text, selected, under the button. */
+.copy-menu {
+  position: relative;
+  display: inline-block;
+}
+
+.copy-manual {
+  top: calc(100% + 0.3rem);
+  right: 0;
+  width: 24rem;
+  padding: 0.6rem;
+  gap: 0.5rem;
+}
+
+.copy-manual-note {
+  margin: 0;
+  color: var(--txt-1);
+  font-size: 0.8rem;
+}
+
+.copy-manual-text {
+  height: 8rem;
+  resize: none;
+  padding: 0.4rem;
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  border-radius: var(--r-1);
+  color: var(--txt-1);
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  word-break: break-all;
+}
+
 /* ⚙ Settings menu (brand-side). Left-anchored under the gear. */
 .settings-menu {
   position: relative;

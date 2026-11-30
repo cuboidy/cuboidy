@@ -1,3 +1,4 @@
+import { resolveProject } from '@cuboidy/core';
 import { downloadBlob, downloadText, ensureReadwritePermission, removeFileAt, writeTextFileAt } from '@cuboidy/ui';
 import { strToU8, zip, type Zippable } from 'fflate';
 import type { LoadedSource } from './types.js';
@@ -43,6 +44,31 @@ export async function saveToFolder(
 
 export function downloadFile(name: string, text: string): void {
   downloadText(name, text);
+}
+
+// SPEC §6.9 / §6.13: a one-file model is one whose manifest reads
+// completely with no other file beside it — every part's shape, its
+// palette and its clips inline. Asked of the manifest alone, so a folder
+// holding such a manifest plus a README is one too.
+export function isOneFileModel(source: LoadedSource): boolean {
+  if (source.manifest === undefined) return false;
+  return resolveProject(source.manifest, new Map()).complete;
+}
+
+// The one-file form as it leaves the editor (Download and Copy): the
+// manifest's text, minified. In the editor the manifest stays indented,
+// one key to a line, for the source panel; outside it the model is data,
+// and the indentation is most of it — a 39 kB body grew to 129 kB.
+// Minified from the TEXT rather than re-serialized from the AST, so
+// whatever the parser does not keep is carried out as it came in.
+// Undefined when the model is not one file, or its text does not parse.
+export function oneFileText(source: LoadedSource): string | undefined {
+  if (!isOneFileModel(source)) return undefined;
+  try {
+    return JSON.stringify(JSON.parse(source.files.get(source.manifestPath) ?? ''));
+  } catch {
+    return undefined;
+  }
 }
 
 // What Export puts in the archive: every file collected at load, so extra
