@@ -8,26 +8,152 @@
       type="image/svg+xml"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Cpath d='M100 10 L22.06 55 L22.06 145 L177.94 55 L177.94 145 L100 190 Z' fill='%238338EC'/%3E%3C/svg%3E"
     />
-    <title>Cuboidy</title>
+    <title>Cuboidy: voxel characters, written as JSON</title>
     <meta
       name="description"
+      content="An open JSON file format for voxel character models, rigs, and animations. Edit them in your browser."
+    />
+    <meta property="og:title" content="Cuboidy" />
+    <meta
+      property="og:description"
       content="An open JSON file format for voxel character models, rigs, and animations."
     />
+    <meta name="theme-color" content="#0e1116" />
     <script type="module" src="./src/main.ts"></script>
   </head>
   <body>
-    <main class="landing">
-      <svg class="mark" viewBox="0 0 200 200" role="img" aria-label="Cuboidy">
-        <path d="M100 10 L22.06 55 L22.06 145 L177.94 55 L177.94 145 L100 190 Z" />
-      </svg>
-      <h1>Cuboidy</h1>
-      <p class="lede">An open JSON file format for voxel character models, rigs, and animations.</p>
-      <nav class="actions">
-        <a class="btn primary" href="./editor/">Open Editor</a>
-        <a class="btn" href="./workspace/">Open Workspace</a>
-        <a class="btn" href="https://github.com/cuboidy/cuboidy/blob/main/SPEC.md">Read the Spec</a>
-        <a class="btn" href="https://github.com/cuboidy/cuboidy">GitHub</a>
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Cuboidy home">
+        <svg viewBox="0 0 200 200" aria-hidden="true">
+          <path d="M100 10 L22.06 55 L22.06 145 L177.94 55 L177.94 145 L100 190 Z" />
+        </svg>
+        <span>Cuboidy</span>
+      </a>
+      <nav class="topnav">
+        <a href="https://github.com/cuboidy/cuboidy/blob/main/SPEC.md">Spec</a>
+        <a href="./workspace/">Workspace</a>
+        <a href="https://github.com/cuboidy/cuboidy">GitHub</a>
+        <a class="topnav-cta" href="./editor/">Open Editor</a>
       </nav>
+    </header>
+
+    <main>
+      <section class="hero" aria-label="Cuboidy">
+        <div class="hero-glow" aria-hidden="true"></div>
+        <canvas class="stage" aria-label="Sample Cuboidy models, assembled from their parts and animated"></canvas>
+
+        <div class="hero-copy">
+          <p class="eyebrow reveal">Open file format · v0.11 draft · MIT</p>
+          <h1 class="reveal">Voxel characters,<br /><span>written as JSON.</span></h1>
+          <p class="lede reveal">
+            Parts, rigs, sockets and keyframe clips in plain JSON files. People can read them,
+            AI can write them, and you can edit them in your browser.
+          </p>
+          <div class="cta reveal">
+            <a class="btn btn-primary" href="./editor/">
+              Open the Editor
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" /><path d="m12 5 7 7-7 7" /></svg>
+            </a>
+            <a class="btn" href="https://github.com/cuboidy/cuboidy/blob/main/SPEC.md">Read the Spec</a>
+          </div>
+        </div>
+
+        <aside class="readout reveal" aria-live="polite">
+          <div class="readout-head">
+            <span class="readout-index" data-index>01 / 07</span>
+            <span class="readout-name" data-name>knight</span>
+          </div>
+          <ol class="phases">
+            <li data-phase="parts"><b>01</b><span>Parts</span></li>
+            <li data-phase="rig"><b>02</b><span>Rig</span></li>
+            <li data-phase="clip"><b>03</b><span>Clip</span></li>
+          </ol>
+          <dl class="stats">
+            <div><dt>Parts</dt><dd data-stat="parts">–</dd></div>
+            <div><dt>Voxels</dt><dd data-stat="voxels">–</dd></div>
+            <div><dt>Files</dt><dd data-stat="files">–</dd></div>
+            <div><dt>Clip</dt><dd data-stat="clip">–</dd></div>
+          </dl>
+          <div class="progress" aria-hidden="true"><span data-progress></span></div>
+        </aside>
+
+        <nav class="reel reveal" aria-label="Sample models" data-reel></nav>
+        <p class="drag-hint reveal" aria-hidden="true">Drag to turn</p>
+      </section>
+
+      <section class="json" aria-labelledby="json-title">
+        <div class="json-copy">
+          <p class="section-label">At a glance</p>
+          <h2 id="json-title">A complete model fits on one screen.</h2>
+          <p>
+            One <code>cuboidy.json</code>, one part, three by two by three voxels, gold. Larger
+            models split into geometry files, shared palettes and external clips, and every one
+            of them is JSON you can diff, review and generate.
+          </p>
+          <ul class="principles">
+            <li><b>Human-readable.</b> Diff-friendly, and editable in any text editor.</li>
+            <li><b>AI-authorable.</b> Built to be generated reliably, not to save bytes.</li>
+            <li><b>Browser-editable.</b> No proprietary binary, no native runtime.</li>
+            <li><b>Self-contained.</b> No registry. Everything resolves through files.</li>
+          </ul>
+        </div>
+        <figure class="code">
+          <figcaption><span>crown/cuboidy.json</span></figcaption>
+          <pre><code><span class="p">{</span>
+  <span class="k">"name"</span><span class="p">:</span> <span class="s">"crown"</span><span class="p">,</span>
+  <span class="k">"version"</span><span class="p">:</span> <span class="s">"0.11"</span><span class="p">,</span>
+  <span class="k">"palette"</span><span class="p">:</span> <span class="p">[</span><span class="s">"#FFD700"</span><span class="p">],</span>
+  <span class="k">"parts"</span><span class="p">: [{</span>
+    <span class="k">"name"</span><span class="p">:</span> <span class="s">"crown"</span><span class="p">,</span>
+    <span class="k">"geometry"</span><span class="p">: {</span>
+      <span class="k">"size"</span><span class="p">:</span> <span class="p">[</span><span class="n">3</span><span class="p">,</span> <span class="n">2</span><span class="p">,</span> <span class="n">3</span><span class="p">],</span>
+      <span class="k">"pivot"</span><span class="p">: {</span> <span class="k">"pos"</span><span class="p">:</span> <span class="p">[</span><span class="n">1</span><span class="p">,</span> <span class="n">0</span><span class="p">,</span> <span class="n">1</span><span class="p">] },</span>
+      <span class="k">"voxels"</span><span class="p">: [</span>
+        <span class="p">[</span><span class="s">"000"</span><span class="p">,</span> <span class="s">"000"</span><span class="p">,</span> <span class="s">"000"</span><span class="p">],</span>
+        <span class="p">[</span><span class="s">"0.0"</span><span class="p">,</span> <span class="s">"..."</span><span class="p">,</span> <span class="s">"0.0"</span><span class="p">]</span>
+      <span class="p">]</span>
+    <span class="p">}</span>
+  <span class="p">}]</span>
+<span class="p">}</span></code></pre>
+        </figure>
+      </section>
+
+      <section class="tools" aria-labelledby="tools-title">
+        <p class="section-label">Tools</p>
+        <h2 id="tools-title">Everything runs in the browser.</h2>
+        <div class="tool-grid">
+          <a class="tool" href="./editor/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z" /><path d="m3.3 7 8.7 5 8.7-5" /><path d="M12 22V12" /></svg>
+            <h3>Editor</h3>
+            <p>Open a model folder, then paint voxels, pose the rig, key clips with easing, and save straight back to disk.</p>
+            <span class="tool-go">cuboidy.com/editor</span>
+          </a>
+          <a class="tool" href="./workspace/">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83Z" /><path d="m22 17.65-9.17 4.16a2 2 0 0 1-1.66 0L2 17.65" /><path d="m22 12.65-9.17 4.16a2 2 0 0 1-1.66 0L2 12.65" /></svg>
+            <h3>Workspace</h3>
+            <p>Place several models in a scene, hang one on another's sockets, and play their clips together.</p>
+            <span class="tool-go">cuboidy.com/workspace</span>
+          </a>
+          <a class="tool" href="https://www.npmjs.com/package/@cuboidy/three">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="4 17 10 11 4 5" /><line x1="12" x2="20" y1="19" y2="19" /></svg>
+            <h3>Libraries</h3>
+            <p><code>@cuboidy/core</code> parses and validates. <code>@cuboidy/three</code> turns a whole package into one <code>Object3D</code>.</p>
+            <span class="tool-go">npm install @cuboidy/three</span>
+          </a>
+          <a class="tool" href="https://github.com/cuboidy/cuboidy/blob/main/SPEC.md">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 7v14" /><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z" /></svg>
+            <h3>Specification</h3>
+            <p>The formal spec, plus an authoring guide that covers the traps that pass every check and still look wrong.</p>
+            <span class="tool-go">SPEC.md</span>
+          </a>
+        </div>
+        <p class="tools-note">The editor saves through the File System Access API, which works in Chrome and Edge.</p>
+      </section>
     </main>
+
+    <footer class="footer">
+      <span>Cuboidy is MIT-licensed.</span>
+      <a href="https://github.com/cuboidy/cuboidy">github.com/cuboidy/cuboidy</a>
+    </footer>
   </body>
 </html>
