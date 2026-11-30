@@ -724,6 +724,34 @@ export function usePartEdits({
     },
     [mutateManifestPart],
   );
+
+  // Rest scale (SPEC §6.2): a factor that is zero, negative or not finite is
+  // `invalid-value`, so it is refused here and the field snaps back.
+  const handleChangePartScale = useCallback(
+    (partName: string, axis: 0 | 1 | 2, value: number) => {
+      if (!(Number.isFinite(value) && value > 0)) return;
+      mutateManifestPart(`part:scale:${partName}:${axis}`, partName, (entry) => {
+        const cur = entry.scale ?? [1, 1, 1];
+        if (cur[axis] === value) return entry;
+        const next: [number, number, number] = [cur[0], cur[1], cur[2]];
+        next[axis] = value;
+        return { ...entry, scale: next };
+      });
+    },
+    [mutateManifestPart],
+  );
+
+  // Absent `scale` is [1,1,1], so unchecking drops the field.
+  const handleTogglePartScale = useCallback(
+    (partName: string, on: boolean) => {
+      mutateManifestPart(null, partName, (entry) => {
+        if (on) return { ...entry, scale: entry.scale ?? [1, 1, 1] };
+        const { scale: _drop, ...rest } = entry;
+        return rest;
+      });
+    },
+    [mutateManifestPart],
+  );
   return {
     hiddenParts,
     selectedPartName,
@@ -749,6 +777,8 @@ export function usePartEdits({
     handleChangePartPosition,
     handleChangePartRotation,
     handleTogglePartRotation,
+    handleChangePartScale,
+    handleTogglePartScale,
     handleRenameSocket,
     handleDeleteSocket,
     handlePublishSocket,

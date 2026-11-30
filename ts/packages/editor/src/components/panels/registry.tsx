@@ -324,6 +324,8 @@ export function renderEditorPanel(
               onChangePosition={partEdits.handleChangePartPosition}
               onChangeRotation={partEdits.handleChangePartRotation}
               onToggleRotation={partEdits.handleTogglePartRotation}
+              onChangeScale={partEdits.handleChangePartScale}
+              onToggleScale={partEdits.handleTogglePartScale}
               onRenamePart={partEdits.handleRenamePart}
               onDeletePart={partEdits.handleDeletePart}
               onMovePart={partEdits.handleMovePart}

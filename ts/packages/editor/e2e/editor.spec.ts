@@ -361,3 +361,50 @@ test('the model description is written, kept to one line, and cleared', async ({
   await openTab(page, 'Console');
   await expect(page.locator('.console-entry.error')).toHaveCount(0);
 });
+
+// SPEC §6.2 — a part's rest scale. Every factor must be > 0 and absent means
+// [1,1,1], so the checkbox writes and drops the field, and a zero or a
+// negative never reaches the file.
+test('a part rest scale is written, refused when not positive, and dropped', async ({
+  page,
+}) => {
+  await loadFolder(page, MULTIFILE);
+  await openTab(page, 'Parts');
+  await page.locator('.tree-name', { hasText: /^head$/ }).click();
+  await openTab(page, 'Properties');
+
+  const toggle = page.locator('.property-check:has(> span:text-is("scale")) input');
+  await toggle.check();
+  const x = page
+    .locator('.property-check:has(> span:text-is("scale")) + .property-position input')
+    .first();
+  await expect(x).toHaveValue('1');
+
+  const manifestText = page.locator('.source-textarea').first();
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).toHaveValue(/"scale": \[\s*1,\s*1,\s*1\s*\]/);
+
+  await openTab(page, 'Properties');
+  await x.fill('0.5');
+  await x.press('Enter');
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).toHaveValue(/"scale": \[\s*0\.5,\s*1,\s*1\s*\]/);
+
+  // Zero and negatives are `invalid-value`: the field snaps back.
+  for (const bad of ['0', '-2']) {
+    await openTab(page, 'Properties');
+    await x.fill(bad);
+    await x.press('Enter');
+    await expect(x).toHaveValue('0.5');
+  }
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).toHaveValue(/"scale": \[\s*0\.5,\s*1,\s*1\s*\]/);
+
+  await openTab(page, 'Properties');
+  await toggle.uncheck();
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).not.toHaveValue(/"scale"/);
+
+  await openTab(page, 'Console');
+  await expect(page.locator('.console-entry.error')).toHaveCount(0);
+});

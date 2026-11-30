@@ -39,6 +39,10 @@ interface Props {
   // Toggle off = drop the field (identity), matching pivot rotation.
   onChangeRotation: (partName: string, axis: 0 | 1 | 2, value: number) => void;
   onToggleRotation: (partName: string, on: boolean) => void;
+  // Rest scale (SPEC §6.2): per-axis multipliers around the pivot, each > 0.
+  // Toggle off = drop the field ([1,1,1]), like rotation.
+  onChangeScale: (partName: string, axis: 0 | 1 | 2, value: number) => void;
+  onToggleScale: (partName: string, on: boolean) => void;
   onRenamePart: (oldName: string, newName: string) => void;
   onDeletePart: (name: string) => void;
   onMovePart: (name: string, targetFile: string) => void;
@@ -87,6 +91,8 @@ export function PartProperties({
   onChangePosition,
   onChangeRotation,
   onToggleRotation,
+  onChangeScale,
+  onToggleScale,
   onRenamePart,
   onDeletePart,
   onMovePart,
@@ -205,6 +211,8 @@ export function PartProperties({
             onChangePosition={onChangePosition}
             onChangeRotation={onChangeRotation}
             onToggleRotation={onToggleRotation}
+            onChangeScale={onChangeScale}
+            onToggleScale={onToggleScale}
           />
         )}
       </div>
@@ -290,6 +298,8 @@ interface RigFieldsProps {
   onChangePosition: (partName: string, axis: 0 | 1 | 2, value: number) => void;
   onChangeRotation: (partName: string, axis: 0 | 1 | 2, value: number) => void;
   onToggleRotation: (partName: string, on: boolean) => void;
+  onChangeScale: (partName: string, axis: 0 | 1 | 2, value: number) => void;
+  onToggleScale: (partName: string, on: boolean) => void;
 }
 
 function RigFields({
@@ -301,9 +311,12 @@ function RigFields({
   onChangePosition,
   onChangeRotation,
   onToggleRotation,
+  onChangeScale,
+  onToggleScale,
 }: RigFieldsProps) {
   const position = manifestPart?.position ?? [0, 0, 0];
   const rotation = manifestPart?.rotation;
+  const scale = manifestPart?.scale;
   const parent = manifestPart?.parent ?? null;
 
   const handleParent = (e: ChangeEvent<HTMLSelectElement>) => {
@@ -370,6 +383,33 @@ function RigFields({
               value={rotation[axis]}
               disabled={disabled}
               onChange={(v) => onChangeRotation(selectedPart, axis, v)}
+            />
+          ))}
+        </div>
+      )}
+      <label className="property-check">
+        <input
+          type="checkbox"
+          checked={scale !== undefined}
+          disabled={disabled}
+          onChange={(e) => onToggleScale(selectedPart, e.target.checked)}
+        />
+        <span>scale</span>
+      </label>
+      {scale !== undefined && (
+        <div className="property-position property-position-indent">
+          {([0, 1, 2] as const).map((axis) => (
+            <NumberInput
+              key={axis}
+              label={AXES[axis]!}
+              value={scale[axis]}
+              disabled={disabled}
+              step="0.1"
+              // Every factor must be > 0, so typing "0.5" would commit an
+              // invalid 0 on its first keystroke: commit on Enter / blur,
+              // and the handler drops anything that is not > 0.
+              commitOnBlur
+              onChange={(v) => onChangeScale(selectedPart, axis, v)}
             />
           ))}
         </div>
