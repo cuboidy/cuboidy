@@ -241,6 +241,13 @@ Shipped alongside it:
       (Remaining polish — dirty-state guard, timeline zoom, a11y — was tracked
       in `docs/ux-backlog.md`, removed in `b110ec7`; read it with
       `git show b110ec7^:docs/ux-backlog.md`.)
+- [x] **Second implementation (C#)** (`csharp/`) — a reader plus the
+      runtime half (rig, animation sampling, socket frames, mesh),
+      engine-neutral, packaged for NuGet as `Cuboidy`. It passes every
+      fixture and matches `cuboidy-query`'s output over every model
+      (`csharp/Cuboidy.Tests/parity/`). `dotnet test csharp/Cuboidy.sln` (See
+      [csharp/README.md](csharp/README.md); plan and rationale:
+      [docs/csharp-implementation.md](docs/csharp-implementation.md).)
 - [x] **Python** (`python/`) — the reader and the runtime again, plus
       `cuboidy-snap`'s pictures, in the standard library alone, for places
       that run Python and nothing else. It passes every fixture and matches
@@ -276,11 +283,6 @@ Open, roughly in the order the work is worth doing:
       symmetry check only recognises `<base>-l` / `<base>-r`, so the
       `leg-fl` style the spec's own examples used gets no check at all. A
       vocabulary would settle both.
-- [ ] **Second implementation (C#)** — `csharp/`, a reader plus the runtime
-      half (rig, animation sampling, mesh), engine-neutral and shipped as a
-      NuGet package. The shared `fixtures/` corpus exists for exactly this: it
-      passes when every fixture yields the diagnostic code its directory is
-      named after. Plan and rationale: [docs/csharp-implementation.md](docs/csharp-implementation.md).
 - [ ] **Godot addon** — `cuboidy-godot`, a separate repository (the Asset
       Library requires `addons/` at a repository root). Depends on the C#
       package; see the plan above for why it is not hosted here.
