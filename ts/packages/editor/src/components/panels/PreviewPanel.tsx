@@ -4,7 +4,7 @@ import { AnimationViewport } from '../scene/AnimationViewport.js';
 import { PaletteStrip } from '../ui/PaletteStrip.js';
 import { RegionStrip } from '../ui/RegionStrip.js';
 import type { RegionMark } from '../../lib/region-edit.js';
-import type { ShownRegion } from '../../lib/region-view.js';
+import { regionOfViewValue, type ShownRegion } from '../../lib/region-view.js';
 import { PreviewToolbar } from '../ui/PreviewToolbar.js';
 import { ViewModeToggle } from '../ui/ViewModeToggle.js';
 import { VoxelScene } from '../scene/VoxelScene.js';
@@ -147,7 +147,7 @@ export function PreviewPanel({
         x: e.x,
         y: e.y,
         z: e.z,
-        region: e.value <= 0 ? null : (regionPaint.regions[e.value - 1]?.name ?? null),
+        region: regionOfViewValue(e.value, regionPaint.regions),
       })),
     );
   };

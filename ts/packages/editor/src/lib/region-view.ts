@@ -1,4 +1,4 @@
-import { AIR, MATTE, type Geometry, type Palette, type Part } from '@cuboidy/core';
+import { AIR, MATTE, type Color, type Geometry, type Palette, type Part } from '@cuboidy/core';
 
 // SPEC §7.13 regions, as the editor shows them. Regions change nothing a
 // renderer draws, so there is nothing to see of them until the editor draws
@@ -111,31 +111,73 @@ export function withColors(
   return regions.map((r) => ({ ...r, color: regionColor(slots.get(r.name) ?? 0) }));
 }
 
-// The geometry the region view draws. Every part shares one palette —
-// entry 0 is "no region", entry i + 1 is `regions[i]` — so parts that kept
-// their own palettes (§6.10) are drawn against it too, and the caller drops
-// its per-part palettes while this is on.
+// The geometry the region view draws, on one palette shared by every part:
+//
+//   0          "none" while a brush stroke is unmarking cells
+//   1 … n      `regions[i - 1]`, in its colour
+//   n + 1 …    a cell in no region: its own colour, dimmed and greyed
+//
+// An unmarked cell keeps the colour it really has so the model stays
+// readable — eyes, hair and a belt can be told apart before any of them is
+// in a region — and is dimmed so that what is marked stands out. Its colour
+// comes from its part's own palette (§6.10), `partPalettes`, when the parts
+// do not share one; the caller drops its per-part palettes while this is on.
 export function regionViewGeometry(
   geometry: Geometry,
   regions: readonly ShownRegion[],
+  partPalettes?: ReadonlyMap<string, Palette>,
 ): Geometry {
   const index = new Map(regions.map((r, i) => [r.name, i + 1]));
-  const palette: Palette = [UNMARKED_COLOR, ...regions.map((r) => r.color)].map(
-    (hex) => ({ color: hexColor(hex), material: MATTE }),
-  );
-  const parts = geometry.parts.map((part) => ({
-    ...part,
-    voxels: part.voxels.map((layer, y) =>
-      layer.map((row, z) =>
-        row.map((v, x) => {
-          if (v === AIR) return AIR;
-          const name = regionAt(part, x, y, z);
-          return name === null ? 0 : (index.get(name) ?? 0);
-        }),
+  const colors: Color[] = [
+    hexColor(UNMARKED_COLOR),
+    ...regions.map((r) => hexColor(r.color)),
+  ];
+  const dimSlot = new Map<string, number>();
+  const dimmedSlot = (c: Color): number => {
+    const key = `${c.r},${c.g},${c.b},${c.a}`;
+    let slot = dimSlot.get(key);
+    if (slot === undefined) {
+      slot = colors.length;
+      colors.push(dimmed(c));
+      dimSlot.set(key, slot);
+    }
+    return slot;
+  };
+  const parts = geometry.parts.map((part) => {
+    const palette = partPalettes?.get(part.name) ?? geometry.palette;
+    return {
+      ...part,
+      voxels: part.voxels.map((layer, y) =>
+        layer.map((row, z) =>
+          row.map((v, x) => {
+            if (v === AIR) return AIR;
+            const name = regionAt(part, x, y, z);
+            if (name !== null) return index.get(name) ?? 0;
+            const own = palette[v];
+            return own === undefined ? 0 : dimmedSlot(own.color);
+          }),
+        ),
       ),
-    ),
-  }));
-  return { palette, parts };
+    };
+  });
+  return { palette: colors.map((color) => ({ color, material: MATTE })), parts };
+}
+
+// The region a brush stroke's cell value stands for, read back from the
+// palette above: a region for 1 … n, otherwise none.
+export function regionOfViewValue(
+  value: number,
+  regions: readonly ShownRegion[],
+): string | null {
+  return value >= 1 && value <= regions.length ? regions[value - 1]!.name : null;
+}
+
+// Most of the way to its own grey, and darker: still the colour it is, but
+// plainly not one of the region colours.
+function dimmed(c: Color): Color {
+  const grey = 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+  const mix = (v: number) => Math.round((v + (grey - v) * 0.65) * 0.6);
+  return { r: mix(c.r), g: mix(c.g), b: mix(c.b), a: 255 };
 }
 
 function forEachSolid(part: Part, fn: (x: number, y: number, z: number) => void): void {
@@ -148,7 +190,7 @@ function forEachSolid(part: Part, fn: (x: number, y: number, z: number) => void)
   );
 }
 
-function hexColor(hex: string) {
+function hexColor(hex: string): Color {
   return {
     r: parseInt(hex.slice(1, 3), 16),
     g: parseInt(hex.slice(3, 5), 16),

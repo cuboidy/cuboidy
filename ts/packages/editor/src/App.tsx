@@ -347,26 +347,6 @@ export function App({ linkPayload }: Props) {
   const effectivePreviewTool: PreviewTool =
     previewToolDisabled[previewTool] !== undefined ? 'select' : previewTool;
 
-  // Region colours are on while the toggle is, or while the tool is in hand.
-  const regionViewOn = showRegions || effectivePreviewTool === 'region';
-  const regionGeometry = useMemo(
-    () =>
-      regionViewOn && modelGeometry !== undefined
-        ? regionViewGeometry(modelGeometry, regions)
-        : undefined,
-    [regionViewOn, modelGeometry, regions],
-  );
-  // The toggle shows what the preview is drawing. Turning it off while the
-  // tool is in hand puts the tool down: that is the only way the colours go.
-  const handleToggleRegions = useCallback(() => {
-    if (effectivePreviewTool === 'region') {
-      setPreviewTool('select');
-      setShowRegions(false);
-    } else {
-      setShowRegions((v) => !v);
-    }
-  }, [effectivePreviewTool]);
-
   // Per-part render palettes (SPEC §7.4 / §6.13): every part resolves
   // against its own source's colors — its defining file's, or, for a part
   // written inline in the manifest, whatever §6.13 resolved for it.
@@ -379,6 +359,26 @@ export function App({ linkPayload }: Props) {
     () => (source === undefined ? undefined : partPalettesOf(source)),
     [source],
   );
+  // Region colours are on while the toggle is, or while the tool is in hand.
+  const regionViewOn = showRegions || effectivePreviewTool === 'region';
+  const regionGeometry = useMemo(
+    () =>
+      regionViewOn && modelGeometry !== undefined
+        ? regionViewGeometry(modelGeometry, regions, partPalettes)
+        : undefined,
+    [regionViewOn, modelGeometry, regions, partPalettes],
+  );
+  // The toggle shows what the preview is drawing. Turning it off while the
+  // tool is in hand puts the tool down: that is the only way the colours go.
+  const handleToggleRegions = useCallback(() => {
+    if (effectivePreviewTool === 'region') {
+      setPreviewTool('select');
+      setShowRegions(false);
+    } else {
+      setShowRegions((v) => !v);
+    }
+  }, [effectivePreviewTool]);
+
   // What the Palette panel edits (§7.4) — see paletteTargetOf.
   const paletteTarget = useMemo(
     (): PaletteTargetInfo | undefined =>

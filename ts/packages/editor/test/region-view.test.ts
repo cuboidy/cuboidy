@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { AIR, type Geometry, type Part } from '@cuboidy/core';
+import { AIR, MATTE, type Geometry, type Part } from '@cuboidy/core';
 import {
   assignColorSlots,
   modelRegions,
   regionAt,
   regionColor,
+  regionOfViewValue,
   regionViewGeometry,
   withColors,
 } from '../src/lib/region-view.js';
@@ -85,6 +86,36 @@ describe('regionViewGeometry', () => {
       ],
     ]);
     expect(view.palette).toHaveLength(3);
+  });
+
+  it('keeps an unmarked cell in its own colour, dimmed, one slot per colour', () => {
+    const red = { color: { r: 200, g: 40, b: 40, a: 255 }, material: MATTE };
+    const blue = { color: { r: 40, g: 40, b: 200, a: 255 }, material: MATTE };
+    const g: Geometry = { palette: [red, blue], parts: [part('hand', grid), part('hips')] };
+    const found = modelRegions(g);
+    const view = regionViewGeometry(g, withColors(found, assignColorSlots(new Map(), ['cloth', 'skin'])));
+    // Slots 0 (none), 1 cloth, 2 skin; then one dimmed slot per colour in
+    // the order they are met: the hand's unmarked blue 3, the hips' red 4.
+    expect(view.parts[0]!.voxels).toEqual([
+      [
+        [2, 1],
+        [3, AIR],
+      ],
+    ]);
+    expect(view.parts[1]!.voxels).toEqual([
+      [
+        [4, 3],
+        [3, AIR],
+      ],
+    ]);
+    expect(view.palette).toHaveLength(5);
+    const dim = view.palette[4]!.color;
+    expect(dim.r).toBeLessThan(200);
+    expect(dim.r).toBeGreaterThan(dim.b);
+    // A brush value reads back as its region, anything past them as none.
+    expect(regionOfViewValue(2, withColors(found, new Map()))).toBe('skin');
+    expect(regionOfViewValue(3, withColors(found, new Map()))).toBeNull();
+    expect(regionOfViewValue(0, withColors(found, new Map()))).toBeNull();
   });
 
   it('gives every region a distinct colour, past the listed ones too', () => {
