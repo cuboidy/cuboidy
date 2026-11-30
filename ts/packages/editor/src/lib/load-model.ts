@@ -26,11 +26,16 @@ const CUBOIDY_EXT = /\.cuboidy$/i;
 // cuboidy.json is. It is stored under that name so every path-keyed
 // reader sees the layout it expects.
 export async function loadFromFile(file: File): Promise<LoadResult> {
-  const text = await file.text();
-  return buildFolderResult(
-    new Map([[MANIFEST_FILE, text]]),
+  return loadFromManifestText(
+    await file.text(),
     file.name.replace(/\.json$/i, ''),
   );
+}
+
+// The same, for a manifest that arrived as text rather than as a file
+// (the editor's own link, lib/model-link).
+export function loadFromManifestText(text: string, name: string): LoadResult {
+  return buildFolderResult(new Map([[MANIFEST_FILE, text]]), name);
 }
 
 // Single-file entrypoint that dispatches on extension. .cuboidy goes to

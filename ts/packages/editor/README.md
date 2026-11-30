@@ -31,6 +31,13 @@ project: the manifest's `geometry` list, the external palette binding,
 and external animation files. Load problems appear in the Console panel
 and as red names in the Files tree.
 
+**Opening from a link** — `…/editor/#model=<payload>` opens a one-file
+model carried in the address: base64url, unpadded, of the raw DEFLATE
+(`deflate-raw`) of the model's JSON in UTF-8. The payload stays in the
+fragment, so it never reaches the server, and the editor removes it from
+the address once read. It may unpack to at most 256 KB; anything larger,
+damaged or not a model is refused with the reason, and nothing opens.
+
 **Views** — a dockable panel layout (drag tabs to split/rearrange) with
 three 3D modes:
 
@@ -58,7 +65,10 @@ three 3D modes:
 
 **Saving** — in-place folder writeback on Chrome/Edge (File System
 Access API) or a ZIP download elsewhere; Export produces a packed
-`.cuboidy`.
+`.cuboidy`. A one-file model (every part, palette and clip inline) also
+has **Copy**, which puts it on the clipboard as minified JSON — the way
+back to a page that opened it by link — and its `cuboidy.json` download
+is minified too.
 
 ## Tests
 

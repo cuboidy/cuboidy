@@ -1,12 +1,17 @@
 import {
   useCallback,
+  useEffect,
   useMemo,
+  useRef,
   useState,
 } from 'react';
 import { type Geometry } from '@cuboidy/core';
 import { type ConsoleEntry } from './components/panels/ConsolePanel.js';
 import { lintSource } from './lib/lint.js';
+import { loadFromModelLink } from './lib/model-link.js';
+import { isOneFileModel } from './lib/save.js';
 
+import { CopyButton } from './components/ui/CopyButton.js';
 import { ExportMenu } from './components/ui/ExportMenu.js';
 import { FolderOpen, Plus } from 'lucide-react';
 import { FileDropZone } from './components/ui/FileDropZone.js';
@@ -36,7 +41,13 @@ import type { GizmoVisibility } from '@cuboidy/r3f';
 import type { PanelContent, PreviewTool, ViewMode } from '@cuboidy/ui';
 import type { PanelId } from './lib/panels.js';
 
-export function App() {
+interface Props {
+  // A model carried in the address the editor was opened with
+  // (lib/model-link), already taken out of the address by main.tsx.
+  linkPayload: string | null;
+}
+
+export function App({ linkPayload }: Props) {
   // The document, its undo history, and the parse state that gates
   // structural edits (lib/useProjectDocument).
   const {
@@ -345,6 +356,30 @@ export function App() {
     [replaceDocument, resetPartState, openPanel],
   );
 
+  // Open the model the editor's address carried, once. The guard is for
+  // StrictMode's second effect run and for handleLoad changing identity
+  // while the payload is still unpacking: whichever run finishes loads it,
+  // and nothing after that loads it again over the user's edits.
+  const linkOpened = useRef(false);
+  useEffect(() => {
+    if (linkPayload === null || linkOpened.current) return;
+    let live = true;
+    void loadFromModelLink(linkPayload).then((result) => {
+      if (!live || linkOpened.current) return;
+      linkOpened.current = true;
+      handleLoad(result);
+    });
+    return () => {
+      live = false;
+    };
+  }, [linkPayload, handleLoad]);
+
+  // Copy is offered for a one-file model (SPEC §6.9).
+  const oneFile = useMemo(
+    () => source !== undefined && isOneFileModel(source),
+    [source],
+  );
+
   const handleReset = useCallback(() => {
     replaceDocument(null);
     resetPartState();
@@ -484,6 +519,12 @@ export function App() {
                 <HeaderDivider />
                 <HeaderGroup>
                   <SaveButton source={source} />
+                  {oneFile && (
+                    <CopyButton
+                      source={source}
+                      blocked={manifestParseError !== null}
+                    />
+                  )}
                   <ExportMenu source={source} />
                 </HeaderGroup>
                 <HeaderDivider />

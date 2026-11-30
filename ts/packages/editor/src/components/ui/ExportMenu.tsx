@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronDown } from 'lucide-react';
 import type { LoadedSource } from '../../lib/types.js';
 import { fileText, manifestText } from '../../lib/source-ops.js';
-import { downloadAsZip, downloadFile } from '../../lib/save.js';
+import { downloadAsZip, downloadFile, oneFileText } from '../../lib/save.js';
 
 interface Props {
   source: LoadedSource;
@@ -52,8 +52,13 @@ export function ExportMenu({ source }: Props) {
     close();
   }, [source, close]);
 
+  // A one-file model downloads minified (lib/save oneFileText); a
+  // manifest that needs files beside it downloads as it is written.
   const handleDownloadManifest = useCallback(() => {
-    downloadFile(source.manifestPath, manifestText(source) ?? '');
+    downloadFile(
+      source.manifestPath,
+      oneFileText(source) ?? manifestText(source) ?? '',
+    );
     close();
   }, [source, close]);
 
