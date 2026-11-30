@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react';
 import { AIR, duplicatePart, isIdentifier, mirrorPart, remapPartPalette, type Axis, type BoundaryFace, type InlineAnimation, type Manifest, type ManifestPart, type Part, type PublishedSocket } from '@cuboidy/core';
 import { normalizePath } from './load-model.js';
+import { markRegions, type RegionMark } from './region-edit.js';
 import { isInlinePart, mapGeometryFiles, mapPublishedSockets, mergeGeometries, primaryGeometry, rekeyPartTracks, removePartsFromSource, rewriteExternalAnims, uniquePartName, withInlinePart, withManifest } from './source-ops.js';
 import type { LoadResult } from './types.js';
 import { usePreviewEdits } from './usePreviewEdits.js';
@@ -772,6 +773,16 @@ export function usePartEdits({
     [mutateManifestPart],
   );
 
+  // SPEC §7.13: one region-paint stroke on one part, one undo step. The
+  // shape is untouched; only `regions` changes, in whichever form fits.
+  const handleStrokeRegions = useCallback(
+    (partName: string, marks: readonly RegionMark[]) => {
+      if (marks.length === 0) return;
+      mutateGeometryPart(null, partName, (p) => markRegions(p, marks));
+    },
+    [mutateGeometryPart],
+  );
+
   // Absent `scale` is [1,1,1], so unchecking drops the field.
   const handleTogglePartScale = useCallback(
     (partName: string, on: boolean) => {
@@ -812,6 +823,7 @@ export function usePartEdits({
     handleChangePartScale,
     handleTogglePartScale,
     handleChangePartOpenBoundaries,
+    handleStrokeRegions,
     handleRenameSocket,
     handleDeleteSocket,
     handlePublishSocket,

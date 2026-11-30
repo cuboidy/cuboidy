@@ -2,6 +2,9 @@ import { Box, Crosshair, Plug, Plus, Grid3x3, Shapes } from 'lucide-react';
 import type { Geometry, Manifest, Palette } from '@cuboidy/core';
 import { AnimationViewport } from '../scene/AnimationViewport.js';
 import { PaletteStrip } from '../ui/PaletteStrip.js';
+import { RegionStrip } from '../ui/RegionStrip.js';
+import type { RegionMark } from '../../lib/region-edit.js';
+import type { ShownRegion } from '../../lib/region-view.js';
 import { PreviewToolbar } from '../ui/PreviewToolbar.js';
 import { ViewModeToggle } from '../ui/ViewModeToggle.js';
 import { VoxelScene } from '../scene/VoxelScene.js';
@@ -9,6 +12,17 @@ import type { AnimationSession } from '../../lib/useAnimationSession.js';
 import { ToggleGroup, ToolOverlay, Transport, ViewOverlay } from '@cuboidy/ui';
 import type { GizmoVisibility } from '@cuboidy/r3f';
 import type { PreviewTool, ViewMode, VoxelEdit } from '@cuboidy/ui';
+
+// SPEC §7.13 region painting, present while the preview draws region
+// colours. `geometry` is then the region view's: cell value 0 is "no
+// region" and i + 1 is `regions[i]`, so the voxel brush runs unchanged on
+// it and its strokes are read back as region marks.
+export interface RegionPaint {
+  regions: readonly ShownRegion[];
+  active: string | null;
+  onPick: (name: string) => void;
+  onStroke: (part: string, marks: RegionMark[]) => void;
+}
 
 interface Props {
   geometry: Geometry;
@@ -31,6 +45,7 @@ interface Props {
   gizmos: GizmoVisibility;
   showGrid: boolean;
   showRegions: boolean;
+  regionPaint?: RegionPaint | undefined;
   hiddenParts: ReadonlySet<string>;
   selectedPart: string | null;
   manifestEditsDisabled: boolean;
@@ -82,6 +97,7 @@ export function PreviewPanel({
   gizmos,
   showGrid,
   showRegions,
+  regionPaint,
   hiddenParts,
   selectedPart,
   manifestEditsDisabled,
@@ -109,6 +125,33 @@ export function PreviewPanel({
     stripPalette.length === 0
       ? -1
       : Math.min(activeColorIndex, stripPalette.length - 1);
+
+  // In the region view the eraser is a brush that paints "no region" (0):
+  // an erase stroke would otherwise preview cells vanishing that are only
+  // being unmarked.
+  const regionIndex =
+    regionPaint === undefined || regionPaint.active === null
+      ? -1
+      : regionPaint.regions.findIndex((r) => r.name === regionPaint.active) + 1;
+  const sceneTool: PreviewTool =
+    regionPaint !== undefined && tool === 'erase' ? 'paint' : tool;
+  const sceneColor =
+    regionPaint === undefined ? activeColor : tool === 'erase' ? 0 : regionIndex;
+  const handleStroke = (name: string, edits: readonly VoxelEdit[]) => {
+    if (regionPaint === undefined) {
+      onStrokeVoxels(name, edits);
+      return;
+    }
+    regionPaint.onStroke(
+      name,
+      edits.map((e) => ({
+        x: e.x,
+        y: e.y,
+        z: e.z,
+        region: e.value <= 0 ? null : (regionPaint.regions[e.value - 1]?.name ?? null),
+      })),
+    );
+  };
 
   // The transport lives here rather than inside the anim viewport, so it
   // is present in every view. It used to appear and disappear with the
@@ -214,19 +257,28 @@ export function PreviewPanel({
           selectedPart={selectedPart}
           gizmos={gizmos}
           onSelectPart={onSelectPart}
-          tool={tool}
+          tool={sceneTool}
           onMovePart={onMovePart}
           onRotatePart={onRotatePart}
           onMovePivot={onMovePivot}
           onRotatePivot={onRotatePivot}
           onMoveSocket={onMoveSocket}
           onRotateSocket={onRotateSocket}
-          activeColorIndex={activeColor}
-          onStrokeVoxels={onStrokeVoxels}
+          activeColorIndex={sceneColor}
+          onStrokeVoxels={handleStroke}
           framingKey={framingKey}
         />
       )}
-      {(tool === 'paint' || tool === 'attach') && (
+      {regionPaint !== undefined && tool === 'paint' && (
+        <div className="palette-strip-overlay">
+          <RegionStrip
+            regions={regionPaint.regions}
+            active={regionPaint.active}
+            onPick={regionPaint.onPick}
+          />
+        </div>
+      )}
+      {regionPaint === undefined && (tool === 'paint' || tool === 'attach') && (
         <div className="palette-strip-overlay">
           <PaletteStrip
             palette={stripPalette}

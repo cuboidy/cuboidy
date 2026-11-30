@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { AIR, type Geometry, type Part } from '@cuboidy/core';
-import { modelRegions, regionAt, regionColor, regionViewGeometry } from '../src/lib/region-view.js';
+import {
+  assignColorSlots,
+  modelRegions,
+  regionAt,
+  regionColor,
+  regionViewGeometry,
+  withColors,
+} from '../src/lib/region-view.js';
 
 // A 2×1×2 part: [y][z][x]. Cell (1,0,1) is air.
 function part(name: string, regions?: Part['regions']): Part {
@@ -61,7 +68,8 @@ describe('modelRegions', () => {
 describe('regionViewGeometry', () => {
   it('recolours solid cells by region and keeps air', () => {
     const g: Geometry = { palette: [], parts: [part('hand', grid), part('hips')] };
-    const regions = modelRegions(g);
+    const found = modelRegions(g);
+    const regions = withColors(found, assignColorSlots(new Map(), found.map((r) => r.name)));
     const view = regionViewGeometry(g, regions);
     // 0 = no region, 1 = cloth, 2 = skin.
     expect(view.parts[0]!.voxels).toEqual([
@@ -83,5 +91,22 @@ describe('regionViewGeometry', () => {
     const colors = Array.from({ length: 24 }, (_, i) => regionColor(i));
     expect(new Set(colors).size).toBe(24);
     for (const c of colors) expect(c).toMatch(/^#[0-9a-f]{6}$/);
+  });
+});
+
+describe('assignColorSlots', () => {
+  it('keeps the slots already given and fills the lowest free ones', () => {
+    const first = assignColorSlots(new Map(), ['cloak', 'skin']);
+    expect([...first]).toEqual([
+      ['cloak', 0],
+      ['skin', 1],
+    ]);
+    // `belt` sorts first, but cloak and skin keep their colours.
+    const next = assignColorSlots(first, ['belt', 'cloak', 'skin']);
+    expect(next.get('cloak')).toBe(0);
+    expect(next.get('skin')).toBe(1);
+    expect(next.get('belt')).toBe(2);
+    // Nothing new: the same map, so callers can tell nothing changed.
+    expect(assignColorSlots(next, ['skin'])).toBe(next);
   });
 });

@@ -13,7 +13,7 @@ import { RegionsPanel } from './RegionsPanel.js';
 import { SourceEditor } from './SourceEditor.js';
 import { TimelinePanel } from './TimelinePanel.js';
 import type { PaletteTargetInfo } from '../../lib/derived-model.js';
-import type { RegionSummary } from '../../lib/region-view.js';
+import type { ShownRegion } from '../../lib/region-view.js';
 import { filePanelPath, type PanelId } from '../../lib/panels.js';
 import { fileText, manifestText, mergeGeometries } from '../../lib/source-ops.js';
 import type { LoadedSource } from '../../lib/types.js';
@@ -66,14 +66,18 @@ export interface EditorPanelContext {
   // SPEC §7.13: the region view's on/off, the model's regions, and the
   // geometry drawn in their colours while it is on (undefined while off).
   showRegions: boolean;
-  regions: readonly RegionSummary[];
+  regions: readonly ShownRegion[];
   regionGeometry: Geometry | undefined;
+  // What the region brush paints: the picked region, else the first one.
+  activeRegion: string | null;
   framingKey: number;
   activeColorIndex: number;
   onSetPreviewTool: (tool: PreviewTool) => void;
   onToggleGizmo: (kind: keyof GizmoVisibility) => void;
   onToggleGrid: () => void;
   onToggleRegions: () => void;
+  onPickRegion: (name: string) => void;
+  onCreateRegion: (name: string) => void;
   onChangeViewMode: (mode: ViewMode) => void;
   onPickColor: (index: number) => void;
   onOpenPath: (path: string) => void;
@@ -150,6 +154,16 @@ export function renderEditorPanel(
             gizmos={ctx.gizmoVis}
             showGrid={ctx.showGrid}
             showRegions={ctx.showRegions}
+            regionPaint={
+              ctx.regionGeometry === undefined
+                ? undefined
+                : {
+                    regions: ctx.regions,
+                    active: ctx.activeRegion,
+                    onPick: ctx.onPickRegion,
+                    onStroke: partEdits.handleStrokeRegions,
+                  }
+            }
             hiddenParts={partEdits.hiddenParts}
             selectedPart={ctx.effectiveSelectedPart}
             manifestEditsDisabled={ctx.manifestParseError !== null}
@@ -364,7 +378,9 @@ export function renderEditorPanel(
             geometry={ctx.viewGeometry}
             regions={ctx.regions}
             showRegions={ctx.showRegions}
+            disabled={ctx.editsBlocked}
             onToggleRegions={ctx.onToggleRegions}
+            onCreateRegion={ctx.onCreateRegion}
           />
         ),
       };

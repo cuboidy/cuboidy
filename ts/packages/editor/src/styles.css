@@ -2059,3 +2059,47 @@ input[type='checkbox']:disabled {
 .region-row-none .region-name {
   color: var(--txt-3);
 }
+
+/* Region painting: the picker over the preview, and the panel's new-region
+   field. */
+.region-strip {
+  gap: 4px;
+}
+
+.region-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  height: 24px;
+  padding: 0 0.55rem;
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  background: var(--bg-2);
+  color: var(--txt-2);
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.region-chip:hover {
+  color: var(--txt-1);
+}
+
+.region-chip.active {
+  border-color: var(--accent);
+  color: var(--txt-1);
+}
+
+.region-add {
+  align-self: flex-start;
+}
+
+.region-new .text-input {
+  width: 100%;
+}
+
+.region-new-problem {
+  margin: 0.25rem 0 0;
+  color: var(--warn);
+  font-size: 0.7rem;
+}

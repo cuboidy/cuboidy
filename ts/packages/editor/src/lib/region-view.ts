@@ -30,8 +30,7 @@ export function regionAt(part: Part, x: number, y: number, z: number): string | 
   return r.keys[key] ?? null;
 }
 
-// Every region the model uses, sorted by name so a region keeps its colour
-// while others come and go around it.
+// Every region the model uses, sorted by name.
 export function modelRegions(geometry: Geometry): RegionSummary[] {
   const byName = new Map<string, RegionSummary>();
   for (const part of geometry.parts) {
@@ -75,16 +74,49 @@ export function regionColor(index: number): string {
   return hslHex(hue, 0.62, 0.58);
 }
 
+// A region as the editor shows it: with the colour it is drawn in.
+export interface ShownRegion extends RegionSummary {
+  color: string;
+}
+
+// Colour slots by name. A region keeps the slot it was first given, so
+// making or painting another one never recolours the ones already on screen
+// (sorting names into colours did: a new `belt` turned the cloak blue).
+// Names not seen before take the lowest free slots, in the order given.
+export function assignColorSlots(
+  prev: ReadonlyMap<string, number>,
+  names: readonly string[],
+): ReadonlyMap<string, number> {
+  const fresh = names.filter((n) => !prev.has(n));
+  if (fresh.length === 0) return prev;
+  const next = new Map(prev);
+  const taken = new Set(prev.values());
+  let slot = 0;
+  for (const name of fresh) {
+    while (taken.has(slot)) slot++;
+    next.set(name, slot);
+    taken.add(slot);
+  }
+  return next;
+}
+
+export function withColors(
+  regions: readonly RegionSummary[],
+  slots: ReadonlyMap<string, number>,
+): ShownRegion[] {
+  return regions.map((r) => ({ ...r, color: regionColor(slots.get(r.name) ?? 0) }));
+}
+
 // The geometry the region view draws. Every part shares one palette —
 // entry 0 is "no region", entry i + 1 is `regions[i]` — so parts that kept
 // their own palettes (§6.10) are drawn against it too, and the caller drops
 // its per-part palettes while this is on.
 export function regionViewGeometry(
   geometry: Geometry,
-  regions: readonly RegionSummary[],
+  regions: readonly ShownRegion[],
 ): Geometry {
   const index = new Map(regions.map((r, i) => [r.name, i + 1]));
-  const palette: Palette = [UNMARKED_COLOR, ...regions.map((_, i) => regionColor(i))].map(
+  const palette: Palette = [UNMARKED_COLOR, ...regions.map((r) => r.color)].map(
     (hex) => ({ color: hexColor(hex), material: MATTE }),
   );
   const parts = geometry.parts.map((part) => ({
@@ -131,4 +163,16 @@ function hslHex(h: number, s: number, l: number): string {
       .padStart(2, '0');
   };
   return `#${f(0)}${f(8)}${f(4)}`;
+}
+
+// The model's regions plus `extra` names no cell is in yet (made in the
+// Regions panel and not painted), in the same name order, so a new region
+// has its colour from the moment it is made.
+export function withNewRegions(
+  regions: readonly RegionSummary[],
+  extra: readonly string[],
+): RegionSummary[] {
+  const have = new Set(regions.map((r) => r.name));
+  const added = extra.filter((n) => !have.has(n)).map((name) => ({ name, parts: [], cells: 0 }));
+  return [...regions, ...added].sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0));
 }

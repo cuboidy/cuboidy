@@ -6,7 +6,7 @@ import {
 import { type Geometry } from '@cuboidy/core';
 import { type ConsoleEntry } from './components/panels/ConsolePanel.js';
 import { lintSource } from './lib/lint.js';
-import { modelRegions, regionViewGeometry } from './lib/region-view.js';
+import { assignColorSlots, modelRegions, regionViewGeometry, withColors, withNewRegions } from './lib/region-view.js';
 
 import { ExportMenu } from './components/ui/ExportMenu.js';
 import { FolderOpen, Plus } from 'lucide-react';
@@ -75,6 +75,16 @@ export function App() {
   // by palette. A viewer preference like the grid.
   const [showRegions, setShowRegions] = useState(false);
   const handleToggleRegions = useCallback(() => setShowRegions((v) => !v), []);
+  // The region the paint tool marks cells with, and regions made in the
+  // Regions panel that no cell is in yet — the file has no way to hold a
+  // region nothing is in, so the editor does until one is painted.
+  const [activeRegion, setActiveRegion] = useState<string | null>(null);
+  const [newRegions, setNewRegions] = useState<readonly string[]>([]);
+  const handleCreateRegion = useCallback((name: string) => {
+    setNewRegions((r) => (r.includes(name) ? r : [...r, name]));
+    setActiveRegion(name);
+    setShowRegions(true);
+  }, []);
 
   const handleToggleGizmo = useCallback((kind: keyof GizmoVisibility) => {
     setGizmoVis((v) => ({ ...v, [kind]: !v[kind] }));
@@ -200,37 +210,6 @@ export function App() {
         ? 'geometry'
         : viewMode;
 
-  // Preview toolbar availability: a disabled tool
-  // carries its reason as the tooltip. Move edits the manifest, so it
-  // needs the rig view and a clean manifest AST. The not-yet-built
-  // tools stay visible (the toolbar is the locked design) but disabled.
-  const previewToolDisabled = useMemo(() => {
-    const d: Partial<Record<PreviewTool, string>> = {};
-    if (effectiveViewMode === 'anim') {
-      d.move = 'Rest editing lives in the Rig and Geometry views';
-      d.rotate = 'Rest editing lives in the Rig and Geometry views';
-      d.attach = 'Voxel editing lives in the Rig and Geometry views for now';
-      d.erase = 'Voxel editing lives in the Rig and Geometry views for now';
-      d.paint = 'Voxel editing lives in the Rig and Geometry views for now';
-    } else if (showRegions) {
-      // The preview is drawing region colours, not the palette: a stroke
-      // would paint an index the user cannot see.
-      const msg = 'Turn off the region colours to edit voxels';
-      d.attach = msg;
-      d.erase = msg;
-      d.paint = msg;
-    } else if (editsBlocked) {
-      const msg = 'Fix the syntax errors first';
-      d.move = msg;
-      d.rotate = msg;
-      d.attach = msg;
-      d.erase = msg;
-      d.paint = msg;
-    }
-    return d;
-  }, [effectiveViewMode, editsBlocked, showRegions]);
-  const effectivePreviewTool: PreviewTool =
-    previewToolDisabled[previewTool] !== undefined ? 'select' : previewTool;
 
   // The display model: all geometry files' parts merged (Phase C), with
   // the SPEC §6.10 palette precedence applied for rendering — a manifest-
@@ -286,9 +265,32 @@ export function App() {
   const viewGeometry: Geometry = modelGeometry ?? { palette: [], parts: [] };
   // Every region the model uses (SPEC §7.13), and — while the region view is
   // on — the geometry the preview draws instead, cells recoloured by region.
+  const listedRegions = useMemo(
+    () =>
+      withNewRegions(
+        modelGeometry === undefined ? [] : modelRegions(modelGeometry),
+        newRegions,
+      ),
+    [modelGeometry, newRegions],
+  );
+  // Each name keeps the colour it was first shown in for as long as the
+  // model is open; a new load starts the slots over.
+  const [colorSlots, setColorSlots] = useState<{
+    load: number;
+    slots: ReadonlyMap<string, number>;
+  }>({ load: framingKey, slots: new Map() });
+  const slotsNow = assignColorSlots(
+    colorSlots.load === framingKey ? colorSlots.slots : new Map(),
+    listedRegions.map((r) => r.name),
+  );
+  if (colorSlots.load !== framingKey || slotsNow !== colorSlots.slots) {
+    // Derived state, stored during render the way React documents for it,
+    // so the first frame already has the right colours.
+    setColorSlots({ load: framingKey, slots: slotsNow });
+  }
   const regions = useMemo(
-    () => (modelGeometry === undefined ? [] : modelRegions(modelGeometry)),
-    [modelGeometry],
+    () => withColors(listedRegions, slotsNow),
+    [listedRegions, slotsNow],
   );
   const regionGeometry = useMemo(
     () =>
@@ -297,6 +299,43 @@ export function App() {
         : undefined,
     [showRegions, modelGeometry, regions],
   );
+  // What the region brush paints: the region picked in the strip while it
+  // still exists, else the first one.
+  const regionPaintTarget =
+    activeRegion !== null && regions.some((r) => r.name === activeRegion)
+      ? activeRegion
+      : (regions[0]?.name ?? null);
+
+  // Preview toolbar availability: a disabled tool
+  // carries its reason as the tooltip. Move edits the manifest, so it
+  // needs the rig view and a clean manifest AST. The not-yet-built
+  // tools stay visible (the toolbar is the locked design) but disabled.
+  const previewToolDisabled = useMemo(() => {
+    const d: Partial<Record<PreviewTool, string>> = {};
+    if (effectiveViewMode === 'anim') {
+      d.move = 'Rest editing lives in the Rig and Geometry views';
+      d.rotate = 'Rest editing lives in the Rig and Geometry views';
+      d.attach = 'Voxel editing lives in the Rig and Geometry views for now';
+      d.erase = 'Voxel editing lives in the Rig and Geometry views for now';
+      d.paint = 'Voxel editing lives in the Rig and Geometry views for now';
+    } else if (editsBlocked) {
+      const msg = 'Fix the syntax errors first';
+      d.move = msg;
+      d.rotate = msg;
+      d.attach = msg;
+      d.erase = msg;
+      d.paint = msg;
+    } else if (showRegions) {
+      // In the region view the brush and the eraser mark and unmark cells;
+      // nothing adds a voxel, because the colour it would get is hidden.
+      d.attach = 'Turn off the region colours to add voxels';
+      if (regionPaintTarget === null) d.paint = 'Create a region in the Regions panel first';
+    }
+    return d;
+  }, [effectiveViewMode, editsBlocked, showRegions, regionPaintTarget]);
+  const effectivePreviewTool: PreviewTool =
+    previewToolDisabled[previewTool] !== undefined ? 'select' : previewTool;
+
   // Per-part render palettes (SPEC §7.4 / §6.13): every part resolves
   // against its own source's colors — its defining file's, or, for a part
   // written inline in the manifest, whatever §6.13 resolved for it.
@@ -353,6 +392,8 @@ export function App() {
       replaceDocument(result);
       resetPartState();
       setFramingKey((k) => k + 1);
+      setNewRegions([]);
+      setActiveRegion(null);
       const hasManifest =
         result.source !== undefined &&
         result.source.manifest !== undefined;
@@ -478,12 +519,15 @@ export function App() {
       showRegions,
       regions,
       regionGeometry,
+      activeRegion: regionPaintTarget,
       framingKey,
       activeColorIndex,
       onSetPreviewTool: setPreviewTool,
       onToggleGizmo: handleToggleGizmo,
       onToggleGrid: handleToggleGrid,
       onToggleRegions: handleToggleRegions,
+      onPickRegion: setActiveRegion,
+      onCreateRegion: handleCreateRegion,
       onChangeViewMode: handleViewModeChange,
       onPickColor: setActiveColorIndex,
       onOpenPath: handleOpenPath,
