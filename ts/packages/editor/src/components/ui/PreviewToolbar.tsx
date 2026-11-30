@@ -1,5 +1,6 @@
 import {
   Eraser,
+  Highlighter,
   MousePointer2,
   Move,
   Paintbrush,
@@ -30,6 +31,8 @@ const TOOLS: readonly (Omit<ToolBarItem<PreviewTool>, 'unavailable'> | null)[] =
     { id: 'attach', icon: SquarePlus, label: 'Add voxels' },
     { id: 'erase', icon: Eraser, label: 'Erase voxels' },
     { id: 'paint', icon: Paintbrush, label: 'Paint voxels' },
+    null,
+    { id: 'region', icon: Highlighter, label: 'Paint regions' },
   ];
 
 export function PreviewToolbar({ tool, disabled, onSetTool }: Props) {

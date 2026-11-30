@@ -13,14 +13,17 @@ import { ToggleGroup, ToolOverlay, Transport, ViewOverlay } from '@cuboidy/ui';
 import type { GizmoVisibility } from '@cuboidy/r3f';
 import type { PreviewTool, ViewMode, VoxelEdit } from '@cuboidy/ui';
 
-// SPEC §7.13 region painting, present while the preview draws region
-// colours. `geometry` is then the region view's: cell value 0 is "no
-// region" and i + 1 is `regions[i]`, so the voxel brush runs unchanged on
-// it and its strokes are read back as region marks.
+// SPEC §7.13 region painting, present while the Paint regions tool is in
+// hand. `geometry` is then the region view's: cell value 0 is "no region"
+// and i + 1 is `regions[i]`, so the voxel brush runs unchanged on it and its
+// strokes are read back as region marks.
 export interface RegionPaint {
   regions: readonly ShownRegion[];
-  active: string | null;
+  // A region's name, or NO_REGION.
+  active: string;
+  disabled: boolean;
   onPick: (name: string) => void;
+  onCreate: (name: string) => void;
   onStroke: (part: string, marks: RegionMark[]) => void;
 }
 
@@ -126,17 +129,13 @@ export function PreviewPanel({
       ? -1
       : Math.min(activeColorIndex, stripPalette.length - 1);
 
-  // In the region view the eraser is a brush that paints "no region" (0):
-  // an erase stroke would otherwise preview cells vanishing that are only
-  // being unmarked.
-  const regionIndex =
-    regionPaint === undefined || regionPaint.active === null
-      ? -1
-      : regionPaint.regions.findIndex((r) => r.name === regionPaint.active) + 1;
-  const sceneTool: PreviewTool =
-    regionPaint !== undefined && tool === 'erase' ? 'paint' : tool;
+  // The Paint regions tool is the voxel brush run on the region view's
+  // geometry: it paints value 0 for "none" and i + 1 for `regions[i]`.
+  const sceneTool: PreviewTool = tool === 'region' ? 'paint' : tool;
   const sceneColor =
-    regionPaint === undefined ? activeColor : tool === 'erase' ? 0 : regionIndex;
+    regionPaint === undefined
+      ? activeColor
+      : regionPaint.regions.findIndex((r) => r.name === regionPaint.active) + 1;
   const handleStroke = (name: string, edits: readonly VoxelEdit[]) => {
     if (regionPaint === undefined) {
       onStrokeVoxels(name, edits);
@@ -269,16 +268,18 @@ export function PreviewPanel({
           framingKey={framingKey}
         />
       )}
-      {regionPaint !== undefined && tool === 'paint' && (
+      {regionPaint !== undefined && (
         <div className="palette-strip-overlay">
           <RegionStrip
             regions={regionPaint.regions}
             active={regionPaint.active}
+            disabled={regionPaint.disabled}
             onPick={regionPaint.onPick}
+            onCreate={regionPaint.onCreate}
           />
         </div>
       )}
-      {regionPaint === undefined && (tool === 'paint' || tool === 'attach') && (
+      {(tool === 'paint' || tool === 'attach') && (
         <div className="palette-strip-overlay">
           <PaletteStrip
             palette={stripPalette}

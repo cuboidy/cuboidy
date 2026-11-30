@@ -68,8 +68,8 @@ export interface EditorPanelContext {
   showRegions: boolean;
   regions: readonly ShownRegion[];
   regionGeometry: Geometry | undefined;
-  // What the region brush paints: the picked region, else the first one.
-  activeRegion: string | null;
+  // What the Paint regions tool marks cells with: a name or NO_REGION.
+  activeRegion: string;
   framingKey: number;
   activeColorIndex: number;
   onSetPreviewTool: (tool: PreviewTool) => void;
@@ -155,12 +155,14 @@ export function renderEditorPanel(
             showGrid={ctx.showGrid}
             showRegions={ctx.showRegions}
             regionPaint={
-              ctx.regionGeometry === undefined
+              ctx.effectivePreviewTool !== 'region'
                 ? undefined
                 : {
                     regions: ctx.regions,
                     active: ctx.activeRegion,
+                    disabled: ctx.editsBlocked,
                     onPick: ctx.onPickRegion,
+                    onCreate: ctx.onCreateRegion,
                     onStroke: partEdits.handleStrokeRegions,
                   }
             }

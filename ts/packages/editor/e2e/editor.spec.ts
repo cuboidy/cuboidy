@@ -449,27 +449,35 @@ test('open boundaries are toggled at model and part scope', async ({ page }) => 
   await expect(page.locator('.console-entry.error')).toHaveCount(0);
 });
 
-// SPEC §7.13 — the region view. While cells are drawn in region colours the
-// brush and eraser work on regions, so a model with none has nothing for
-// the brush to paint with.
-test('the region view recolours the preview and locks the tools it cannot use', async ({ page }) => {
+// SPEC §7.13 — the region view. The toggle only shows regions, so while it
+// is on the voxel tools are locked (their colours are hidden); regions are
+// painted with a tool of their own, which shows the colours for as long as
+// it is in hand.
+test('the region view locks the voxel tools; the region tool shows it by itself', async ({
+  page,
+}) => {
   await loadFolder(page, MULTIFILE);
   await openTab(page, 'Regions');
   await expect(page.getByText('No part has regions yet.')).toBeVisible();
 
-  // With no region to paint with, the brush has nothing to do; adding voxels
-  // is locked whatever the regions, since their colour is hidden.
-  const paint = page.getByRole('button', { name: 'Paint voxels' });
-  const add = page.getByRole('button', { name: 'Add voxels' });
-  await expect(paint).toBeEnabled();
+  const voxelTools = ['Add voxels', 'Erase voxels', 'Paint voxels'].map((name) =>
+    page.getByRole('button', { name }),
+  );
+  const toggle = page.getByLabel('Colour the preview by region');
   await page.getByRole('button', { name: 'Colour the model by region' }).click();
-  await expect(page.getByLabel('Colour the preview by region')).toBeChecked();
-  await expect(paint).toBeDisabled();
-  await expect(add).toBeDisabled();
+  await expect(toggle).toBeChecked();
+  for (const t of voxelTools) await expect(t).toBeDisabled();
+  await toggle.uncheck();
+  for (const t of voxelTools) await expect(t).toBeEnabled();
 
-  await page.getByLabel('Colour the preview by region').uncheck();
-  await expect(paint).toBeEnabled();
-  await expect(add).toBeEnabled();
+  // The tool turns the colours on, and putting it down turns them off.
+  const regionTool = page.getByRole('button', { name: 'Paint regions' });
+  await regionTool.click();
+  await expect(toggle).toBeChecked();
+  await expect(page.getByRole('option', { name: 'none' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('button', { name: 'Select', exact: true }).click();
+  await expect(toggle).not.toBeChecked();
+  await expect(page.getByRole('option', { name: 'none' })).toHaveCount(0);
 
   await openTab(page, 'Console');
   await expect(page.locator('.console-entry.error')).toHaveCount(0);
@@ -477,8 +485,8 @@ test('the region view recolours the preview and locks the tools it cannot use', 
 
 // SPEC §7.13 — a region made in the panel exists in the editor until a cell
 // is painted with it (the file cannot hold an empty region), is checked as a
-// §5 name, and is what the region brush picks from.
-test('a new region is named, checked, and offered to the brush', async ({ page }) => {
+// §5 name, and puts the Paint regions tool in hand with it picked.
+test('a new region is named, checked, and picked for the region tool', async ({ page }) => {
   await loadFolder(page, MULTIFILE);
   await openTab(page, 'Regions');
 
@@ -490,19 +498,23 @@ test('a new region is named, checked, and offered to the brush', async ({ page }
   await name.press('Enter');
 
   await expect(page.locator('.region-row', { hasText: 'hair' })).toContainText('not painted yet');
-  // Making a region turns the region view on, so the brush can use it.
-  await expect(page.getByLabel('Colour the preview by region')).toBeChecked();
-  await page.getByRole('button', { name: 'Paint voxels' }).click();
+  await expect(page.getByRole('button', { name: 'Paint regions' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
   await expect(page.getByRole('option', { name: 'hair' })).toHaveAttribute('aria-selected', 'true');
-  // Adding voxels stays locked: the colour they would get is hidden.
-  await expect(page.getByRole('button', { name: 'Add voxels' })).toBeDisabled();
 
-  // The same name twice is refused.
-  await page.getByRole('button', { name: 'New region' }).click();
-  await name.fill('hair');
-  await expect(page.getByText('There is already a region with that name')).toBeVisible();
-  await name.press('Escape');
-  await expect(page.locator('.region-row', { hasText: 'hair' })).toHaveCount(1);
+  // A second one, made from the strip over the preview; the same name twice
+  // is refused there too.
+  const strip = page.locator('.region-strip');
+  await strip.getByRole('button', { name: 'New region' }).click();
+  const stripName = strip.getByLabel('New region name');
+  await stripName.fill('hair');
+  await expect(strip.getByText('There is already a region with that name')).toBeVisible();
+  await stripName.fill('skin');
+  await stripName.press('Enter');
+  await expect(page.getByRole('option', { name: 'skin' })).toHaveAttribute('aria-selected', 'true');
+  await expect(page.locator('.region-row', { hasText: 'skin' })).toHaveCount(1);
 
   // Nothing was painted, so the file has no regions.
   await openTab(page, 'body.json');

@@ -64,6 +64,10 @@ const REGION_COLORS = [
   '#c98bdb',
 ];
 
+// The Paint regions tool's "none": take cells out of their region. `.` is
+// what a grid writes for such a cell, and no region can be named it.
+export const NO_REGION = '.';
+
 // A solid cell in no region: dim, so what is marked stands out.
 export const UNMARKED_COLOR = '#4a505c';
 

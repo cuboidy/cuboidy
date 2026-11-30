@@ -27,7 +27,10 @@ export type PreviewTool =
   | 'rotate'
   | 'attach'
   | 'erase'
-  | 'paint';
+  | 'paint'
+  // SPEC §7.13: marks cells with a region. The editor's own family, apart
+  // from the voxel tools: it never changes a voxel.
+  | 'region';
 
 // One cell of a voxel-tool stroke, in part-local voxel
 // coords. `value` is a palette index, or AIR for an erase.

@@ -9,7 +9,7 @@ import { type Geometry } from '@cuboidy/core';
 import { type ConsoleEntry } from './components/panels/ConsolePanel.js';
 import { lintSource } from './lib/lint.js';
 import { loadFromModelLink } from './lib/model-link.js';
-import { assignColorSlots, modelRegions, regionViewGeometry, withColors, withNewRegions } from './lib/region-view.js';
+import { NO_REGION, assignColorSlots, modelRegions, regionViewGeometry, withColors, withNewRegions } from './lib/region-view.js';
 import { isOneFileModel } from './lib/save.js';
 
 import { CopyButton } from './components/ui/CopyButton.js';
@@ -83,19 +83,15 @@ export function App({ linkPayload }: Props) {
   const [showGrid, setShowGrid] = useState(true);
   const handleToggleGrid = useCallback(() => setShowGrid((v) => !v), []);
   // SPEC §7.13 region view: the preview colours cells by region instead of
-  // by palette. A viewer preference like the grid.
+  // by palette. A viewer preference like the grid; the Paint regions tool
+  // also shows it for as long as the tool is in hand.
   const [showRegions, setShowRegions] = useState(false);
-  const handleToggleRegions = useCallback(() => setShowRegions((v) => !v), []);
-  // The region the paint tool marks cells with, and regions made in the
-  // Regions panel that no cell is in yet — the file has no way to hold a
-  // region nothing is in, so the editor does until one is painted.
+  // What the Paint regions tool marks cells with (a name, or NO_REGION;
+  // null until picked), and regions made that no cell is in yet — the file
+  // has no way to hold a region nothing is in, so the editor does until one
+  // is painted.
   const [activeRegion, setActiveRegion] = useState<string | null>(null);
   const [newRegions, setNewRegions] = useState<readonly string[]>([]);
-  const handleCreateRegion = useCallback((name: string) => {
-    setNewRegions((r) => (r.includes(name) ? r : [...r, name]));
-    setActiveRegion(name);
-    setShowRegions(true);
-  }, []);
 
   const handleToggleGizmo = useCallback((kind: keyof GizmoVisibility) => {
     setGizmoVis((v) => ({ ...v, [kind]: !v[kind] }));
@@ -105,6 +101,12 @@ export function App({ linkPayload }: Props) {
   // back to 'select' while the choice isn't usable in the current view,
   // and comes back when it is.
   const [previewTool, setPreviewTool] = useState<PreviewTool>('select');
+  // Making a region is for painting with it, so it puts the tool in hand.
+  const handleCreateRegion = useCallback((name: string) => {
+    setNewRegions((r) => (r.includes(name) ? r : [...r, name]));
+    setActiveRegion(name);
+    setPreviewTool('region');
+  }, []);
   // Bumped on model load; the 3D viewports recompute their camera
   // framing (orbit target + distance) only when this changes or the
   // view switches — never on document edits, so moving a part can't
@@ -303,19 +305,13 @@ export function App({ linkPayload }: Props) {
     () => withColors(listedRegions, slotsNow),
     [listedRegions, slotsNow],
   );
-  const regionGeometry = useMemo(
-    () =>
-      showRegions && modelGeometry !== undefined
-        ? regionViewGeometry(modelGeometry, regions)
-        : undefined,
-    [showRegions, modelGeometry, regions],
-  );
-  // What the region brush paints: the region picked in the strip while it
-  // still exists, else the first one.
+  // What the Paint regions tool marks cells with: the pick while it still
+  // exists, else the first region, else "none".
   const regionPaintTarget =
-    activeRegion !== null && regions.some((r) => r.name === activeRegion)
+    activeRegion === NO_REGION ||
+    (activeRegion !== null && regions.some((r) => r.name === activeRegion))
       ? activeRegion
-      : (regions[0]?.name ?? null);
+      : (regions[0]?.name ?? NO_REGION);
 
   // Preview toolbar availability: a disabled tool
   // carries its reason as the tooltip. Move edits the manifest, so it
@@ -329,6 +325,7 @@ export function App({ linkPayload }: Props) {
       d.attach = 'Voxel editing lives in the Rig and Geometry views for now';
       d.erase = 'Voxel editing lives in the Rig and Geometry views for now';
       d.paint = 'Voxel editing lives in the Rig and Geometry views for now';
+      d.region = 'Region painting lives in the Rig and Geometry views';
     } else if (editsBlocked) {
       const msg = 'Fix the syntax errors first';
       d.move = msg;
@@ -336,16 +333,39 @@ export function App({ linkPayload }: Props) {
       d.attach = msg;
       d.erase = msg;
       d.paint = msg;
+      d.region = msg;
     } else if (showRegions) {
-      // In the region view the brush and the eraser mark and unmark cells;
-      // nothing adds a voxel, because the colour it would get is hidden.
-      d.attach = 'Turn off the region colours to add voxels';
-      if (regionPaintTarget === null) d.paint = 'Create a region in the Regions panel first';
+      // The voxel tools would add, paint or erase voxels whose colours are
+      // hidden; regions have a tool of their own.
+      const msg = 'Turn off the region colours to edit voxels';
+      d.attach = msg;
+      d.erase = msg;
+      d.paint = msg;
     }
     return d;
-  }, [effectiveViewMode, editsBlocked, showRegions, regionPaintTarget]);
+  }, [effectiveViewMode, editsBlocked, showRegions]);
   const effectivePreviewTool: PreviewTool =
     previewToolDisabled[previewTool] !== undefined ? 'select' : previewTool;
+
+  // Region colours are on while the toggle is, or while the tool is in hand.
+  const regionViewOn = showRegions || effectivePreviewTool === 'region';
+  const regionGeometry = useMemo(
+    () =>
+      regionViewOn && modelGeometry !== undefined
+        ? regionViewGeometry(modelGeometry, regions)
+        : undefined,
+    [regionViewOn, modelGeometry, regions],
+  );
+  // The toggle shows what the preview is drawing. Turning it off while the
+  // tool is in hand puts the tool down: that is the only way the colours go.
+  const handleToggleRegions = useCallback(() => {
+    if (effectivePreviewTool === 'region') {
+      setPreviewTool('select');
+      setShowRegions(false);
+    } else {
+      setShowRegions((v) => !v);
+    }
+  }, [effectivePreviewTool]);
 
   // Per-part render palettes (SPEC §7.4 / §6.13): every part resolves
   // against its own source's colors — its defining file's, or, for a part
@@ -551,7 +571,7 @@ export function App({ linkPayload }: Props) {
       previewToolDisabled,
       gizmoVis,
       showGrid,
-      showRegions,
+      showRegions: regionViewOn,
       regions,
       regionGeometry,
       activeRegion: regionPaintTarget,

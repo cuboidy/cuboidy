@@ -2136,3 +2136,34 @@ input[type='checkbox']:disabled {
   color: var(--warn);
   font-size: 0.7rem;
 }
+
+/* The Paint regions strip: the region chips, then "New region", in one row.
+   The name check sits above the field, since the strip is at the bottom of
+   the preview. */
+.region-strip {
+  align-items: center;
+  gap: 6px;
+  padding: 4px;
+}
+
+.region-chips {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.region-strip .region-new {
+  position: relative;
+  width: 10rem;
+}
+
+.region-strip .region-new-problem {
+  position: absolute;
+  bottom: calc(100% + 4px);
+  left: 0;
+  width: max-content;
+  max-width: 16rem;
+  padding: 0.25rem 0.4rem;
+  border-radius: var(--r-2);
+  background: var(--bg-2);
+}
