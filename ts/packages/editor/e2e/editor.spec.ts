@@ -408,3 +408,43 @@ test('a part rest scale is written, refused when not positive, and dropped', asy
   await openTab(page, 'Console');
   await expect(page.locator('.console-entry.error')).toHaveCount(0);
 });
+
+// SPEC §6.14 — open boundaries at both scopes. Planes are written in the
+// spec's order whatever order they were switched on in, and none open drops
+// the key: an empty list is `invalid-value`.
+test('open boundaries are toggled at model and part scope', async ({ page }) => {
+  await loadFolder(page, MULTIFILE);
+  const manifestText = page.locator('.source-textarea').first();
+
+  await openTab(page, 'Model');
+  const model = page.getByRole('group', { name: 'Model open boundaries' });
+  await model.getByRole('button', { name: '+z' }).click();
+  await model.getByRole('button', { name: '−x' }).click();
+  await expect(model.getByRole('button', { name: '+z' })).toHaveAttribute('aria-pressed', 'true');
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).toHaveValue(/"openBoundaries": \[\s*"-x",\s*"\+z"\s*\]/);
+
+  await openTab(page, 'Model');
+  await model.getByRole('button', { name: '+z' }).click();
+  await model.getByRole('button', { name: '−x' }).click();
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).not.toHaveValue(/"openBoundaries"/);
+
+  await openTab(page, 'Parts');
+  await page.locator('.tree-name', { hasText: /^head$/ }).click();
+  await openTab(page, 'Properties');
+  const part = page.getByRole('group', { name: 'Part open boundaries' });
+  await part.getByRole('button', { name: '+y' }).click();
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).toHaveValue(
+    /"name": "head"[^}]*"openBoundaries": \[\s*"\+y"\s*\]/,
+  );
+
+  await openTab(page, 'Properties');
+  await part.getByRole('button', { name: '+y' }).click();
+  await openTab(page, 'cuboidy.json');
+  await expect(manifestText).not.toHaveValue(/"openBoundaries"/);
+
+  await openTab(page, 'Console');
+  await expect(page.locator('.console-entry.error')).toHaveCount(0);
+});

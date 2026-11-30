@@ -247,6 +247,7 @@ export function renderEditorPanel(
             onChangeName={partEdits.handleChangeModelName}
             onChangeVersion={partEdits.handleChangeModelVersion}
             onChangeDescription={partEdits.handleChangeModelDescription}
+              onChangeOpenBoundaries={partEdits.handleChangeModelOpenBoundaries}
           />
         ),
       };
@@ -326,6 +327,7 @@ export function renderEditorPanel(
               onToggleRotation={partEdits.handleTogglePartRotation}
               onChangeScale={partEdits.handleChangePartScale}
               onToggleScale={partEdits.handleTogglePartScale}
+              onChangeOpenBoundaries={partEdits.handleChangePartOpenBoundaries}
               onRenamePart={partEdits.handleRenamePart}
               onDeletePart={partEdits.handleDeletePart}
               onMovePart={partEdits.handleMovePart}

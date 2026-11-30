@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type KeyboardEvent } from 'react';
-import { DESCRIPTION_MAX, type Manifest } from '@cuboidy/core';
+import { DESCRIPTION_MAX, type BoundaryFace, type Manifest } from '@cuboidy/core';
 import { TextInput } from '@cuboidy/ui';
+import { OpenBoundariesField } from './OpenBoundariesField.js';
 
 interface Props {
   // The model manifest (cuboidy.json). Undefined for a lone geometry file or a
@@ -13,10 +14,12 @@ interface Props {
   onChangeName: (name: string) => void;
   onChangeVersion: (version: string) => void;
   onChangeDescription: (description: string) => void;
+  onChangeOpenBoundaries: (planes: BoundaryFace[]) => void;
 }
 
 // Model-level cuboidy.json inspector: the fields that describe the whole
-// model rather than any one part (name / version / description). Per-part manifest data
+// model rather than any one part (name / version / description /
+// openBoundaries). Per-part manifest data
 // (parent / position) stays in PartProperties — it's edited by selecting a
 // part, so it belongs with the part, not here.
 export function ModelProperties({
@@ -25,6 +28,7 @@ export function ModelProperties({
   onChangeName,
   onChangeVersion,
   onChangeDescription,
+  onChangeOpenBoundaries,
 }: Props) {
   // Every model HAS a manifest (SPEC §3) — the loader refuses one that
   // does not. An absent AST therefore means its text does not parse, not
@@ -77,6 +81,12 @@ export function ModelProperties({
             onCommit={onChangeDescription}
           />
         </label>
+        <OpenBoundariesField
+          value={manifest.openBoundaries}
+          disabled={disabled}
+          scope="model"
+          onChange={onChangeOpenBoundaries}
+        />
       </div>
     </section>
   );

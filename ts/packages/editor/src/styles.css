@@ -420,6 +420,11 @@ pre {
   gap: 0.25rem;
 }
 
+/* With the label on its own line, the column width no longer applies. */
+.property-field-stacked .property-field-label {
+  width: auto;
+}
+
 .description-input {
   position: relative;
   display: block;
@@ -1960,4 +1965,44 @@ input[type='checkbox']:disabled {
 /* Clear of the slider. */
 .swatch-usage {
   bottom: 0.85rem;
+}
+
+/* SPEC §6.14 open boundaries: six on/off planes in one row, the same chrome
+   as the viewport's toggle group, stretched to the panel's width. */
+.boundary-toggles {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--line);
+  border-radius: var(--r-3);
+}
+
+.boundary-toggles button {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0;
+  background: transparent;
+  color: var(--txt-2);
+  border: none;
+  border-radius: var(--r-2);
+  font: inherit;
+  font-size: 0.72rem;
+  font-variant-numeric: tabular-nums;
+  cursor: pointer;
+}
+
+.boundary-toggles button:hover:not(:disabled):not(.active) {
+  background: var(--bg-3);
+  color: var(--txt-1);
+}
+
+.boundary-toggles button.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.boundary-toggles button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }

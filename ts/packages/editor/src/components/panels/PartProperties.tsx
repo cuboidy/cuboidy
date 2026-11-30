@@ -1,8 +1,9 @@
 import { useState, type ChangeEvent } from 'react';
 import { Copy, FlipHorizontal2, Plus, X } from 'lucide-react';
-import { AIR, isIdentifier, type Geometry, type Manifest, type ManifestPart, type Part, type Size } from '@cuboidy/core';
+import { AIR, isIdentifier, type BoundaryFace, type Geometry, type Manifest, type ManifestPart, type Part, type Size } from '@cuboidy/core';
 import { findManifestPart } from '../../lib/part-tree.js';
 import { withRegions } from '../../lib/regions.js';
+import { OpenBoundariesField } from './OpenBoundariesField.js';
 import { NumberInput } from '@cuboidy/ui';
 import { TextInput } from '@cuboidy/ui';
 
@@ -43,6 +44,8 @@ interface Props {
   // Toggle off = drop the field ([1,1,1]), like rotation.
   onChangeScale: (partName: string, axis: 0 | 1 | 2, value: number) => void;
   onToggleScale: (partName: string, on: boolean) => void;
+  // SPEC §6.14 planes of the part's own bounds; empty = closed (key dropped).
+  onChangeOpenBoundaries: (partName: string, planes: BoundaryFace[]) => void;
   onRenamePart: (oldName: string, newName: string) => void;
   onDeletePart: (name: string) => void;
   onMovePart: (name: string, targetFile: string) => void;
@@ -93,6 +96,7 @@ export function PartProperties({
   onToggleRotation,
   onChangeScale,
   onToggleScale,
+  onChangeOpenBoundaries,
   onRenamePart,
   onDeletePart,
   onMovePart,
@@ -213,6 +217,7 @@ export function PartProperties({
             onToggleRotation={onToggleRotation}
             onChangeScale={onChangeScale}
             onToggleScale={onToggleScale}
+            onChangeOpenBoundaries={onChangeOpenBoundaries}
           />
         )}
       </div>
@@ -300,6 +305,7 @@ interface RigFieldsProps {
   onToggleRotation: (partName: string, on: boolean) => void;
   onChangeScale: (partName: string, axis: 0 | 1 | 2, value: number) => void;
   onToggleScale: (partName: string, on: boolean) => void;
+  onChangeOpenBoundaries: (partName: string, planes: BoundaryFace[]) => void;
 }
 
 function RigFields({
@@ -313,6 +319,7 @@ function RigFields({
   onToggleRotation,
   onChangeScale,
   onToggleScale,
+  onChangeOpenBoundaries,
 }: RigFieldsProps) {
   const position = manifestPart?.position ?? [0, 0, 0];
   const rotation = manifestPart?.rotation;
@@ -414,6 +421,12 @@ function RigFields({
           ))}
         </div>
       )}
+      <OpenBoundariesField
+        value={manifestPart?.openBoundaries}
+        disabled={disabled}
+        scope="part"
+        onChange={(planes) => onChangeOpenBoundaries(selectedPart, planes)}
+      />
     </>
   );
 }

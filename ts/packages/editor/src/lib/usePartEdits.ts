@@ -1,5 +1,5 @@
 import { useCallback, useState } from 'react';
-import { AIR, duplicatePart, isIdentifier, mirrorPart, remapPartPalette, type Axis, type InlineAnimation, type Manifest, type ManifestPart, type Part, type PublishedSocket } from '@cuboidy/core';
+import { AIR, duplicatePart, isIdentifier, mirrorPart, remapPartPalette, type Axis, type BoundaryFace, type InlineAnimation, type Manifest, type ManifestPart, type Part, type PublishedSocket } from '@cuboidy/core';
 import { normalizePath } from './load-model.js';
 import { isInlinePart, mapGeometryFiles, mapPublishedSockets, mergeGeometries, primaryGeometry, rekeyPartTracks, removePartsFromSource, rewriteExternalAnims, uniquePartName, withInlinePart, withManifest } from './source-ops.js';
 import type { LoadResult } from './types.js';
@@ -741,6 +741,37 @@ export function usePartEdits({
     [mutateManifestPart],
   );
 
+  // SPEC §6.14 open boundaries, at either scope. An empty list is
+  // `invalid-value`, and absent already means closed, so none open drops
+  // the key.
+  const handleChangeModelOpenBoundaries = useCallback(
+    (planes: BoundaryFace[]) => {
+      mutateManifest(null, (m) => {
+        if (planes.length === 0) {
+          if (m.openBoundaries === undefined) return m;
+          const { openBoundaries: _drop, ...rest } = m;
+          return rest;
+        }
+        return { ...m, openBoundaries: planes };
+      });
+    },
+    [mutateManifest],
+  );
+
+  const handleChangePartOpenBoundaries = useCallback(
+    (partName: string, planes: BoundaryFace[]) => {
+      mutateManifestPart(null, partName, (entry) => {
+        if (planes.length === 0) {
+          if (entry.openBoundaries === undefined) return entry;
+          const { openBoundaries: _drop, ...rest } = entry;
+          return rest;
+        }
+        return { ...entry, openBoundaries: planes };
+      });
+    },
+    [mutateManifestPart],
+  );
+
   // Absent `scale` is [1,1,1], so unchecking drops the field.
   const handleTogglePartScale = useCallback(
     (partName: string, on: boolean) => {
@@ -773,12 +804,14 @@ export function usePartEdits({
     handleChangeModelName,
     handleChangeModelVersion,
     handleChangeModelDescription,
+    handleChangeModelOpenBoundaries,
     handleChangePartParent,
     handleChangePartPosition,
     handleChangePartRotation,
     handleTogglePartRotation,
     handleChangePartScale,
     handleTogglePartScale,
+    handleChangePartOpenBoundaries,
     handleRenameSocket,
     handleDeleteSocket,
     handlePublishSocket,
