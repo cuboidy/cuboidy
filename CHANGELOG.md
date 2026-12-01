@@ -30,6 +30,18 @@ the format offered, and a clip borrowed from another model cannot carry it.
   it stays hidden, which is what hiding the frames but the first is for. W10
   still says whether exactly one frame is on at every instant.
 
+### §6.5 says a negative keyframe `scale` mirrors the part
+
+It was accepted and nowhere stated, and two renderers disagreed about it:
+three.js and Godot flip a mirrored part's faces back the right way out,
+while the reference's software renderer and the Python one drew the part
+inside out. Now §6.5 says a negative factor is valid and mirrors the part
+through its pivot along that axis, and how to draw it: the outward normal is
+the local one with each component signed by its axis's factor, and an odd
+number of negative factors reverses the winding. `cuboidy-query --mesh`
+prints the faces that way; the software renderers draw them that way. The
+rest `scale` of §6.2 stays strictly positive.
+
 ### §6.5 says a keyframe `scale` of `0` is valid
 
 It was accepted and nowhere stated. A factor of `0` flattens the part onto its

@@ -25,7 +25,15 @@ from .open_boundary import RestPlacement, open_planes_for
 from .package_loader import CuboidyPackage, load_directory, load_files
 from .project import ResolvedProject
 from .result import Result
-from .rig_transform import Bounds, Frame, compose_scale, local_point_to_world, parts_world_bounds
+from .rig_transform import (
+    Bounds,
+    Frame,
+    compose_scale,
+    face_normal_to_world,
+    local_point_to_world,
+    parts_world_bounds,
+    scale_mirrors,
+)
 from .socket_frame import published_socket_frame, published_socket_frames, world_transforms_for
 
 _ONE = Vec3(1.0, 1.0, 1.0)
@@ -45,6 +53,17 @@ class Placement(NamedTuple):
     def to_world(self, local: Vec3) -> Vec3:
         """A point written in the part's local space, in world space."""
         return local_point_to_world(local, self.pivot, self.scale, self.world)
+
+    def normal_to_world(self, normal: Vec3) -> Vec3:
+        """A face's outward normal, written in the part's local space, in world
+        space -- turned round along an axis a negative scale mirrors (§6.5)."""
+        return face_normal_to_world(normal, self.scale, self.world)
+
+    @property
+    def mirrored(self) -> bool:
+        """Whether the scale mirrors the part, so a face's corners placed by
+        `to_world` run clockwise seen from outside and want reversing."""
+        return scale_mirrors(self.scale)
 
 
 class CuboidyModel:

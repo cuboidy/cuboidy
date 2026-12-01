@@ -237,6 +237,35 @@ export function localPointToWorld(
   return [world.pos[0] + r[0], world.pos[1] + r[1], world.pos[2] + r[2]];
 }
 
+// A voxel face's outward normal in world space, under the part's total scale.
+// A face normal is axis-aligned, so the inverse-transpose of a diagonal scale
+// only ever flips it: a negative factor mirrors the part along that axis
+// (SPEC §6.5) and turns the faces normal to that axis inside out, so their
+// normals turn round with them. A factor of 0 leaves the normal as it is — the
+// face has no area, and nothing draws it.
+export function faceNormalToWorld(
+  normal: Vec3Tuple,
+  scale: Vec3Tuple | undefined,
+  world: WorldTransform,
+): Vec3Tuple {
+  const [sx, sy, sz] = scale ?? [1, 1, 1];
+  return quatRotateVec3(world.quat, [
+    sx < 0 ? -normal[0] : normal[0],
+    sy < 0 ? -normal[1] : normal[1],
+    sz < 0 ? -normal[2] : normal[2],
+  ]);
+}
+
+// Whether the total scale mirrors the part: an odd number of negative
+// factors. Corners placed through `localPointToWorld` then run the other way
+// round, so a face listed counter-clockwise seen from outside (§7.4) comes
+// out clockwise, and a consumer that keeps winding reverses the order.
+export function scaleMirrors(scale: Vec3Tuple | undefined): boolean {
+  if (scale === undefined) return false;
+  const negatives = (scale[0] < 0 ? 1 : 0) + (scale[1] < 0 ? 1 : 0) + (scale[2] < 0 ? 1 : 0);
+  return negatives % 2 === 1;
+}
+
 // The rest pose: the transform chain with nothing sampled.
 export function computeRestWorldTransforms(
   parts: readonly ManifestPart[],

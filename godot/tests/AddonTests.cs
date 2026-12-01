@@ -43,6 +43,7 @@ public partial class AddonTests : Node
         Run("the cache merges only the parts MergeFaces names", CacheMergesByPart);
         Run("a part hidden at rest is hidden until a clip shows it", RestVisibility);
         Run("a keyframe scale of 0 poses without failing", ScaleZero);
+        Run("a negative keyframe scale mirrors the part's node", Mirror);
 
         GD.Print($"addon tests: {_passed} passed, {_failed} failed");
         GetTree().Quit(_failed == 0 ? 0 : 1);
@@ -287,6 +288,31 @@ public partial class AddonTests : Node
             Expect(node.Parts["flower"].Transform.Basis.Scale.Length() < 1e-6f, "flower not collapsed");
             node.Time = 0.75;
             Expect(node.Parts["flower"].Transform.Basis.Scale.Length() > 0.5f, "flower not grown back");
+        }
+        finally
+        {
+            node.QueueFree();
+        }
+    }
+
+    // §6.5: a negative factor reaches the part's node as a negative
+    // determinant, which is what turns Godot's own face culling round, so a
+    // mirrored part draws its outward faces with nothing done by the addon.
+    private void Mirror()
+    {
+        CuboidyModelInstance3D node = Instance(Fixture("mirror"));
+        try
+        {
+            node.Playing = false;
+            node.Clip = "flip";
+            node.Time = 0;
+            Expect(node.Parts["cloth"].Transform.Basis.Determinant() > 0, "unmirrored at 0");
+            node.Time = 0.5;
+            Expect(node.Parts["cloth"].Transform.Basis.Determinant() < 0, "mirrored at 0.5");
+            node.Clip = "turn";
+            node.Time = 0;
+            // Two axes negated: a half turn, not a mirror.
+            Expect(node.Parts["cloth"].Transform.Basis.Determinant() > 0, "turn keeps handedness");
         }
         finally
         {

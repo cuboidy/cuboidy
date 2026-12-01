@@ -3,8 +3,9 @@ import { AIR } from '../geometry/voxel-row.js';
 import { MATTE } from '../geometry/palette.js';
 import { faceOnOpenPlane, type OpenPlane } from '../open-boundary.js';
 import {
+  faceNormalToWorld,
   localPointToWorld,
-  quatRotateVec3,
+  scaleMirrors,
   type WorldTransform,
 } from '../rig-transform.js';
 import type { Rgb } from './framebuffer.js';
@@ -133,6 +134,7 @@ export function buildSceneFromParts(
     // among when the part is scaled.
     const toWorld = (x: number, y: number, z: number): Vec3 =>
       localPointToWorld([x, y, z], piv, scale, transform);
+    const mirrored = scaleMirrors(scale);
 
     for (let y = 0; y < h; y++) {
       for (let z = 0; z < d; z++) {
@@ -153,10 +155,16 @@ export function buildSceneFromParts(
           const alpha = alphaOf[effIdx] ?? 1;
           for (const f of FACES) {
             if (hidden(at(x + f.d[0], y + f.d[1], z + f.d[2]), idx)) continue;
-            const corners = f.corners.map((c) =>
+            const placed = f.corners.map((c) =>
               toWorld(x + c[0], y + c[1], z + c[2]),
             ) as [Vec3, Vec3, Vec3, Vec3];
-            const normal = quatRotateVec3(transform.quat, f.normal);
+            // A negative factor mirrors the part (§6.5): the normal turns
+            // round and the corners run the other way, so both are put
+            // back to an outward face, counter-clockwise seen from outside.
+            const corners = mirrored
+              ? ([placed[0], placed[3], placed[2], placed[1]] as [Vec3, Vec3, Vec3, Vec3])
+              : placed;
+            const normal = faceNormalToWorld(f.normal, scale, transform);
             // §6.14: a seam face — one lying exactly on a declared open plane
             // of the package's (or this part's) bounds — is not drawn, because
             // the package it abuts covers it. The same test mesh.ts makes, on

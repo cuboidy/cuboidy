@@ -144,11 +144,14 @@ def _model_quads(model: CuboidyModel, poses: Optional[Mapping[str, Pose]],
             for i in range(g.start, g.start + g.count):
                 material_of[mesh.indices[i] // 4] = g.material
         pos = mesh.positions
+        # Outward and counter-clockwise even on a part a negative scale
+        # mirrors (§6.5).
+        order = (0, 3, 2, 1) if placement.mirrored else (0, 1, 2, 3)
         for f in range(quad_count):
             o = f * 12
             corners = tuple(placement.to_world((pos[o + 3 * c], pos[o + 3 * c + 1], pos[o + 3 * c + 2]))
-                            for c in range(4))
-            normal = quat_rotate_vec3(placement.world.quat, (mesh.normals[o], mesh.normals[o + 1], mesh.normals[o + 2]))
+                            for c in order)
+            normal = placement.normal_to_world((mesh.normals[o], mesh.normals[o + 1], mesh.normals[o + 2]))
             m = mesh.materials[material_of[f]]
             quads.append(Quad(corners, normal, (mesh.colors[o], mesh.colors[o + 1], mesh.colors[o + 2]),
                               mesh.alphas[f * 4], m.metallic, m.roughness, m.emissive))

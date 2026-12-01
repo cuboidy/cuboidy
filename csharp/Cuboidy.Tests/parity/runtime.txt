@@ -5577,6 +5577,226 @@ sockets: (model publishes none)
 transform body pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
 transform cap pos=0.000000,1.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
 sockets: (model publishes none)
+## resolves/mirror rest
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=-1
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.833333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=0
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=1
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.833333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=2
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.666667,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=3
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.500000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=4
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.333333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=5
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.166667,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=6
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=7
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.166667,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=8
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.333333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=9
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.500000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=10
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.666667,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=11
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.833333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=12
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=13
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.833333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=14
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.666667,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=15
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.500000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=16
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.333333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=17
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-0.166667,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=18
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=19
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.166667,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=20
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.333333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=21
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.500000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=22
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.666667,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=23
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.833333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=24
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror flip k=25
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=0.833333,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=-1
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.000000,-1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=0
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.000000,-1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=1
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.041667,-0.979167,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=2
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.083333,-0.958333,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=3
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.125000,-0.937500,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=4
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.166667,-0.916667,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=5
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.208333,-0.895833,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=6
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.250000,-0.875000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=7
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.291667,-0.854167,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=8
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.333333,-0.833333,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=9
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.375000,-0.812500,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=10
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.416667,-0.791667,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=11
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.458333,-0.770833,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=12
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.500000,-0.750000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=13
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.541667,-0.729167,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=14
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.583333,-0.708333,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=15
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.625000,-0.687500,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=16
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.666667,-0.666667,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=17
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.708333,-0.645833,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=18
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.750000,-0.625000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=19
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.791667,-0.604167,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=20
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.833333,-0.583333,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=21
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.875000,-0.562500,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=22
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.916667,-0.541667,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=23
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-1.958333,-0.520833,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=24
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-2.000000,-0.500000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/mirror turn k=25
+transform pole pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform cloth pos=0.000000,3.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=-2.000000,-0.500000,1.000000 visible=1
+sockets: (model publishes none)
 ## resolves/rest-visibility rest
 transform head pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
 transform eye_open pos=0.000000,2.000000,-2.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1

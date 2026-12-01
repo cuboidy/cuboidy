@@ -11,7 +11,7 @@ import math
 import os
 from typing import Dict, List, Optional, Tuple
 
-from cuboidy import CuboidyModel, compose_scale, local_point_to_world, quat_rotate_vec3
+from cuboidy import CuboidyModel, compose_scale, face_normal_to_world, local_point_to_world, scale_mirrors
 from cuboidy.mesh import build_mesh
 
 REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", ".."))
@@ -128,6 +128,7 @@ def mesh_lines(model: CuboidyModel, clip: Optional[str], time: float, with_faces
             for i in range(g.start, g.start + g.count):
                 mat_of_quad[mesh.indices[i] // 4] = g.material
         opaque_faces = 0
+        mirrored = scale_mirrors(scale)
         for f in range(quad_count):
             corners = []
             for c in range(4):
@@ -136,8 +137,12 @@ def mesh_lines(model: CuboidyModel, clip: Optional[str], time: float, with_faces
                     (mesh.positions[at], mesh.positions[at + 1], mesh.positions[at + 2]), pivot, scale, wt
                 )
                 corners.append(vec(p))
+            # §6.5: a mirrored part's faces printed outward and
+            # counter-clockwise, as the reference prints them.
+            if mirrored:
+                corners = [corners[0], corners[3], corners[2], corners[1]]
             n0 = f * 12
-            normal = quat_rotate_vec3(wt.quat, (mesh.normals[n0], mesh.normals[n0 + 1], mesh.normals[n0 + 2]))
+            normal = face_normal_to_world((mesh.normals[n0], mesh.normals[n0 + 1], mesh.normals[n0 + 2]), scale, wt)
             m = mesh.materials[mat_of_quad[f]]
             if not m.translucent:
                 opaque_faces += 1

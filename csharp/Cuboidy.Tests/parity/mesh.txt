@@ -5465,6 +5465,226 @@ mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.0000
 mesh faces=20 digest=956472cb
 mesh-part body faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o,1.000000:0.300000:0.000000:o
 mesh-part cap faces=6 opaque-faces=6 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror rest
+mesh faces=48 digest=ae4f7ef1
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=-1
+mesh faces=48 digest=6207a429
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=0
+mesh faces=48 digest=ae4f7ef1
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=1
+mesh faces=48 digest=6207a429
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=2
+mesh faces=48 digest=42c92997
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=3
+mesh faces=48 digest=0cc13ceb
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=4
+mesh faces=48 digest=1a0c4a89
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=5
+mesh faces=48 digest=eda0a931
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=6
+mesh faces=48 digest=bf32c7c9
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=7
+mesh faces=48 digest=54a90b2d
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=8
+mesh faces=48 digest=633a4551
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=9
+mesh faces=48 digest=6f834797
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=10
+mesh faces=48 digest=a566631b
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=11
+mesh faces=48 digest=9b4eca75
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=12
+mesh faces=48 digest=1f7eac97
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=13
+mesh faces=48 digest=9b4eca75
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=14
+mesh faces=48 digest=a566631b
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=15
+mesh faces=48 digest=6f834797
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=16
+mesh faces=48 digest=633a4551
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=17
+mesh faces=48 digest=54a90b2d
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=18
+mesh faces=48 digest=bf32c7c9
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=19
+mesh faces=48 digest=eda0a931
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=20
+mesh faces=48 digest=1a0c4a89
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=21
+mesh faces=48 digest=0cc13ceb
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=22
+mesh faces=48 digest=42c92997
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=23
+mesh faces=48 digest=6207a429
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=24
+mesh faces=48 digest=ae4f7ef1
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror flip k=25
+mesh faces=48 digest=6207a429
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=-1
+mesh faces=48 digest=f1ae07db
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=0
+mesh faces=48 digest=f1ae07db
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=1
+mesh faces=48 digest=3f72c8a3
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=2
+mesh faces=48 digest=d14c3711
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=3
+mesh faces=48 digest=7d745463
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=4
+mesh faces=48 digest=26bad997
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=5
+mesh faces=48 digest=df3e8549
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=6
+mesh faces=48 digest=a0044e5f
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=7
+mesh faces=48 digest=344586ab
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=8
+mesh faces=48 digest=282897c5
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=9
+mesh faces=48 digest=16fae1c7
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=10
+mesh faces=48 digest=532a5a7b
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=11
+mesh faces=48 digest=548b81f5
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=12
+mesh faces=48 digest=294b81db
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=13
+mesh faces=48 digest=366dea4f
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=14
+mesh faces=48 digest=a1bba003
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=15
+mesh faces=48 digest=842bab39
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=16
+mesh faces=48 digest=fddaef01
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=17
+mesh faces=48 digest=32b7fa2b
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=18
+mesh faces=48 digest=42544239
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=19
+mesh faces=48 digest=bc02571f
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=20
+mesh faces=48 digest=e8e93ba9
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=21
+mesh faces=48 digest=976d51e1
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=22
+mesh faces=48 digest=7fe5fd11
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=23
+mesh faces=48 digest=ba5bdfcb
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=24
+mesh faces=48 digest=567aa497
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/mirror turn k=25
+mesh faces=48 digest=567aa497
+mesh-part pole faces=26 opaque-faces=26 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part cloth faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
 ## resolves/rest-visibility rest
 mesh faces=104 digest=b6ba6299
 mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o

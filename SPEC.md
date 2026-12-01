@@ -265,7 +265,7 @@ Per-part shape, pivot, and sockets live in `voxels.json`, not here. See §7.
 |---|---|---|---|
 | `rot` | `[rx, ry, rz]` Euler degrees | **Relative** to rest pose rotation (the manifest part's `rotation` composed with the part's `pivot.rot`; identity when both are absent). Composed as described in §7.7 | `[0, 0, 0]` |
 | `pos` | `[dx, dy, dz]` voxel units | **Delta** added to `part.position`, and therefore in the same frame — parent space. It rides the ancestors' rest rotations exactly as `position` does, and is **not** turned by the part's own `rotation` or `pivot.rot` (§7.7 places it outside `M_rot`) | `[0, 0, 0]` |
-| `scale` | `[sx, sy, sz]` multipliers | **Multiplier** from the part's rest scale (§6.2 `scale`, itself `[1,1,1]` when absent). Per-axis, non-uniform allowed. Applied around the same pivot point as `rot`, and like the rest scale it does not reach the part's children. **`0` is a valid factor** (below) | `[1, 1, 1]` |
+| `scale` | `[sx, sy, sz]` multipliers | **Multiplier** from the part's rest scale (§6.2 `scale`, itself `[1,1,1]` when absent). Per-axis, non-uniform allowed. Applied around the same pivot point as `rot`, and like the rest scale it does not reach the part's children. **`0` and negative factors are valid** (below) | `[1, 1, 1]` |
 | `visible` | bool | Visibility toggle; steps (§6.7) | the part's rest visibility (§6.2 `visible`): `true` unless the part says `false` |
 | `ease` | object | Map from attribute name (`rot` / `pos` / `scale`) to a named easing preset for that attribute's **outgoing** segment (this keyframe → the next); see §6.7. `visible` always steps and is not a valid key | `{}` (every attribute `linear`) |
 
@@ -297,7 +297,18 @@ A part hidden at rest (§6.2 `visible: false`) is hidden in a clip until a keyfr
 
 #### A `scale` factor of `0`
 
-A keyframe `scale` factor may be `0`: the part is flattened onto its pivot along that axis, and at `[0, 0, 0]` it is collapsed to the pivot point and draws nothing. Interpolating away from `0` grows the part out of its pivot, which is what the factor is for — a flower opening, a hit spark. It is still drawn, and it is still visible in the §6.5 sense; to take a part out, key `visible`. Nothing in a pose divides by a factor, so a renderer MUST accept `0` without failing — a normal matrix that would invert it is the one place to watch, and faces of zero area simply cover no pixels. (The rest `scale` of §6.2 stays strictly positive: a part collapsed at rest would be a part that is never seen, which is what `visible: false` says.)
+A keyframe `scale` factor may be `0`: the part is flattened onto its pivot along that axis, and at `[0, 0, 0]` it is collapsed to the pivot point and draws nothing. Interpolating away from `0` grows the part out of its pivot, which is what the factor is for — a flower opening, a hit spark. It is still drawn, and it is still visible in the §6.5 sense; to take a part out, key `visible`. Nothing in a pose divides by a factor, so a renderer MUST accept `0` without failing — a normal matrix that would invert it is the one place to watch, and faces of zero area simply cover no pixels.
+
+#### A negative `scale` factor
+
+A keyframe `scale` factor may be negative: the part is **mirrored** through its pivot along that axis — `[-1, 1, 1]` is the part reflected left for right — and scaled by the factor's size. A mirror turns the part's surface inside out, so a renderer MUST turn it back:
+
+- **Normals.** A face whose normal lies along a negated axis points the other way: the outward normal of a posed face is its local normal with each component multiplied by the sign of that axis's factor, then rotated (the inverse-transpose of the scale, which for an axis-aligned voxel normal is only ever a sign).
+- **Winding.** When an odd number of factors are negative, a face's corners, placed through the scale, run clockwise seen from outside. A renderer that culls back faces reverses them (or flips its front-face rule for the part), so the faces seen are the outward ones, exactly as for an unmirrored part. An even number — two axes negated — is a rotation by half a turn and keeps the winding.
+
+`cuboidy-query --mesh` prints a mirrored part's faces this way: the outward normal, and the corners counter-clockwise about it.
+
+(The rest `scale` of §6.2 stays strictly positive, and `0` or a negative rest factor is `invalid-value`. A part collapsed at rest would be a part that is never seen, which is what `visible: false` says; a part that is mirrored at rest is a different shape, and is authored as one — `cuboidy-part mirror` writes it.)
 
 ### 6.6 Time keys
 

@@ -182,6 +182,7 @@ internal static class ParityFormat
             int quadCount = mesh.Positions.Length / 12;
             int[] matOfQuad = QuadMaterials(mesh, quadCount);
             int opaqueFaces = 0;
+            bool mirrored = RigTransform.ScaleMirrors(scale);
             for (int f = 0; f < quadCount; f++)
             {
                 var corners = new string[4];
@@ -194,9 +195,13 @@ internal static class ParityFormat
                     corners[c] = Vec(p);
                 }
 
+                // §6.5: a mirrored part's faces printed outward and
+                // counter-clockwise, as the reference prints them.
+                if (mirrored) (corners[1], corners[3]) = (corners[3], corners[1]);
+
                 int n0 = f * 12;
-                Vec3 normal = RigTransform.QuatRotateVec3(
-                    wt.Quat, new Vec3(mesh.Normals[n0], mesh.Normals[n0 + 1], mesh.Normals[n0 + 2]));
+                Vec3 normal = RigTransform.FaceNormalToWorld(
+                    new Vec3(mesh.Normals[n0], mesh.Normals[n0 + 1], mesh.Normals[n0 + 2]), scale, wt);
                 MeshMaterial m = mesh.Materials[matOfQuad[f]];
                 if (!m.Translucent) opaqueFaces++;
 

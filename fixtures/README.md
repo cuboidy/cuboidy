@@ -168,6 +168,12 @@ fixtures/
     │                                  a clip in its own file — which must
     │                                  pose and mesh exactly as the same
     │                                  package with every one removed
+    ├── mirror/                        §6.5 a negative `scale`: `flip` mirrors a
+    │                                  flag's cloth across its pole and back,
+    │                                  `turn` negates two axes (a half turn,
+    │                                  not a mirror). --mesh prints a mirrored
+    │                                  face outward, its corners counter-
+    │                                  clockwise about its normal
     └── rest-visibility/               §6.2 a closed eye hidden at rest: hidden
                                        at rest and in `nod`, which never keys
                                        it; in `blink`, hidden until the key at

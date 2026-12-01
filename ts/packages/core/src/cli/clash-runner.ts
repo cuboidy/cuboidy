@@ -6,6 +6,7 @@ import {
   computeWorldTransforms,
   localPointToWorld,
   pivotRotsOf,
+  faceNormalToWorld,
   quatRotateVec3,
 } from '../rig-transform.js';
 import type { Vec3Tuple } from '../geometry/types.js';
@@ -402,7 +403,8 @@ export function facesOf(
         face: faceWord(local),
         rgb: hex(mesh.colors[n0]!, mesh.colors[n0 + 1]!, mesh.colors[n0 + 2]!),
         world: w as readonly [number, number, number],
-        normal: quatRotateVec3(wt.quat, local),
+        // Outward even on a part a negative scale mirrors (§6.5).
+        normal: faceNormalToWorld(local, scale, wt),
         u: halfEdge(1),
         v: halfEdge(3),
       });

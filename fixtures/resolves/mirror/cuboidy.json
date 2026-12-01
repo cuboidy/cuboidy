@@ -1,0 +1,40 @@
+{
+  "name": "flag",
+  "version": "0.13",
+  "palette": ["#7a5230", "#c0392b", "#ecf0f1", "#2e86de"],
+  "parts": [
+    {
+      "name": "pole",
+      "geometry": {
+        "size": [1, 6, 1],
+        "voxels": [["0"], ["0"], ["0"], ["0"], ["0"], ["0"]]
+      }
+    },
+    {
+      "name": "cloth",
+      "parent": "pole",
+      "position": [0, 3, 0],
+      "geometry": {
+        "size": [3, 2, 1],
+        "pivot": { "pos": [-0.5, 0, 0.5] },
+        "voxels": [["123"], ["123"]]
+      }
+    }
+  ],
+  "animations": {
+    "flip": {
+      "duration": 1.0,
+      "loop": true,
+      "parts": {
+        "cloth": { "0.0": { "scale": [1, 1, 1] }, "0.5": { "scale": [-1, 1, 1] }, "1.0": { "scale": [1, 1, 1] } }
+      }
+    },
+    "turn": {
+      "duration": 1.0,
+      "loop": false,
+      "parts": {
+        "cloth": { "0.0": { "scale": [-1, -1, 1] }, "1.0": { "scale": [-2, -0.5, 1] } }
+      }
+    }
+  }
+}

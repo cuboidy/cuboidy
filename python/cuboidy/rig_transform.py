@@ -168,6 +168,35 @@ def local_point_to_world(local: Vec3, pivot: Vec3, scale: Optional[Vec3], world:
     return Vec3(world.pos[0] + r[0], world.pos[1] + r[1], world.pos[2] + r[2])
 
 
+def face_normal_to_world(normal: Vec3, scale: Optional[Vec3], world: Frame) -> Vec3:
+    """A voxel face's outward normal in world space, under the part's total
+    scale. A face normal is axis-aligned, so the inverse-transpose of a
+    diagonal scale only ever flips it: a negative factor mirrors the part
+    along that axis (SPEC §6.5) and turns the faces normal to that axis inside
+    out, so their normals turn round with them. A factor of 0 leaves the normal
+    as it is -- the face has no area, and nothing draws it."""
+    if scale is None:
+        return quat_rotate_vec3(world.quat, Vec3(*normal))
+    return quat_rotate_vec3(
+        world.quat,
+        Vec3(
+            -normal[0] if scale[0] < 0 else normal[0],
+            -normal[1] if scale[1] < 0 else normal[1],
+            -normal[2] if scale[2] < 0 else normal[2],
+        ),
+    )
+
+
+def scale_mirrors(scale: Optional[Vec3]) -> bool:
+    """Whether the total scale mirrors the part: an odd number of negative
+    factors. Corners placed through `local_point_to_world` then run the other
+    way round, so a face listed counter-clockwise seen from outside (§7.4)
+    comes out clockwise, and a consumer that keeps winding reverses them."""
+    if scale is None:
+        return False
+    return sum(1 for f in scale if f < 0) % 2 == 1
+
+
 def pivot_rots_of(parts: Iterable[Tuple[str, Part]]) -> Dict[str, Vec3]:
     """The geometry-side `pivot.rot` map, keyed by the RIG's name for each
     part (§6.13 renaming can make it differ from `part.name`)."""

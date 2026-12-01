@@ -15,7 +15,9 @@ import {
   computeWorldTransforms,
   localPointToWorld,
   pivotRotsOf,
+  faceNormalToWorld,
   quatRotateVec3,
+  scaleMirrors,
   type WorldTransform,
 } from '../rig-transform.js';
 import { publishedSocketFrames } from '../socket-frame.js';
@@ -389,6 +391,11 @@ function formatMesh(
     const quadCount = mesh.positions.length / 12;
     const matOfQuad = quadMaterials(mesh, quadCount);
     let opaqueFaces = 0;
+    // A negative factor mirrors the part (§6.5): its corners come out the
+    // other way round and its normals inside out. Both are turned back, so a
+    // face is printed as the outward face it is — counter-clockwise seen
+    // from the side its normal points to — however the part was posed.
+    const mirrored = scaleMirrors(scale);
     for (let f = 0; f < quadCount; f++) {
       const corners: string[] = [];
       for (let c = 0; c < 4; c++) {
@@ -401,12 +408,13 @@ function formatMesh(
         );
         corners.push(p.map(num).join(','));
       }
+      if (mirrored) corners.splice(1, 3, corners[3]!, corners[2]!, corners[1]!);
       const n0 = f * 12;
-      const n = quatRotateVec3(wt.quat, [
-        mesh.normals[n0]!,
-        mesh.normals[n0 + 1]!,
-        mesh.normals[n0 + 2]!,
-      ]);
+      const n = faceNormalToWorld(
+        [mesh.normals[n0]!, mesh.normals[n0 + 1]!, mesh.normals[n0 + 2]!],
+        scale,
+        wt,
+      );
       const m = mesh.materials[matOfQuad[f]!]!;
       if (!m.translucent) opaqueFaces++;
       faces.push(

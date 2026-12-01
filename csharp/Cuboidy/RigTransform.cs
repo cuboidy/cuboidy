@@ -288,6 +288,34 @@ public static class RigTransform
         return new Vec3(world.Pos.X + r.X, world.Pos.Y + r.Y, world.Pos.Z + r.Z);
     }
 
+    // A voxel face's outward normal in world space, under the part's total
+    // scale. A face normal is axis-aligned, so the inverse-transpose of a
+    // diagonal scale only ever flips it: a negative factor mirrors the part
+    // along that axis (SPEC §6.5) and turns the faces normal to that axis
+    // inside out, so their normals turn round with them. A factor of 0 leaves
+    // the normal as it is: the face has no area, and nothing draws it.
+    public static Vec3 FaceNormalToWorld(Vec3 normal, Vec3? scale, Frame world)
+    {
+        Vec3 s = scale ?? new Vec3(1, 1, 1);
+        return QuatRotateVec3(world.Quat, new Vec3(
+            s.X < 0 ? -normal.X : normal.X,
+            s.Y < 0 ? -normal.Y : normal.Y,
+            s.Z < 0 ? -normal.Z : normal.Z));
+    }
+
+    // Whether the total scale mirrors the part: an odd number of negative
+    // factors. Corners placed through `LocalPointToWorld` then run the other
+    // way round, so a face listed counter-clockwise seen from outside (§7.4)
+    // comes out clockwise, and a consumer that keeps winding reverses them.
+    // (An engine that takes the scale into its node transform, as Godot does,
+    // sees the negative determinant and flips its own culling.)
+    public static bool ScaleMirrors(Vec3? scale)
+    {
+        if (scale is not Vec3 s) return false;
+        int negatives = (s.X < 0 ? 1 : 0) + (s.Y < 0 ? 1 : 0) + (s.Z < 0 ? 1 : 0);
+        return negatives % 2 == 1;
+    }
+
     // The geometry-side `pivot.rot` map the transform chain takes, keyed by the
     // RIG's name for each part — which §6.13 renaming can make different from
     // the part's own `Name`, so callers pass explicit (rigName, part) pairs.

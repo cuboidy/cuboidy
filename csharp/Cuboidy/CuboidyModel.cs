@@ -53,6 +53,14 @@ public readonly record struct Placement(
 {
     // A point written in the part's local space, in world space.
     public Vec3 ToWorld(Vec3 local) => RigTransform.LocalPointToWorld(local, Pivot, Scale, World);
+
+    // A face's outward normal, written in the part's local space, in world
+    // space: turned round along an axis a negative scale mirrors (§6.5).
+    public Vec3 NormalToWorld(Vec3 normal) => RigTransform.FaceNormalToWorld(normal, Scale, World);
+
+    // Whether the scale mirrors the part, so a face's corners placed by
+    // `ToWorld` run clockwise seen from outside and want reversing.
+    public bool Mirrored => RigTransform.ScaleMirrors(Scale);
 }
 
 public sealed class CuboidyModel
