@@ -37,10 +37,8 @@ export type LintRuleId =
   // H03: cross-file — a geometry file's inline palette is shadowed by the
   // manifest `palette` binding (SPEC §6.10 v0.7).
   | 'H03'
-  // H04: cross-file — a flipbook set outside the 4-8 frame band, or keyed at
-  // uneven intervals. Guidance about how the loop reads, hence a hint: it
-  // does not fail `--strict`, and a deliberate hold is allowed to sit here.
-  | 'H04'
+  // (H04, a flipbook outside 4-8 frames or keyed unevenly, was removed in
+  // v0.12 as a consumer's taste. Its number is not reused.)
   // H05: cross-file — a part that lies on an open boundary plane (§6.14) and
   // is animated by some clip. The bake omits its seam faces in the rest pose,
   // so the hole shows the moment the part leaves the plane.
@@ -56,7 +54,7 @@ export interface Diagnostic {
   code: CuboidyErrorCode;
   severity: Severity;
   message: string;
-  // Lint rule ID (W01..H04), present only for §11.3/§11.4/§11.6 lint output.
+  // Lint rule ID (W01..W12, H01..H05), present only for §11.3/§11.4/§11.6 lint output.
   // When present, this is the canonical identifier for the diagnostic
   // (SPEC §11.7 prints `[<rule-id>]`); when absent, `code` is.
   ruleId?: LintRuleId;

@@ -1,10 +1,11 @@
 # Cuboidy Format Specification
 
-**Version:** 0.11 (draft)
+**Version:** 0.12 (draft)
 **Status:** Early draft. Subject to change before v1.0.
 
-**Revision history:** [CHANGELOG.md](CHANGELOG.md). v0.11 added a part's
-`regions` (§7.13). v0.10 added a model's `description` (§6.15). v0.9 changed
+**Revision history:** [CHANGELOG.md](CHANGELOG.md). v0.12 added `extensions`,
+a consumer's own data on the manifest, a part or an animation (§6.16), and
+removed lint H04. v0.11 added a part's `regions` (§7.13). v0.10 added a model's `description` (§6.15). v0.9 changed
 the geometry container to JSON, moved palette ownership into the geometry
 file, and added a per-part rest rotation; read it before porting a pre-v0.9
 model.
@@ -153,21 +154,22 @@ The manifest is a standard JSON document (no comments, no trailing commas).
 ```json
 {
   "name": "<identifier>",
-  "version": "0.11",
+  "version": "0.12",
   "description": "<one line of text>",
   "geometry": ["body.json", "gear/hat.json"],
   "palette": "palette.json",
   "openBoundaries": ["+z"],
   "parts": [ ... ],
   "sockets": { ... },
-  "animations": { ... }
+  "animations": { ... },
+  "extensions": { ... }
 }
 ```
 
 | Field | Required | Type | Notes |
 |---|---|---|---|
 | `name` | **yes** | string (identifier) | Model identifier |
-| `version` | no | string | Spec version this model targets. Absent → the current spec version (`"0.11"` in this draft) |
+| `version` | no | string | Spec version this model targets. Absent → the current spec version (`"0.12"` in this draft) |
 | `description` | no | string | One line saying what the model is and what it looks like (§6.15): 1–200 code points, no line break. Absent → the model says nothing about itself |
 | `geometry` | no | array of reference paths | The model's geometry **files** (§6.9), for parts that do not carry their own geometry. Absent → `["voxels.json"]` |
 | `palette` | no | array of colors, or a reference path | The palette **inline part geometry** uses when it declares none of its own (§6.13). It never applies to a part whose geometry lives in a file — see the scoping rule in §6.13 |
@@ -175,6 +177,7 @@ The manifest is a standard JSON document (no comments, no trailing commas).
 | `parts` | **yes** | array (non-empty) | At least one part |
 | `sockets` | no | object | The model's **published sockets** (§6.12) — the attachment points it offers to consumers. Absent → the model publishes none |
 | `animations` | no | object | Map from animation name to definition. Absent → no animations |
+| `extensions` | no | object | A consumer's own data about the model, under namespaces this format does not define (§6.16). Absent → none |
 
 ### 6.2 Part object
 
@@ -186,7 +189,8 @@ The manifest is a standard JSON document (no comments, no trailing commas).
   "rotation": [rx, ry, rz],
   "scale": [sx, sy, sz],
   "openBoundaries": ["+z"],
-  "geometry": { … }
+  "geometry": { … },
+  "extensions": { … }
 }
 ```
 
@@ -198,6 +202,7 @@ The manifest is a standard JSON document (no comments, no trailing commas).
 | `position` | no | `[number, number, number]` | Where this part's pivot sits in **parent space** — voxel-unit offset from the parent's pivot (root parts: offset from world origin). Default `[0, 0, 0]` (this part's pivot coincides with the parent's pivot). See §7.7 for the full transform semantics |
 | `rotation` | no | `[number, number, number]` | The part's **rest rotation** in parent space: Euler degrees, ZXY intrinsic order (§4), applied around the part's pivot. Composes outside the geometry file's `pivot.rot` (`q_rest = q_rotation · q_pivot`, §7.7) and is inherited by children like any parent transform. Default: absent → identity |
 | `openBoundaries` | no | array of `+x`/`-x`/`+y`/`-y`/`+z`/`-z` | Planes of **this part's own** bounds that are open (§6.14). Same field as the manifest's, over a different box, and it applies to this part alone. Absent → the part is closed |
+| `extensions` | no | object | A consumer's own data about this part (§6.16). Absent → none |
 | `scale` | no | `[number, number, number]` | The part's **rest scale**: per-axis multipliers on its voxels, applied around the part's pivot. Every value MUST be `> 0` (zero, negative and non-finite are `invalid-value`); non-uniform is allowed. Multiplies with the keyframe `scale` of §6.5 — same axis, same pivot, same non-inheritance — so `S_total = scale ⊙ anim.scale`. Default: absent → `[1, 1, 1]` |
 
 Rules:
@@ -224,7 +229,7 @@ Per-part shape, pivot, and sockets live in `voxels.json`, not here. See §7.
 `<animation>` is either:
 
 - An inline **object** (see §6.4)
-- A **string** — relative path to a JSON file containing one animation object (see §8)
+- A **string** — relative path to a JSON file containing one animation object (see §8). The file holds exactly the §6.4 object, `extensions` (§6.16) included
 
 ### 6.4 Inline animation object
 
@@ -238,7 +243,8 @@ Per-part shape, pivot, and sockets live in `voxels.json`, not here. See §7.
       ...
     },
     ...
-  }
+  },
+  "extensions": { ... }
 }
 ```
 
@@ -246,6 +252,7 @@ Per-part shape, pivot, and sockets live in `voxels.json`, not here. See §7.
 |---|---|---|---|
 | `duration` | **yes** | number | Animation length in seconds. Must be ≥ the largest time key |
 | `loop` | **yes** | bool | If `true`, sampling wraps after `duration`; see §6.7 |
+| `extensions` | no | object | A consumer's own data about this clip (§6.16). Not permitted on a track or a keyframe. Absent → none |
 | `parts` | **yes** | object | Map from part name to keyframe sequence. May be empty (no part animates). Each key is a **part name**, so it obeys §5 like every other name in the format — a key that could not be a part name is `invalid-value` (§11.5). §6.8 separately permits a key that IS a legal name but matches no part in this model |
 
 ### 6.5 Keyframe values
@@ -600,6 +607,73 @@ a language that says more per code point. A text that needs more is
 documentation, and belongs in a file beside the package (§13.3 carries such a
 file through an archive untouched), not in this field.
 
+### 6.16 Extensions
+
+```json
+"extensions": {
+  "acme": { "seat": "hand-r", "look": { "clip": "look", "pitch": [-90, 90] } }
+}
+```
+
+A consumer's own data: facts a game or a tool needs about a model that this
+format has no field for, written in the model instead of beside it or in its
+names. Three places may carry it — **the manifest's top level** (§6.1), **a
+part** (§6.2) and **an animation**, inline or in its own file (§6.3, §6.4) —
+and nowhere else. A geometry file, a geometry part, a palette file, a
+published socket (§6.12), a track and a keyframe permit no such field
+(`unknown`), as before.
+
+The value is an object whose keys are **namespaces** and whose values are
+any JSON:
+
+- **A namespace is a §5 identifier**, chosen by whoever reads it. This format
+  defines none and reserves none, and attaches no meaning to any. Two
+  consumers that pick the same name are a matter between them; picking a name
+  that is yours (a product's, a studio's) is what keeps it from happening.
+- **The value is any JSON** — an object, an array, a string, a number,
+  `true`/`false` or `null`. What is inside is the namespace's business; the
+  only rules on it are the two below, which are about every reader being able
+  to read it at all.
+- **At most 16 levels.** A namespace's value nests at most 16 arrays and
+  objects, the value itself counting as the first when it is one: `"a": 1`
+  nests none, `"a": [1]` one, `"a": {"b": [1]}` two. A 17th is
+  `invalid-value`. The deepest place an extension sits is the fourth level of
+  a manifest, so a valid document stays well inside the 64 levels a common
+  JSON reader (.NET's) accepts by default; past that, two readers would
+  disagree about whether the document parses at all.
+- **Text.** An escape spelling half of a surrogate pair, in any string or any
+  key inside the value, is `invalid-value`, for §6.15's reason.
+- **Empty is allowed.** `"extensions": {}` says nothing, and is not an error.
+
+The rules for everyone else:
+
+- **Nothing drawn, posed or checked reads it.** Like a description (§6.15) it
+  MUST NOT change a face, a transform, a pose, a socket frame or a lint
+  finding: two models that differ only in their extensions are the same model
+  to every part of this format. Lint does not look inside a namespace,
+  including one it may happen to know.
+- **Carried through.** A tool that reads a document and writes it back keeps
+  every extension, as a JSON value: the same namespaces holding the same
+  values. Member order inside an object and the spelling of a number (`1.0`
+  or `1`) are not part of a JSON value and may change. Dropping an extension
+  is the silent data loss §13.3 forbids for files, one level down.
+- **A part's extensions belong to the part.** An edit that renames the part
+  keeps them on it; one that copies the part (a duplicate) copies them; one
+  that reflects it in place keeps them; one that deletes the part deletes
+  them. Nothing rewrites what is inside: a namespace that names a part, a clip
+  or a socket keeps the name it was written with, because only its consumer
+  knows that the string is a name. An animation's extensions travel with the
+  clip the same way, including when it moves between the inline form and its
+  own file.
+
+Why a namespaced object rather than letting unknown fields through: every
+other place in this format refuses a field it does not define (`unknown`),
+and that strictness is what catches a misspelt `positon`. An extension is the
+one place where a field the format does not define is expected, so it is one
+place, with one name, and the strictness everywhere else stays. glTF's
+`extensions` / `extras` are the model; this is the same idea without a
+registry, since this format has no committee to keep one.
+
 ---
 
 ## 7. `voxels.json` — voxel definition
@@ -618,7 +692,7 @@ at `schema/cuboidy-geometry.schema.json` plus the cross-field rules below.
 
 ```json
 {
-  "version": "0.11",
+  "version": "0.12",
   "palette": ["#RRGGBB", …],          // or "palette.json"
   "parts": [ { "name": …, "size": [W, H, D], "pivot": …, "sockets": …, "voxels": …, "regions": … } ]
 }
@@ -852,7 +926,7 @@ The k-th row in layer `i` represents voxel cells at coordinates `(x, i, k)` for 
 
 ```json
 {
-  "version": "0.11",
+  "version": "0.12",
   "palette": ["#FFD700"],
   "parts": [
     {
@@ -874,7 +948,7 @@ Layer 0 is a solid base; layer 1 keeps only the four corner pillars, so `.` carv
 
 ```json
 {
-  "version": "0.11",
+  "version": "0.12",
   "palette": ["#6B6258", "#C5BFB5", "#1A1612"],
   "parts": [
     {
@@ -914,7 +988,7 @@ reference resolves (§11.6):
 
 ```json
 {
-  "version": "0.11",
+  "version": "0.12",
   "palette": "palette.json",
   "parts": [
     {
@@ -941,7 +1015,7 @@ but in no region:
 
 ```json
 {
-  "version": "0.11",
+  "version": "0.12",
   "palette": ["#F6CA9F", "#424C6E"],
   "parts": [
     {
@@ -1115,8 +1189,9 @@ Reference cycles (a → b → a) are an error.
 | `cuboidy.json` | part `openBoundaries` | absent → the part is closed (§6.14) |
 | `cuboidy.json` | `sockets` | absent → no published sockets (§6.12) |
 | `cuboidy.json` | `animations` | absent → no animations |
-| `cuboidy.json` | `version` | absent → current spec version (`"0.11"` in this draft) |
+| `cuboidy.json` | `version` | absent → current spec version (`"0.12"` in this draft) |
 | `cuboidy.json` | `description` | absent → none; nothing stands in for it (§6.15) |
+| `cuboidy.json` | `extensions` (model, part, animation) | absent → none (§6.16) |
 | Keyframe (first) | `rot` | `[0, 0, 0]` |
 | Keyframe (first) | `pos` | `[0, 0, 0]` |
 | Keyframe (first) | `scale` | `[1, 1, 1]` |
@@ -1194,8 +1269,8 @@ Manifest errors use the same five structural codes (§11.2). The TS reference im
 |---|---|
 | `missing` | Top-level `name` is absent; top-level `parts` is absent or empty; **`cuboidy.json` itself is absent** (§3); an inline part `geometry` without `size` or `voxels` (§6.13); palette file's `colors` is absent (§6.10) |
 | `duplicate` | Duplicate part name; duplicate animation name (planned) |
-| `unknown` | A field other than `name` / `version` / `description` / `geometry` / `palette` / `openBoundaries` / `parts` / `sockets` / `animations` is present at the top level; a field other than `name` / `parent` / `position` / `rotation` / `scale` / `openBoundaries` / `geometry` is present inside a part; an `openBoundaries` entry naming no plane (§6.14) — a name outside a closed set, as an ease preset is; a field other than `part` / `socket` inside a published socket (§6.12); in a part's `geometry` (§6.13), a field other than `path` / `part` in the reference form, or `name` / anything outside §7.5 + `palette` in the inline form — including `path` mixed with inline fields; a field other than `colors` in a palette file |
-| `invalid-value` | Wrong type for a field (e.g. `name` is a number); identifier failing the §5 regex; a `geometry` / `palette` / animation reference path violating §8 (wrong extension, backslash, absolute, URL/URI, empty segment) — including a part's `geometry.path` (§6.13); duplicate or empty `geometry` list; duplicate or empty `openBoundaries` (§6.14), and an entry of it that is not a string; malformed color string in a palette file; `parent` references a non-existent part; a published socket's `part` references a non-existent part (§6.12); parent chain contains a cycle; animation `duration` non-positive, non-finite, or less than the largest time key; time keys not decimal-number strings, not strictly increasing, or not starting at `"0.0"`; a `description` holding a line break, a control character or half of a surrogate pair (§6.15) |
+| `unknown` | A field other than `name` / `version` / `description` / `geometry` / `palette` / `openBoundaries` / `parts` / `sockets` / `animations` / `extensions` is present at the top level; a field other than `name` / `parent` / `position` / `rotation` / `scale` / `openBoundaries` / `geometry` / `extensions` is present inside a part; `extensions` anywhere else (§6.16) — on a published socket, in a part's `geometry`, on a track or a keyframe; an `openBoundaries` entry naming no plane (§6.14) — a name outside a closed set, as an ease preset is; a field other than `part` / `socket` inside a published socket (§6.12); in a part's `geometry` (§6.13), a field other than `path` / `part` in the reference form, or `name` / anything outside §7.5 + `palette` in the inline form — including `path` mixed with inline fields; a field other than `colors` in a palette file |
+| `invalid-value` | Wrong type for a field (e.g. `name` is a number); identifier failing the §5 regex; a `geometry` / `palette` / animation reference path violating §8 (wrong extension, backslash, absolute, URL/URI, empty segment) — including a part's `geometry.path` (§6.13); duplicate or empty `geometry` list; duplicate or empty `openBoundaries` (§6.14), and an entry of it that is not a string; malformed color string in a palette file; `parent` references a non-existent part; a published socket's `part` references a non-existent part (§6.12); parent chain contains a cycle; animation `duration` non-positive, non-finite, or less than the largest time key; time keys not decimal-number strings, not strictly increasing, or not starting at `"0.0"`; a `description` holding a line break, a control character or half of a surrogate pair (§6.15); `extensions` that is not an object, a namespace failing the §5 regex, a namespace's value nesting more than 16 arrays and objects, or half of a surrogate pair in a string or key inside one (§6.16) |
 | `wrong-arity` | Palette file's `colors` is empty or exceeds 64 entries (§6.10); a `description` that is empty or longer than 200 code points (§6.15) |
 
 Items marked "planned" are not yet implemented in the TS reference; the catch-all `invalid-value` may surface generic Zod messages for those cases until then. External animation files (§6.3 string refs) are validated with the same inline-animation rules when the project is resolved (lint, inspection CLIs, editor); a missing or invalid referenced file is an error there.
@@ -1223,8 +1298,8 @@ Most of these rules are *reporting*, and an implementation that only needs to dr
 | `invalid-value` | warning | **[W10]** an instant of a clip at which the number of visible members of a flipbook set is not exactly one. `visible` steps (§6.7), so the set's visibility is constant between consecutive key times and sampling each of the set's key times is exhaustive, not a probe. Two frames on reads as one thicker shape and none on is a hole; neither shows in a still, and no other check in a toolchain sees either |
 | `invalid-value` | warning | **[W11]** a flipbook set whose frame indices are not `0..n−1` — a gap (a deleted drawing the clip still has a slot for) or two names spelling one index (`_f0` and `_f00`) |
 | `invalid-value` | hint | **[H05]** a part that lies on an **open boundary** plane (§6.14) and is animated by some clip. The bake omits that part's seam faces in the rest pose, so the hole they left shows the moment the part moves off the plane — from one side only, mid-clip, in a model whose stills all look right. A hint rather than a warning: the combination is spec-valid and can be deliberate (a lid that only ever opens away from the seam), and `--strict` must not make that unpublishable. Scoped to parts actually ON a plane, since a package-level declaration reaches every part and an animated part deep inside it has nothing to lose |
-| `invalid-value` | hint | **[H04]** a flipbook set outside the 4–8 frame band, or keyed at uneven intervals. Guidance about how the loop reads rather than a claim the model is wrong, hence a hint: a deliberate hold on one frame is allowed to sit here. Intervals compare with a relative tolerance, since `0.6 − 0.4` and `0.8 − 0.6` are not the same double |
-| — | — | **All four are scoped by a clip, not by the naming.** `_f<n>` is a convention, not a reserved word: the rules apply to a prefix group only once some clip keys `visible` on one of its members, which is the author saying the set is a flipbook. Two fixed panels called `panel_f1` / `panel_f2` are never reported |
+| — | — | **H04 was removed in v0.12.** It said a flipbook should have 4–8 frames at even intervals, which is a consumer's taste rather than a fact about a model, and belongs to that consumer. Its number is not reused |
+| — | — | **W09–W11 are scoped by a clip, not by the naming.** `_f<n>` is a convention, not a reserved word: the rules apply to a prefix group only once some clip keys `visible` on one of its members, which is the author saying the set is a flipbook. Two fixed panels called `panel_f1` / `panel_f2` are never reported |
 | `missing` | error | A published socket (§6.12) names a `socket` that its host part does not declare in geometry (§7.8). The other half — a `part` that is not in `parts` at all — is a manifest-level `invalid-value` (§11.5), because it needs no geometry file to detect |
 | `unknown` | runtime error | Attempt to attach to a socket name the model does not publish (§6.12). Unlike the two rules above this is a **consumer**-side failure: the package is well-formed, and the name simply is not in its `sockets` object |
 
@@ -1269,7 +1344,8 @@ what gets reported — this is what parity testing compares.
      a reference path violating §8, a `description` that is not one line of
      text (§6.15), a region name failing §5, a region key that is not one
      character of `[0-9a-zA-Z$%]`, a region cell outside `[.0-9a-zA-Z$%]`
-     (§7.13)
+     (§7.13), an extension that is not an object, has a namespace failing §5,
+     nests past 16 levels or holds half of a surrogate pair (§6.16)
 3. **Cross-field rules**, which need more than one field at a time and are
    therefore only reachable once the document is structurally sound. Parts are
    examined in document order; within a part:
@@ -1374,6 +1450,11 @@ licence, an editor's own sidecar.
   is referenced, and geometry is decided by content, so an unrecognised entry
   is simply not one.
 
+A consumer's data about the model itself belongs in `extensions` (§6.16),
+inside the documents, where it travels with a model of one file and with
+every edit; an entry beside them is for what is not about the model (a
+licence, a thumbnail).
+
 ### 13.4 Archive constraints
 
 - **Compression**: `store` (0) and `deflate` (8) MUST be supported. Any other
@@ -1397,7 +1478,7 @@ someone.
 
 ---
 
-## 14. Future extensions (out of scope for v0.11)
+## 14. Future extensions (out of scope for v0.12)
 
 - **Named palette colors / metadata**: the palette file's object form (§6.10) reserves the room
 - **Multi-character palette encoding**: 2-character indices for palettes larger than 64.
@@ -1406,7 +1487,7 @@ someone.
   are actually distributed
 - **Animation blending**: simultaneous animations with weighted contribution
 - **Custom easing curves**: cubic-bezier control points beyond the §6.7 named presets
-- **Standardized rig vocabularies**: humanoid / quadruped / biped contracts (analogous to VRM humanoid spec)
+- **Standardized rig vocabularies**: humanoid / quadruped / biped contracts (analogous to VRM humanoid spec). A consumer can already declare its own under a namespace (§6.16), which is how VRM itself began, as a glTF extension; one that proves general is a candidate for the format
 - **Inverse kinematics**: solver-driven part chains
 - **Composition** — recording *that* an attachment happens. As of v0.9 a package states what it offers: §7.8 defines a socket's frame, §6.12 publishes the ones consumers may use under model-wide names, and §11.6 makes an unresolvable published name an error. What no package can say is that a particular sword belongs in the knight's hand. That is deliberate rather than pending: an attachment record is about a *arrangement of several models*, and it needs a lifetime, a coordinate root, an animation policy per participant and a resolution rule for missing assets — a scene, not an asset. Cuboidy specifies the asset. A composition layer should own the scene and reference models through their published sockets, and it should be specified separately so that a model file never depends on knowing where it is used.
 - **Per-attachment overrides**: rotation / scale offsets on top of the §7.8 frame, once a composition layer exists to carry them

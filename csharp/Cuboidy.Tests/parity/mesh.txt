@@ -5241,6 +5241,226 @@ mesh-part fan-2 faces=76 opaque-faces=76 opaque-split=ok materials=0.000000:1.00
 mesh-part fan-3 faces=76 opaque-faces=76 opaque-split=ok materials=0.000000:1.000000:0.000000:o
 mesh-part fan-4 faces=76 opaque-faces=76 opaque-split=ok materials=0.000000:1.000000:0.000000:o
 mesh-part fan-5 faces=76 opaque-faces=76 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions rest
+mesh faces=54 digest=b2ceefcd
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=-1
+mesh faces=54 digest=a95fbb14
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=0
+mesh faces=54 digest=b2ceefcd
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=1
+mesh faces=54 digest=a95fbb14
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=2
+mesh faces=54 digest=51d14262
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=3
+mesh faces=54 digest=93f87684
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=4
+mesh faces=54 digest=429d7512
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=5
+mesh faces=54 digest=456e5184
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=6
+mesh faces=54 digest=eba4432c
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=7
+mesh faces=54 digest=887bf168
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=8
+mesh faces=54 digest=898fbac2
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=9
+mesh faces=54 digest=e7a17b9a
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=10
+mesh faces=54 digest=dbc94c28
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=11
+mesh faces=54 digest=c835f4ce
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=12
+mesh faces=54 digest=3dc72e74
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=13
+mesh faces=54 digest=c835f4ce
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=14
+mesh faces=54 digest=dbc94c28
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=15
+mesh faces=54 digest=e7a17b9a
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=16
+mesh faces=54 digest=898fbac2
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=17
+mesh faces=54 digest=887bf168
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=18
+mesh faces=54 digest=eba4432c
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=19
+mesh faces=54 digest=456e5184
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=20
+mesh faces=54 digest=429d7512
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=21
+mesh faces=54 digest=93f87684
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=22
+mesh faces=54 digest=51d14262
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=23
+mesh faces=54 digest=a95fbb14
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=24
+mesh faces=54 digest=b2ceefcd
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions open k=25
+mesh faces=54 digest=a95fbb14
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=-1
+mesh faces=54 digest=92839d84
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=0
+mesh faces=54 digest=b2ceefcd
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=1
+mesh faces=54 digest=4b940352
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=2
+mesh faces=54 digest=f0a9ee34
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=3
+mesh faces=54 digest=c5e85c84
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=4
+mesh faces=54 digest=e6440666
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=5
+mesh faces=54 digest=6ce61af4
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=6
+mesh faces=54 digest=6f09c073
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=7
+mesh faces=54 digest=c8b7b22e
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=8
+mesh faces=54 digest=6fa6e4d0
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=9
+mesh faces=54 digest=a312433c
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=10
+mesh faces=54 digest=4218b2a6
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=11
+mesh faces=54 digest=fe6a360c
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=12
+mesh faces=54 digest=88927ac5
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=13
+mesh faces=54 digest=a89cf440
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=14
+mesh faces=54 digest=4633af14
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=15
+mesh faces=54 digest=30efe75a
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=16
+mesh faces=54 digest=9ba60562
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=17
+mesh faces=54 digest=6ce7757c
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=18
+mesh faces=54 digest=684d7f43
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=19
+mesh faces=54 digest=256f0006
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=20
+mesh faces=54 digest=afd7231c
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=21
+mesh faces=54 digest=e89d4440
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=22
+mesh faces=54 digest=a9743688
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=23
+mesh faces=54 digest=92839d84
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=24
+mesh faces=54 digest=b2ceefcd
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/extensions spin k=25
+mesh faces=54 digest=4b940352
+mesh-part base faces=32 opaque-faces=32 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.000000:0.000000:o
 ## resolves/manifest-palette rest
 mesh faces=20 digest=956472cb
 mesh-part body faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o,1.000000:0.300000:0.000000:o

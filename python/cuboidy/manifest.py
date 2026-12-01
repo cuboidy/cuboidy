@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Mapping, Optional, Tuple
 
 from . import _json_read as jr
 from .animation import Animation, read_animations
+from .extensions import read_extensions
 from .geometry import schema
 from .geometry.schema import PaletteField
 from .geometry.types import Pivot, Regions, Size, Socket, Vec3
@@ -54,6 +55,9 @@ class ManifestPart:
     # §6.14: planes of THIS part's bounds that are open.
     open_boundaries: Optional[Tuple[str, ...]] = None
     geometry: Optional[PartGeometry] = None
+    # §6.16: a consumer's own data about this part, by namespace, as parsed
+    # JSON. Nothing here reads inside it.
+    extensions: Optional[Mapping[str, Any]] = None
 
 
 @dataclass(frozen=True)
@@ -82,6 +86,9 @@ class Manifest:
     animations: Mapping[str, Animation]
     # §6.15: one line saying what the model is and looks like.
     description: Optional[str] = field(default=None)
+    # §6.16: a consumer's own data about the model, by namespace, as parsed
+    # JSON. Nothing drawn, posed or sampled reads it.
+    extensions: Optional[Mapping[str, Any]] = field(default=None)
 
 
 def parse_manifest(value: Any) -> Result:
@@ -113,7 +120,7 @@ def _read(root: Any) -> Manifest:
     at: Tuple[Any, ...] = ()
     f = jr.fields(
         root, at, "name", "version", "description", "geometry", "palette", "openBoundaries", "parts", "sockets",
-        "animations",
+        "animations", "extensions",
     )
     name = jr.identifier_value(jr.required(f, "name", at), at + ("name",))
     version = jr.string(f["version"], at + ("version",)) if "version" in f else None
@@ -126,7 +133,10 @@ def _read(root: Any) -> Manifest:
     parts = _read_parts(jr.required(f, "parts", at), at + ("parts",))
     sockets = _read_published_sockets(f["sockets"], at + ("sockets",)) if "sockets" in f else {}
     animations = read_animations(f["animations"], at + ("animations",)) if "animations" in f else {}
-    return Manifest(name, version, geometry, palette, open_boundaries, parts, sockets, animations, description)
+    extensions = read_extensions(f["extensions"], at + ("extensions",)) if "extensions" in f else None
+    return Manifest(
+        name, version, geometry, palette, open_boundaries, parts, sockets, animations, description, extensions
+    )
 
 
 def _breaks_the_line(cp: int) -> bool:
@@ -199,7 +209,7 @@ def _read_parts(e: Any, at: Tuple[Any, ...]) -> Tuple[ManifestPart, ...]:
 
 
 def _read_part(e: Any, at: Tuple[Any, ...]) -> ManifestPart:
-    f = jr.fields(e, at, "name", "parent", "position", "rotation", "scale", "openBoundaries", "geometry")
+    f = jr.fields(e, at, "name", "parent", "position", "rotation", "scale", "openBoundaries", "geometry", "extensions")
     return ManifestPart(
         jr.identifier_value(jr.required(f, "name", at), at + ("name",)),
         jr.identifier_value(f["parent"], at + ("parent",)) if "parent" in f else None,
@@ -208,6 +218,7 @@ def _read_part(e: Any, at: Tuple[Any, ...]) -> ManifestPart:
         jr.scale_value(f["scale"], at + ("scale",)) if "scale" in f else None,
         _read_open_boundaries(f["openBoundaries"], at + ("openBoundaries",)) if "openBoundaries" in f else None,
         _read_part_geometry(f["geometry"], at + ("geometry",)) if "geometry" in f else None,
+        read_extensions(f["extensions"], at + ("extensions",)) if "extensions" in f else None,
     )
 
 

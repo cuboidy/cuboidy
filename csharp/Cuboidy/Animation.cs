@@ -58,7 +58,12 @@ public sealed record AnimationTrack(OrderedMap<Keyframe> Keys);
 public sealed record InlineAnimation(
     double Duration,
     bool Loop,
-    OrderedMap<AnimationTrack> Parts);
+    OrderedMap<AnimationTrack> Parts)
+{
+    // SPEC §6.16: a consumer's own data about this clip, inline or in its own
+    // file. Not on a track or a keyframe. Absent → null.
+    public OrderedMap<JsonElement>? Extensions { get; init; }
+}
 
 // SPEC §6.3: a value in the animation map is either an inline object or a
 // string path to an external animation JSON file — a §8 reference path ending
@@ -113,7 +118,7 @@ internal static class AnimationSchema
 
     public static InlineAnimation ReadInlineAnimation(JsonElement e, DocPath at)
     {
-        ObjectFields fields = JsonRead.Fields(e, at, "duration", "loop", "parts");
+        ObjectFields fields = JsonRead.Fields(e, at, "duration", "loop", "parts", "extensions");
         double duration = JsonRead.Number(fields.Required("duration"), at.Add("duration"));
         bool loop = JsonRead.Bool(fields.Required("loop"), at.Add("loop"));
 
@@ -124,7 +129,11 @@ internal static class AnimationSchema
         OrderedMap<AnimationTrack> parts =
             ReadIdentifierMap(fields.Required("parts"), at.Add("parts"), ReadTrack);
 
-        var animation = new InlineAnimation(duration, loop, parts);
+        OrderedMap<JsonElement>? extensions = fields.TryGet("extensions", out JsonElement extensionsEl)
+            ? ExtensionsSchema.Read(extensionsEl, at.Add("extensions"))
+            : null;
+
+        var animation = new InlineAnimation(duration, loop, parts) { Extensions = extensions };
         CheckAnimation(animation, at);
         return animation;
     }
@@ -243,7 +252,7 @@ internal static class AnimationSchema
     }
 
     // A map whose KEYS are §5 identifiers and whose order is the document's.
-    private static OrderedMap<TValue> ReadIdentifierMap<TValue>(
+    internal static OrderedMap<TValue> ReadIdentifierMap<TValue>(
         JsonElement e,
         DocPath at,
         Func<JsonElement, DocPath, TValue> readValue)

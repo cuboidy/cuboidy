@@ -1,0 +1,8 @@
+{
+  "duration": 2.0,
+  "loop": true,
+  "parts": {
+    "base": { "0.0": { "rot": [0, 0, 0] }, "2.0": { "rot": [0, 360, 0] } }
+  },
+  "extensions": { "acme": { "loopSound": "whirr" } }
+}

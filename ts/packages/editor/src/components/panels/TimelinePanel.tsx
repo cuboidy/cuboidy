@@ -3,6 +3,7 @@ import type { AnimationSession } from '../../lib/useAnimationSession.js';
 import { NoAnimationsYet } from '../ui/NoAnimationsYet.js';
 import { NumberInput } from '@cuboidy/ui';
 import { TextInput } from '@cuboidy/ui';
+import { ExtensionsView } from './ExtensionsView.js';
 import { Timeline } from './Timeline.js';
 
 interface Props {
@@ -150,6 +151,7 @@ export function TimelinePanel({
           </span>
         )}
         <div className="anim-toolbar-right">
+          <ExtensionsView extensions={inline.extensions} scope="Clip" compact />
           {/* Where this clip's keyframes live (§6.3). One control showing
               the current answer, not a toggle plus a separate picker:
               inline in the manifest, a clip file already in the package,

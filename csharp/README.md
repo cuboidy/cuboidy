@@ -60,6 +60,12 @@ model.TryPose("walk", seconds, poses);
 model.Placements(poses, placements, sockets);            // both, from one walk
 ```
 
+A consumer's own data (§6.16) is `Manifest.Extensions`,
+`ManifestPart.Extensions` and `InlineAnimation.Extensions`: an
+`OrderedMap<JsonElement>` keyed by namespace, each value cloned so it
+outlives the document it was read from, or null when absent. Nothing in the
+library reads inside it.
+
 Two things the API exists to stop a caller from getting wrong: `BuildMesh`
 takes the part's OWN palette (merging is a CLI concern), and the mesh is
 part-local, so scale is applied per part rather than folded into the transform.
@@ -78,7 +84,7 @@ of them pass every test written under `en-US`.
 
 ## How it is checked
 
-- **`fixtures/`** — the negative corpus. 65 documents, each reporting the
+- **`fixtures/`** — the negative corpus. 71 documents, each reporting the
   §11.2 code its directory is named after, plus two packages that must not
   resolve (§11.6). And `fixtures/resolves/`, packages that must: read off
   disk by `PackageLoader`, they load clean and fully resolved.

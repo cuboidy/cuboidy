@@ -658,11 +658,10 @@ to interpolate.
   is a trap — nobody authors the silhouette the combination makes, so the
   outline of the thing at any given instant is an accident, and you cannot fix
   a frame you never drew.
-- **Four to eight frames, at one constant `dt`.** The loop is `frames × dt`,
-  and that is the only number that sets the rate. Below four the cycle reads as
-  a strobe; above eight the extra drawings are ones the eye cannot separate at
-  these rates, and every one of them is a full volume to draw and to check. The
-  shipped fire runs 8 frames at 0.2 s, a 1.6 s loop.
+- **The loop is `frames × dt`.** That is the only number that sets the rate.
+  How many frames, and whether they are evenly spaced, is the model's and its
+  consumer's choice: every frame is a full volume to draw and to check, and
+  neither the format nor `cuboidy-lint` asks for a particular count.
 - **Vary the OUTLINE, not just the filling.** Eight frames with the same
   silhouette and different interior colours is a recolour, not an animation —
   it reads as a surface flickering rather than as a thing moving. This is the
@@ -695,13 +694,7 @@ to interpolate.
   `visible` on some frames and not others, an instant where two frames or none
   are visible, and indices that are not contiguous from 0. Two frames on reads
   as one thicker flame; none on is a hole for a fifth of a second. Neither is
-  visible in a still and both survive every other check in the toolchain. H04
-  is the 4–8 band and the constant `dt`, as hints.
-
-Two shipped examples, in the consumer repository rather than here:
-`Tropalm.Godot/Models/tropalm/campfire/` and `Tropalm.Godot/Models/tropalm/furnace/`
-— `flame_f0`…`flame_f7` under `anims/burn.json`, dt 0.2 s, a 1.6 s loop, the
-furnace's flame sitting inside its firebox so the walls show around it.
+  visible in a still and both survive every other check in the toolchain.
 
 ## Verification (procedure — don't trust your head-math)
 

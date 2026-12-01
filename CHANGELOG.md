@@ -3,7 +3,52 @@
 Revision history for [SPEC.md](SPEC.md). Newest first. Section numbers refer to
 the spec as it stands now.
 
-## v0.11 (draft — current)
+## v0.12 (draft — current)
+
+### A consumer's own data — `extensions`, §6.16
+
+The manifest, a manifest part and an animation (inline or in its own file)
+gain an optional `extensions`: an object whose keys are namespaces and whose
+values are any JSON.
+
+```json
+"extensions": { "acme": { "seat": "hand-r", "look": { "clip": "look" } } }
+```
+
+The case is a game that needs facts about a model this format has no field
+for — which clip turns the head, where the eye is, which parts first person
+shows. With every field closed (`unknown`) it had nowhere to say them, so it
+read them out of names and clip conventions. Now it can write them into the
+model, under its own name.
+
+- **Three places, and only three.** A geometry file, a geometry part, a
+  palette file, a published socket, a track and a keyframe still refuse it
+  (`unknown`), so the strictness that catches a misspelt field stays
+  everywhere else.
+- **A namespace is a §5 identifier**, and the format defines none and
+  reserves none.
+- **Two bounds, both the reader's:** a namespace's value nests at most 16
+  arrays and objects, and holds no half of a surrogate pair (as §6.15).
+  Both are `invalid-value`, as is `extensions` that is not an object and a
+  namespace that is not an identifier.
+- **Nothing drawn, posed or checked reads it**, and tools carry it through as
+  a JSON value. A part's extensions stay with it through a rename or a mirror,
+  are copied with it by a duplicate and go with it when it is deleted; nothing
+  rewrites what is inside.
+
+### Removed: lint H04
+
+H04 hinted at a flipbook outside 4–8 frames or keyed at uneven intervals.
+How many frames a flipbook has is its consumer's taste, not a fact about the
+model, so the rule belongs to that consumer. W09–W11, which catch a flipbook
+that is broken, stay. The number is not reused.
+
+**The version moves to 0.12.** A 0.11 reader reports `extensions` as
+`unknown`, so a document that uses it is a 0.12 document. The canonical
+writer writes `"0.12"`, and the shipped models say `"0.12"`; a model written
+for 0.11 reads under 0.12 exactly as it did.
+
+## v0.11 (draft)
 
 ### A part says which of its cells are what — `regions`, §7.13, W12
 

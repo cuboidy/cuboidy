@@ -164,7 +164,7 @@ export function validateProject(input: ProjectInput): Diagnostic[] {
     }
   }
 
-  // W09 / W10 / W11 / H04 — the flipbook rules, which need the manifest's part
+  // W09 / W10 / W11 — the flipbook rules, which need the manifest's part
   // names and every clip's body at once, so this is the first point that has
   // both. See lint/flipbook.ts.
   checkFlipbooks(manifest, animsToCheck, diags);

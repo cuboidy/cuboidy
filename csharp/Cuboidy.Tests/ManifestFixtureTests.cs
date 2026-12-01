@@ -59,9 +59,9 @@ public class ManifestFixtureTests
     }
 
     [Test]
-    public void TheWholeNegativeCorpusIsSixtyFiveDocuments()
+    public void TheWholeNegativeCorpusIsSeventyOneDocuments()
     {
-        // geometry 27 + manifest 31 + palette 7. Both the plan document and
+        // geometry 28 + manifest 36 + palette 7. Both the plan document and
         // `fixtures/README.md` quote this count and both were stale within a
         // day of being written; a corpus that shrank without anyone noticing
         // is a contract that stopped testing something.
@@ -69,10 +69,10 @@ public class ManifestFixtureTests
         int manifest = Count("manifest");
         int palette = Count("palette");
 
-        Assert.That(geometry, Is.EqualTo(27), "fixtures/geometry");
-        Assert.That(manifest, Is.EqualTo(31), "fixtures/manifest");
+        Assert.That(geometry, Is.EqualTo(28), "fixtures/geometry");
+        Assert.That(manifest, Is.EqualTo(36), "fixtures/manifest");
         Assert.That(palette, Is.EqualTo(7), "fixtures/palette");
-        Assert.That(geometry + manifest + palette, Is.EqualTo(65));
+        Assert.That(geometry + manifest + palette, Is.EqualTo(71));
 
         static int Count(string kind) => Directory
             .GetFiles(Path.Combine(TestPaths.FixturesDir, kind), "*.json", SearchOption.AllDirectories)

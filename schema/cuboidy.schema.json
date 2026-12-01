@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://cuboidy.com/schema/cuboidy.schema.json",
   "title": "Cuboidy Manifest",
-  "description": "Schema for cuboidy.json — the manifest file of a Cuboidy v0.11 model package (geometry list, palette binding, rig hierarchy + animation references). Generated from the Zod ManifestSchema in @cuboidy/core. SPEC §8 reference paths, tuple arity and geometry uniqueness are encoded; the remaining runtime-only rules (SPEC §11.5: duplicate part names, parent existence/cycles, animation duration/time-key semantics; SPEC §6.15: a description holding half of a surrogate pair; SPEC §7.13: the region grid of an inline part agreeing with its `size` and using only its own keys) need parseManifest or an equivalent validator.",
+  "description": "Schema for cuboidy.json — the manifest file of a Cuboidy v0.12 model package (geometry list, palette binding, rig hierarchy + animation references, extensions). Generated from the Zod ManifestSchema in @cuboidy/core. SPEC §8 reference paths, tuple arity and geometry uniqueness are encoded; the remaining runtime-only rules (SPEC §11.5: duplicate part names, parent existence/cycles, animation duration/time-key semantics; SPEC §6.15: a description holding half of a surrogate pair; SPEC §6.16: an extension nesting deeper than 16 arrays and objects, or holding half of a surrogate pair; SPEC §7.13: the region grid of an inline part agreeing with its `size` and using only its own keys) need parseManifest or an equivalent validator.",
   "type": "object",
   "properties": {
     "name": {
@@ -474,6 +474,26 @@
               }
             },
             "additionalProperties": false
+          },
+          "extensions": {
+            "type": "object",
+            "propertyNames": {
+              "type": "string",
+              "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]*$",
+              "not": {
+                "enum": [
+                  "palette",
+                  "part",
+                  "size",
+                  "pivot",
+                  "socket",
+                  "voxels",
+                  "rot"
+                ]
+              }
+            },
+            "additionalProperties": {},
+            "description": "SPEC §6.16: a consumer's own data, keyed by a namespace (a §5 identifier) the format does not define. Nothing drawn, posed or checked reads it, and tools carry it through. Runtime-only: a namespace's value nests at most 16 arrays and objects, and holds no half of a surrogate pair."
           }
         },
         "required": [
@@ -729,6 +749,26 @@
                     "additionalProperties": false
                   }
                 }
+              },
+              "extensions": {
+                "type": "object",
+                "propertyNames": {
+                  "type": "string",
+                  "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]*$",
+                  "not": {
+                    "enum": [
+                      "palette",
+                      "part",
+                      "size",
+                      "pivot",
+                      "socket",
+                      "voxels",
+                      "rot"
+                    ]
+                  }
+                },
+                "additionalProperties": {},
+                "description": "SPEC §6.16: a consumer's own data, keyed by a namespace (a §5 identifier) the format does not define. Nothing drawn, posed or checked reads it, and tools carry it through. Runtime-only: a namespace's value nests at most 16 arrays and objects, and holds no half of a surrogate pair."
               }
             },
             "required": [
@@ -744,6 +784,26 @@
           }
         ]
       }
+    },
+    "extensions": {
+      "type": "object",
+      "propertyNames": {
+        "type": "string",
+        "pattern": "^[a-zA-Z_][a-zA-Z0-9_-]*$",
+        "not": {
+          "enum": [
+            "palette",
+            "part",
+            "size",
+            "pivot",
+            "socket",
+            "voxels",
+            "rot"
+          ]
+        }
+      },
+      "additionalProperties": {},
+      "description": "SPEC §6.16: a consumer's own data, keyed by a namespace (a §5 identifier) the format does not define. Nothing drawn, posed or checked reads it, and tools carry it through. Runtime-only: a namespace's value nests at most 16 arrays and objects, and holds no half of a surrogate pair."
     }
   },
   "required": [

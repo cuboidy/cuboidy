@@ -36,6 +36,7 @@ from .geometry.types import (
     Vec3,
 )
 from .geometry.voxel_row import AIR, char_to_index, index_to_char
+from .extensions import EXTENSION_DEPTH_MAX
 from .identifier import RESERVED_KEYWORDS, is_identifier
 from .manifest import (
     BOUNDARY_FACES,
@@ -110,4 +111,4 @@ from .socket_frame import (
 )
 
 # Tracks the spec version it implements, as the npm packages do.
-__version__ = "0.11.0"
+__version__ = "0.12.0"

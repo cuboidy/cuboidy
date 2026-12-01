@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { INLINE, MULTIFILE, loadFolder, openTab, tab } from './helpers.js';
+import { EXTENSIONS, INLINE, MULTIFILE, loadFolder, openTab, tab } from './helpers.js';
 
 // Editor E2E regression suite (audit D-1). Covers the workflows the
 // 2026-07-10 audit flagged as untested and the A-6 text/AST races. Those
@@ -568,6 +568,53 @@ test('a region is renamed and deleted across files, each as one undo', async ({ 
     await openTab(page, file);
     await expect(source).not.toHaveValue(/"regions"/);
   }
+
+  await openTab(page, 'Console');
+  await expect(page.locator('.console-entry.error')).toHaveCount(0);
+});
+
+// SPEC §6.16 — a consumer's own data. The editor shows it and never writes
+// into it: it rides through a duplicate and a rename, and stays as written.
+test('extensions are shown read-only and carried by duplicate and rename', async ({
+  page,
+}) => {
+  await loadFolder(page, EXTENSIONS);
+  const manifest = async () => {
+    await openTab(page, 'cuboidy.json');
+    const text = await page.locator('.source-textarea').first().inputValue();
+    return JSON.parse(text) as {
+      extensions?: unknown;
+      parts: Array<{ name: string; extensions?: unknown }>;
+    };
+  };
+  const before = await manifest();
+
+  await openTab(page, 'Model');
+  await expect(page.getByRole('group', { name: 'Model extensions' })).toContainText('acme');
+  await expect(page.getByRole('group', { name: 'Model extensions' })).toContainText('zeta');
+
+  await openTab(page, 'Parts');
+  await page.locator('.tree-name', { hasText: /^base$/ }).click();
+  await openTab(page, 'Properties');
+  const partExt = page.getByRole('group', { name: 'Part extensions' });
+  await expect(partExt).toContainText('acme');
+  await partExt.locator('summary').click();
+  await expect(partExt.locator('.extensions-json')).toContainText('"solid"');
+
+  await page.getByRole('button', { name: 'Duplicate' }).click();
+  let m = await manifest();
+  const baseExt = before.parts.find((p) => p.name === 'base')?.extensions;
+  expect(m.parts.find((p) => p.name === 'base-copy')?.extensions).toEqual(baseExt);
+
+  await openTab(page, 'Parts');
+  await page.locator('.tree-name', { hasText: /^base$/ }).click();
+  await openTab(page, 'Properties');
+  const name = page.getByLabel('Part name');
+  await name.fill('hull');
+  await name.press('Enter');
+  m = await manifest();
+  expect(m.parts.find((p) => p.name === 'hull')?.extensions).toEqual(baseExt);
+  expect(m.extensions).toEqual(before.extensions);
 
   await openTab(page, 'Console');
   await expect(page.locator('.console-entry.error')).toHaveCount(0);

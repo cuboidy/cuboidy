@@ -1,0 +1,40 @@
+{
+  "name": "chest",
+  "version": "0.12",
+  "palette": ["#8e5a2b", "#c9a227"],
+  "parts": [
+    {
+      "name": "base",
+      "geometry": {
+        "size": [3, 2, 2],
+        "voxels": [["000", "000"], ["010", "000"]]
+      },
+      "extensions": { "acme": { "role": "body", "tags": ["solid", 3, true, null] } }
+    },
+    {
+      "name": "lid",
+      "parent": "base",
+      "position": [0, 2, -1],
+      "geometry": {
+        "size": [3, 1, 2],
+        "pivot": { "pos": [1.5, 0, 0] },
+        "voxels": [["000", "111"]]
+      }
+    }
+  ],
+  "animations": {
+    "open": {
+      "duration": 1.0,
+      "loop": true,
+      "parts": {
+        "lid": { "0.0": { "rot": [0, 0, 0] }, "0.5": { "rot": [-50, 0, 0] }, "1.0": { "rot": [0, 0, 0] } }
+      },
+      "extensions": { "acme": { "sound": "creak", "at": 0.25 } }
+    },
+    "spin": "anims/spin.json"
+  },
+  "extensions": {
+    "acme": { "kind": "chest", "label": "宝箱 🎁", "nested": { "a": { "b": [1, { "c": "deep" }] } } },
+    "zeta": 0
+  }
+}

@@ -1,6 +1,7 @@
 import { useEffect, useState, type ChangeEvent, type KeyboardEvent } from 'react';
 import { DESCRIPTION_MAX, type BoundaryFace, type Manifest } from '@cuboidy/core';
 import { TextInput } from '@cuboidy/ui';
+import { ExtensionsView } from './ExtensionsView.js';
 import { OpenBoundariesField } from './OpenBoundariesField.js';
 
 interface Props {
@@ -87,6 +88,7 @@ export function ModelProperties({
           scope="model"
           onChange={onChangeOpenBoundaries}
         />
+        <ExtensionsView extensions={manifest.extensions} scope="Model" />
       </div>
     </section>
   );

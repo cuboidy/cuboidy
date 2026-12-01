@@ -7,6 +7,8 @@ export {
   parseManifest,
 } from './manifest.js';
 export type { Manifest, ManifestPart, PublishedSocket } from './manifest.js';
+export { EXTENSION_DEPTH_MAX, ExtensionsSchema } from './extensions.js';
+export type { Extensions } from './extensions.js';
 
 export {
   PaletteFileSchema,

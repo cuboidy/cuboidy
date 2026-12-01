@@ -3,7 +3,7 @@ import { AIR, duplicatePart, isIdentifier, mirrorPart, remapPartPalette, type Ax
 import { normalizePath } from './load-model.js';
 import { connectedSameColor, deleteRegion, markRegions, renameRegion, type RegionMark } from './region-edit.js';
 import { isInlinePart, mapAllShapes, mapGeometryFiles, mapPublishedSockets, mergeGeometries, primaryGeometry, rekeyPartTracks, removePartsFromSource, rewriteExternalAnims, uniquePartName, withInlinePart, withManifest } from './source-ops.js';
-import type { LoadResult } from './types.js';
+import type { LoadResult, LoadedSource } from './types.js';
 import { usePreviewEdits } from './usePreviewEdits.js';
 import { useSourceMutations } from './useSourceMutations.js';
 
@@ -266,11 +266,27 @@ export function usePartEdits({
         if (source === undefined || m.parts.some((p) => p.name === newName)) {
           return null;
         }
-        const file = m.files.get(sourceName) ?? src.primaryPath;
         const newPart = make(source, newName);
-        return mapGeometryFiles(src, (geometry, path) =>
+        const sourceEntry = src.manifest?.parts.find((p) => p.name === sourceName);
+        // A part written inline in the manifest (§6.13) is copied inline,
+        // its own palette with it: a model of one file has no geometry file
+        // for the copy to go to, and a copy that lost its palette would
+        // change colour.
+        if (isInlinePart(src, sourceName) && src.manifest !== undefined) {
+          let next = withInlinePart(src, newName, () => newPart);
+          const ownPalette = sourceEntry?.geometry?.palette;
+          if (ownPalette !== undefined) {
+            next = withEntry(next, newName, (e) =>
+              e.geometry === undefined ? e : { ...e, geometry: { ...e.geometry, palette: ownPalette } },
+            );
+          }
+          return carryExtensions(next, sourceEntry, newName);
+        }
+        const file = m.files.get(sourceName) ?? src.primaryPath;
+        const next = mapGeometryFiles(src, (geometry, path) =>
           path === file ? { ...geometry, parts: [...geometry.parts, newPart] } : null,
         );
+        return carryExtensions(next, sourceEntry, newName);
       });
       setSelectedPartName(newName);
     },
@@ -867,4 +883,34 @@ export function usePartEdits({
     handleGizmoRotateSocket,
     handleStrokeVoxels,
   };
+}
+
+// The manifest entry for `name`, rewritten; created bare when the part has
+// none yet.
+function withEntry(
+  src: LoadedSource,
+  name: string,
+  edit: (entry: ManifestPart) => ManifestPart,
+): LoadedSource {
+  if (src.manifest === undefined) return src;
+  const parts = src.manifest.parts.slice();
+  const i = parts.findIndex((p) => p.name === name);
+  const next = edit(i >= 0 ? parts[i]! : { name });
+  if (i >= 0) parts[i] = next;
+  else parts.push(next);
+  return withManifest(src, { ...src.manifest, parts });
+}
+
+// SPEC §6.16: a duplicate carries its source part's extensions, as a copy of
+// the same JSON value. What is inside is not rewritten — a namespace that
+// names the source part keeps naming it, since only its consumer knows what
+// the name means.
+function carryExtensions(
+  src: LoadedSource,
+  sourceEntry: ManifestPart | undefined,
+  newName: string,
+): LoadedSource {
+  const extensions = sourceEntry?.extensions;
+  if (extensions === undefined) return src;
+  return withEntry(src, newName, (e) => ({ ...e, extensions: structuredClone(extensions) }));
 }

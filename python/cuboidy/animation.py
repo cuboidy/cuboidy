@@ -20,6 +20,7 @@ from typing import Any, Callable, Dict, List, Mapping, NamedTuple, Optional, Tup
 
 from . import _json_read as jr
 from .easing import DEFAULT_EASING, EASING_NAMES, apply_easing
+from .extensions import read_extensions
 from .geometry.types import Vec3
 from .identifier import is_identifier
 from .result import INVALID_VALUE, UNKNOWN, Result
@@ -60,6 +61,9 @@ class InlineAnimation:
     duration: float
     loop: bool
     parts: Mapping[str, AnimationTrack]
+    # §6.16: a consumer's own data about this clip, inline or in its own
+    # file. Not on a track or a keyframe.
+    extensions: Optional[Mapping[str, Any]] = None
 
 
 @dataclass(frozen=True)
@@ -94,12 +98,13 @@ def read_animation(e: Any, at: Tuple[Any, ...]) -> Animation:
 
 
 def read_inline_animation(e: Any, at: Tuple[Any, ...]) -> InlineAnimation:
-    f = jr.fields(e, at, "duration", "loop", "parts")
+    f = jr.fields(e, at, "duration", "loop", "parts", "extensions")
     duration = jr.number(jr.required(f, "duration", at), at + ("duration",))
     loop = jr.boolean(jr.required(f, "loop", at), at + ("loop",))
     # §6.4: the keys of `parts` are PART names, so identifiers.
     parts = _read_identifier_map(jr.required(f, "parts", at), at + ("parts",), _read_track)
-    animation = InlineAnimation(duration, loop, parts)
+    extensions = read_extensions(f["extensions"], at + ("extensions",)) if "extensions" in f else None
+    animation = InlineAnimation(duration, loop, parts, extensions)
     _check_animation(animation, at)
     return animation
 

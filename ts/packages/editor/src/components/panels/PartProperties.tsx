@@ -3,6 +3,7 @@ import { Copy, FlipHorizontal2, Plus, X } from 'lucide-react';
 import { AIR, isIdentifier, type BoundaryFace, type Geometry, type Manifest, type ManifestPart, type Part, type Size } from '@cuboidy/core';
 import { findManifestPart } from '../../lib/part-tree.js';
 import { withRegions } from '../../lib/regions.js';
+import { ExtensionsView } from './ExtensionsView.js';
 import { OpenBoundariesField } from './OpenBoundariesField.js';
 import { NumberInput } from '@cuboidy/ui';
 import { TextInput } from '@cuboidy/ui';
@@ -427,6 +428,7 @@ function RigFields({
         scope="part"
         onChange={(planes) => onChangeOpenBoundaries(selectedPart, planes)}
       />
+      <ExtensionsView extensions={manifestPart?.extensions} scope="Part" />
     </>
   );
 }

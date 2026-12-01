@@ -5353,6 +5353,226 @@ transform fan-3 pos=0.000000,60.000000,12.000000 quat=0.962948,-0.020307,0.25802
 transform fan-4 pos=0.000000,60.000000,12.000000 quat=0.734496,-0.168090,0.196808,-0.627319 scale=1.000000,1.000000,1.000000 visible=1
 transform fan-5 pos=0.000000,60.000000,12.000000 quat=0.225491,-0.251668,0.060420,-0.939237 scale=1.000000,1.000000,1.000000 visible=1
 sockets: (model publishes none)
+## resolves/extensions rest
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=-1
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.036353,0.000000,0.000000,0.999339 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=0
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=1
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.036353,0.000000,0.000000,0.999339 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=2
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.072658,0.000000,0.000000,0.997357 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=3
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.108867,0.000000,0.000000,0.994056 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=4
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.144932,0.000000,0.000000,0.989442 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=5
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.180805,0.000000,0.000000,0.983519 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=6
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.216440,0.000000,0.000000,0.976296 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=7
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.251788,0.000000,0.000000,0.967782 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=8
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.286803,0.000000,0.000000,0.957990 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=9
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.321439,0.000000,0.000000,0.946930 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=10
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.355651,0.000000,0.000000,0.934619 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=11
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.389392,0.000000,0.000000,0.921072 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=12
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.422618,0.000000,0.000000,0.906308 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=13
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.389392,0.000000,0.000000,0.921072 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=14
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.355651,0.000000,0.000000,0.934619 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=15
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.321439,0.000000,0.000000,0.946930 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=16
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.286803,0.000000,0.000000,0.957990 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=17
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.251788,0.000000,0.000000,0.967782 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=18
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.216440,0.000000,0.000000,0.976296 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=19
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.180805,0.000000,0.000000,0.983519 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=20
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.144932,0.000000,0.000000,0.989442 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=21
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.108867,0.000000,0.000000,0.994056 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=22
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.072658,0.000000,0.000000,0.997357 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=23
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.036353,0.000000,0.000000,0.999339 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=24
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions open k=25
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=-0.036353,0.000000,0.000000,0.999339 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=-1
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.130526,0.000000,-0.991445 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.258819,2.000000,-0.965926 quat=0.000000,0.130526,0.000000,-0.991445 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=0
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=1
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.130526,0.000000,0.991445 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.258819,2.000000,-0.965926 quat=0.000000,0.130526,0.000000,0.991445 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=2
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.258819,0.000000,0.965926 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.500000,2.000000,-0.866025 quat=0.000000,0.258819,0.000000,0.965926 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=3
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.382683,0.000000,0.923880 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.707107,2.000000,-0.707107 quat=0.000000,0.382683,0.000000,0.923880 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=4
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.500000,0.000000,0.866025 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.866025,2.000000,-0.500000 quat=0.000000,0.500000,0.000000,0.866025 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=5
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.608761,0.000000,0.793353 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.965926,2.000000,-0.258819 quat=0.000000,0.608761,0.000000,0.793353 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=6
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.707107,0.000000,0.707107 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-1.000000,2.000000,0.000000 quat=0.000000,0.707107,0.000000,0.707107 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=7
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.793353,0.000000,0.608761 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.965926,2.000000,0.258819 quat=0.000000,0.793353,0.000000,0.608761 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=8
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.866025,0.000000,0.500000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.866025,2.000000,0.500000 quat=0.000000,0.866025,0.000000,0.500000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=9
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.923880,0.000000,0.382683 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.707107,2.000000,0.707107 quat=0.000000,0.923880,0.000000,0.382683 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=10
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.965926,0.000000,0.258819 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.500000,2.000000,0.866025 quat=0.000000,0.965926,0.000000,0.258819 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=11
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.991445,0.000000,0.130526 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.258819,2.000000,0.965926 quat=0.000000,0.991445,0.000000,0.130526 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=12
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,1.000000,0.000000,0.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,1.000000 quat=0.000000,1.000000,0.000000,0.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=13
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.991445,0.000000,-0.130526 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.258819,2.000000,0.965926 quat=0.000000,0.991445,0.000000,-0.130526 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=14
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.965926,0.000000,-0.258819 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.500000,2.000000,0.866025 quat=0.000000,0.965926,0.000000,-0.258819 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=15
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.923880,0.000000,-0.382683 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.707107,2.000000,0.707107 quat=0.000000,0.923880,0.000000,-0.382683 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=16
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.866025,0.000000,-0.500000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.866025,2.000000,0.500000 quat=0.000000,0.866025,0.000000,-0.500000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=17
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.793353,0.000000,-0.608761 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.965926,2.000000,0.258819 quat=0.000000,0.793353,0.000000,-0.608761 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=18
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.707107,0.000000,-0.707107 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=1.000000,2.000000,0.000000 quat=0.000000,0.707107,0.000000,-0.707107 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=19
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.608761,0.000000,-0.793353 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.965926,2.000000,-0.258819 quat=0.000000,0.608761,0.000000,-0.793353 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=20
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.500000,0.000000,-0.866025 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.866025,2.000000,-0.500000 quat=0.000000,0.500000,0.000000,-0.866025 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=21
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.382683,0.000000,-0.923880 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.707107,2.000000,-0.707107 quat=0.000000,0.382683,0.000000,-0.923880 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=22
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.258819,0.000000,-0.965926 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.500000,2.000000,-0.866025 quat=0.000000,0.258819,0.000000,-0.965926 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=23
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.130526,0.000000,-0.991445 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.258819,2.000000,-0.965926 quat=0.000000,0.130526,0.000000,-0.991445 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=24
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=0.000000,2.000000,-1.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
+## resolves/extensions spin k=25
+transform base pos=0.000000,0.000000,0.000000 quat=0.000000,0.130526,0.000000,0.991445 scale=1.000000,1.000000,1.000000 visible=1
+transform lid pos=-0.258819,2.000000,-0.965926 quat=0.000000,0.130526,0.000000,0.991445 scale=1.000000,1.000000,1.000000 visible=1
+sockets: (model publishes none)
 ## resolves/manifest-palette rest
 transform body pos=0.000000,0.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1
 transform cap pos=0.000000,1.000000,0.000000 quat=0.000000,0.000000,0.000000,1.000000 scale=1.000000,1.000000,1.000000 visible=1

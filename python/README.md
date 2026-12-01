@@ -50,6 +50,11 @@ failure is only about the manifest; a file it names that could not be read
 is a diagnostic on `model.project`, and `model.resolved` is the one flag to
 read before drawing.
 
+A consumer's own data (§6.16) is on `model.manifest.extensions`, on each
+`ManifestPart.extensions` and on each clip's `InlineAnimation.extensions`,
+as the parsed JSON (dicts, lists, strings, numbers, booleans, `None`) keyed
+by namespace, or `None` when absent. Nothing in the package reads inside it.
+
 ## Drawing it
 
 ```python

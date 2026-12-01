@@ -7,7 +7,7 @@ import { resolveProject } from '../src/project.js';
 import { validateProject } from '../src/lint/cross-file.js';
 import { runLint } from '../src/cli/lint-runner.js';
 
-// The flipbook rules (§11.6 W09-W11, H04). The shape under test is the one
+// The flipbook rules (§11.6 W09-W11). The shape under test is the one
 // two shipped Tropalm packages use — `Tropalm.Godot/Models/tropalm/campfire`
 // and `.../furnace`, eight `flame_f0..flame_f7` parts driven by
 // `anims/burn.json` at dt 0.2 s over a 1.6 s loop — reproduced here rather
@@ -211,39 +211,15 @@ describe('W11 — frame indices contiguous from 0', () => {
   });
 });
 
-describe('H04 — the band and the interval, as guidance', () => {
-  it('hints below four frames, and a hint does not fail --strict', () => {
-    const frames = frameNames(3);
-    const diags = lint(model(frames, { burn: burnClip(frames) }));
-    expect(diags).toHaveLength(1);
-    expect(diags[0]?.ruleId).toBe('H04');
-    expect(diags[0]?.severity).toBe('hint');
-    expect(diags[0]?.message).toContain('3 frames');
-  });
-
-  it('hints above eight frames', () => {
-    const frames = frameNames(10);
-    const diags = lint(model(frames, { burn: burnClip(frames) }));
-    expect(diags.map((d) => d.ruleId)).toEqual(['H04']);
-  });
-
-  it('hints at an uneven interval, quoting the keys as the file spells them', () => {
+// v0.12 removed H04: how many frames, and how evenly spaced, is the
+// consumer's taste. A flipbook the old hint spoke about now lints clean.
+describe('no frame-count or spacing rule (H04 removed in v0.12)', () => {
+  it('says nothing about three frames, ten frames or an uneven interval', () => {
+    expect(lint(model(frameNames(3), { burn: burnClip(frameNames(3)) }))).toEqual([]);
+    expect(lint(model(frameNames(10), { burn: burnClip(frameNames(10)) }))).toEqual([]);
     const frames = frameNames(4);
-    // The third key sits at "0.5" where an even clip puts "0.4": still
-    // exclusive, still contiguous, and the loop now stumbles once per cycle.
     const clip = burnClip(frames, 0.2, ['0.0', '0.2', '0.5', '0.6', '0.8']);
-    const diags = lint(model(frames, { burn: clip }));
-    const h04 = diags.filter((d) => d.ruleId === 'H04');
-    expect(h04).toHaveLength(1);
-    expect(h04[0]?.severity).toBe('hint');
-    expect(h04[0]?.message).toContain('"0.2" to "0.5"');
-  });
-
-  it('does not call the shipped clip uneven over floating-point subtraction', () => {
-    // 0.6 − 0.4 is 0.19999999999999998 and 0.8 − 0.6 is 0.20000000000000007.
-    // An exact comparison hints on every clip in the corpus.
-    const frames = frameNames(8);
-    expect(lint(model(frames, { burn: burnClip(frames) }))).toEqual([]);
+    expect(lint(model(frames, { burn: clip }))).toEqual([]);
   });
 });
 

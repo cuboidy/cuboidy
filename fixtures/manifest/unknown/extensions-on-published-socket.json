@@ -1,0 +1,7 @@
+{
+  "name": "m",
+  "parts": [{ "name": "hand" }],
+  "sockets": {
+    "weapon": { "part": "hand", "socket": "grip", "extensions": { "acme": { "kind": "blade" } } }
+  }
+}

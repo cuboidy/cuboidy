@@ -18,6 +18,10 @@ export const MULTIFILE = resolve(REPO_ROOT, 'ts/testdata/multifile');
 // case that has nothing for those keys to point at.
 export const INLINE = resolve(REPO_ROOT, 'ts/testdata/inline');
 
+// SPEC §6.16: extensions on the manifest, a part, an inline clip and a clip
+// in its own file — the shared positive fixture every implementation reads.
+export const EXTENSIONS = resolve(REPO_ROOT, 'fixtures/resolves/extensions');
+
 // Open the editor and load a model folder through the legacy
 // <input webkitdirectory> path. Chromium normally exposes the FSA
 // showDirectoryPicker (which Playwright can't drive), so the init

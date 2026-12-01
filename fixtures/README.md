@@ -31,8 +31,11 @@ fixtures/
 │   │   ├── unknown-field.json         unrecognised top-level key
 │   │   ├── unknown-part-field.json    unrecognised key on a part
 │   │   ├── palette-entry-key.json     unrecognised key on a §7.4 entry
-│   │   └── regions-grid-field.json    a §7.13 region grid with a field other
-│   │                                  than `keys` and `cells`
+│   │   ├── regions-grid-field.json    a §7.13 region grid with a field other
+│   │   │                              than `keys` and `cells`
+│   │   └── extensions-field.json      §6.16 `extensions` in a geometry file:
+│   │                                  only the manifest, its parts and its
+│   │                                  animations carry them
 │   ├── invalid-value/
 │   │   ├── bad-voxel-char.json        voxel cell outside [.0-9a-zA-Z$%]
 │   │   ├── bad-color.json             palette entry is not #RGB/#RGBA/#RRGGBB/#RRGGBBAA
@@ -73,9 +76,13 @@ fixtures/
 │   │   ├── ease-preset.json           §6.5 ease naming no preset
 │   │   ├── open-boundary-face.json    §6.14 `openBoundaries` naming no plane
 │   │   │                              (a name outside a closed set, §11.2)
-│   │   └── reference-regions.json     §7.13 `regions` on a §6.13 reference:
-│   │                                  regions belong to the shape, and a
-│   │                                  reference holds only where it is
+│   │   ├── reference-regions.json     §7.13 `regions` on a §6.13 reference:
+│   │   │                              regions belong to the shape, and a
+│   │   │                              reference holds only where it is
+│   │   └── extensions-on-published-socket.json
+│   │                                  §6.16 `extensions` on a §6.12 published
+│   │                                  socket, which is an alias and carries
+│   │                                  nothing of its own
 │   ├── invalid-value/
 │   │   ├── bad-model-name.json        model name fails the §5 identifier rule
 │   │   ├── dangling-parent.json       `parent` names no part (§11.5)
@@ -96,12 +103,22 @@ fixtures/
 │   │   │                              nothing the single entry does not
 │   │   ├── description-line-break.json
 │   │   │                              §6.15 a description that is two lines
-│   │   └── description-half-surrogate.json
-│   │                                  §6.15 a description ending in `\ud83d`,
-│   │                                  half of a surrogate pair — not a
-│   │                                  character, and a reader over
-│   │                                  System.Text.Json cannot even read it
-│   │                                  as a string
+│   │   ├── description-half-surrogate.json
+│   │   │                              §6.15 a description ending in `\ud83d`,
+│   │   │                              half of a surrogate pair — not a
+│   │   │                              character, and a reader over
+│   │   │                              System.Text.Json cannot even read it
+│   │   │                              as a string
+│   │   ├── extensions-not-object.json §6.16 `extensions` that is an array, not
+│   │   │                              an object of namespaces
+│   │   ├── extensions-namespace.json  §6.16 a namespace (`my game`) that fails
+│   │   │                              the §5 identifier rule, on a part
+│   │   ├── extensions-too-deep.json   §6.16 a namespace's value nesting 17
+│   │   │                              arrays, one past the bound of 16
+│   │   └── extensions-half-surrogate.json
+│   │                                  §6.16 half of a surrogate pair in a
+│   │                                  string inside a clip's extension, the
+│   │                                  same rule as §6.15's
 │   └── wrong-arity/
 │       ├── position-arity.json        `position` is not a triple
 │       ├── scale-arity.json           `scale` is not a triple — its own
@@ -144,6 +161,11 @@ fixtures/
                                        parts, and one inline part names
                                        another, `skins/cap.json`. Neither is
                                        referenced by any geometry file
+    └── extensions/                    §6.16 extensions in all three places —
+                                       the manifest, a part, a clip inline and
+                                       a clip in its own file — which must
+                                       pose and mesh exactly as the same
+                                       package with every one removed
 ```
 
 ### `project/` fixtures are packages, not documents

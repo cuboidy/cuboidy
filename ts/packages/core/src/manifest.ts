@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { AnimationsSchema } from './animation.js';
+import { ExtensionsSchema } from './extensions.js';
 import {
   GeometryPartSchema,
   PaletteFieldSchema,
@@ -227,6 +228,9 @@ export const ManifestPartSchema = z
     // SPEC §6.13. Absent → the by-`name` lookup among the files in the
     // top-level `geometry` list, which is what every pre-v0.9 model uses.
     geometry: PartGeometrySchema.optional(),
+    // SPEC §6.16: a consumer's own data about this part. Rides with the
+    // part through a rename, a mirror or a duplicate; nothing reads it.
+    extensions: ExtensionsSchema.optional(),
   })
   .strict();
 
@@ -281,6 +285,9 @@ export const ManifestSchema = z
     // Absent → the model publishes none.
     sockets: z.record(Identifier, PublishedSocketSchema).optional(),
     animations: AnimationsSchema.optional(),
+    // SPEC §6.16: a consumer's own data about the model, under namespaces
+    // this format does not define. Nothing drawn, posed or linted reads it.
+    extensions: ExtensionsSchema.optional(),
   })
   .strict()
   // SPEC §11.5 hierarchy rules: duplicate part names, parents that name

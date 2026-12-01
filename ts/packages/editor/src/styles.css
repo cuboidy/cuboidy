@@ -2214,3 +2214,87 @@ input[type='checkbox']:disabled {
   background: var(--bg-3);
   color: var(--txt-1);
 }
+
+/* SPEC §6.16 extensions: a consumer's own data, shown read-only. One
+   collapsible row per namespace; opened, the value as JSON. */
+.extensions-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.extensions-entry summary,
+.extensions-compact > summary {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  min-width: 0;
+  padding: 2px 4px;
+  border-radius: var(--r-2);
+  color: var(--txt-2);
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.extensions-entry summary:hover,
+.extensions-compact > summary:hover {
+  background: var(--bg-3);
+  color: var(--txt-1);
+}
+
+/* Points right when closed, down when open. */
+.extensions-chevron {
+  flex-shrink: 0;
+  align-self: center;
+  transition: transform 0.1s;
+}
+
+details[open] > summary > .extensions-chevron {
+  transform: rotate(90deg);
+}
+
+.extensions-namespace {
+  color: var(--txt-1);
+}
+
+.extensions-preview {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--txt-3);
+}
+
+.extensions-json {
+  margin: 2px 0 4px;
+  padding: 6px 8px;
+  max-height: 12rem;
+  overflow: auto;
+  background: var(--bg-0);
+  border: 1px solid var(--line);
+  border-radius: var(--r-2);
+  color: var(--txt-2);
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  line-height: 1.45;
+  white-space: pre;
+}
+
+/* In the timeline toolbar: one control, and the list drops below it. */
+.extensions-compact {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.extensions-compact > .extensions-list {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 0;
+  z-index: 20;
+  width: 18rem;
+  padding: 6px;
+  background: var(--bg-2);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-3);
+  box-shadow: var(--shadow-2);
+}

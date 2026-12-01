@@ -83,6 +83,10 @@ three 3D modes:
   through the same palette entry. A part's regions are written as a name
   when one region covers all of it, else as a grid, keeping the author's
   keys
+- Extensions (§6.16) on the model, a part or a clip are shown read-only (the
+  Model panel, Properties, and the timeline toolbar) and kept through every
+  edit: a rename keeps a part's, a duplicate copies them, a delete removes
+  them, and nothing rewrites what is inside
 - Renames and deletes cascade atomically — a part rename rewrites its
   geometry entry, manifest entries, published sockets, and inline AND
   external animation tracks in one undo step

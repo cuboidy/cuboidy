@@ -13,6 +13,7 @@
 
 import { z } from 'zod';
 import type { Vec3Tuple } from './geometry/types.js';
+import { ExtensionsSchema } from './extensions.js';
 import { Identifier } from './identifier-schema.js';
 import { refPath } from './ref-path.js';
 import {
@@ -98,6 +99,9 @@ export const InlineAnimationSchema = z
     duration: z.number(),
     loop: z.boolean(),
     parts: AnimationPartsSchema,
+    // SPEC §6.16: a consumer's own data about this clip — inline or in its
+    // own file, which is this same object. Not on a track or a keyframe.
+    extensions: ExtensionsSchema.optional(),
   })
   .strict()
   .superRefine((anim, ctx) => {

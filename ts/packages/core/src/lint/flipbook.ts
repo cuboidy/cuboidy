@@ -18,17 +18,13 @@ import type { Manifest } from '../manifest.js';
 // Warning, not error, and §11.1 settles that: an exclusivity failure is
 // spec-valid and suspicious, which is exactly what a `W` says — and `W` is
 // also what `--strict` fails on, so a package that gates on strict gets the
-// finding as a stop. The frame-count band and the constant-`dt` rule are `H`
-// instead: they are guidance about how a flipbook reads, not a claim that the
-// model is wrong, and a clip with a deliberate hold on one frame is a
-// legitimate thing to author past them.
+// finding as a stop.
+//
+// How many frames a flipbook should have, and whether they must be evenly
+// spaced, is a consumer's taste rather than a fact about the model, so it is
+// not here: v0.12 removed H04, which asked for 4-8 frames at even intervals.
 
 const FRAME_NAME = /^(.+)_f(\d+)$/;
-
-// docs/authoring.md's band. Below four the loop is a strobe; above eight the
-// drawing cost stops buying anything the eye can follow at these rates.
-const MIN_FRAMES = 4;
-const MAX_FRAMES = 8;
 
 interface Member {
   name: string;
@@ -104,7 +100,7 @@ function keyTimes(
 }
 
 /**
- * The flipbook rules over a whole project: W09, W10, W11 and H04.
+ * The flipbook rules over a whole project: W09, W10 and W11.
  *
  * `anims` is every clip of the model with its body in hand — the manifest's
  * inline ones and the resolved external ones together — keyed by clip name.
@@ -127,7 +123,6 @@ export function checkFlipbooks(
     if (driving.length === 0) continue;
 
     checkContiguous(set, out); // W11
-    checkFrameCount(set, out); // H04
 
     for (const [clip, anim] of driving) {
       const unkeyed = set.members.filter((m) => !keysVisible(anim, m.name));
@@ -148,7 +143,6 @@ export function checkFlipbooks(
         continue;
       }
       checkExclusive(set, clip, anim, out); // W10
-      checkConstantSpacing(set, clip, anim, out); // H04
     }
   }
 }
@@ -249,51 +243,4 @@ function checkContiguous(set: FrameSet, out: Diagnostic[]): void {
       `flipbook '${set.prefix}_f*' has ${set.members.length} frame parts but its ` +
       `indices are not 0..${set.members.length - 1}: ${said.join('; ')}`,
   });
-}
-
-// H04 — the frame count band. Guidance, so a hint: it does not fail `--strict`
-// and an author who wants ten drawings can have them.
-function checkFrameCount(set: FrameSet, out: Diagnostic[]): void {
-  const n = set.members.length;
-  if (n >= MIN_FRAMES && n <= MAX_FRAMES) return;
-  out.push({
-    code: 'invalid-value',
-    severity: 'hint',
-    ruleId: 'H04',
-    message:
-      `flipbook '${set.prefix}_f*' has ${n} frames; ${MIN_FRAMES}-${MAX_FRAMES} is the ` +
-      'band that reads as motion rather than as a strobe or as drawings nobody can tell apart',
-  });
-}
-
-// H04 — constant `dt`. The loop is frames × one interval, and an uneven one
-// reads as a stumble in a cycle that is supposed to be even. Compared with a
-// relative tolerance because the gaps are double subtractions of decimals the
-// author wrote: 0.6 − 0.4 is 0.19999999999999998 and 0.8 − 0.6 is
-// 0.20000000000000007, and an exact comparison calls a perfectly even clip
-// uneven. A real irregularity is orders of magnitude clear of this.
-function checkConstantSpacing(
-  set: FrameSet,
-  clip: string,
-  anim: InlineAnimation,
-  out: Diagnostic[],
-): void {
-  const times = keyTimes(anim, set.members);
-  if (times.length < 3) return; // fewer than two intervals: nothing to compare
-  const first = times[1]!.t - times[0]!.t;
-  const tol = Math.max(Math.abs(first), 1) * 1e-6;
-  for (let i = 2; i < times.length; i++) {
-    const gap = times[i]!.t - times[i - 1]!.t;
-    if (Math.abs(gap - first) <= tol) continue;
-    out.push({
-      code: 'invalid-value',
-      severity: 'hint',
-      ruleId: 'H04',
-      message:
-        `animation '${clip}': the flipbook '${set.prefix}_f*' is keyed at uneven ` +
-        `intervals — "${times[i - 1]!.key}" to "${times[i]!.key}" is not the ` +
-        `${first} of "${times[0]!.key}" to "${times[1]!.key}"`,
-    });
-    return; // one sentence per clip; the first uneven gap names the problem
-  }
 }

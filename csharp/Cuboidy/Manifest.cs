@@ -60,7 +60,14 @@ public sealed record ManifestPart(
     IReadOnlyList<BoundaryFace>? OpenBoundaries,
     // SPEC §6.13. Absent → the by-`name` lookup among the files in the
     // top-level `geometry` list, which is what every pre-v0.9 model uses.
-    PartGeometry? Geometry);
+    PartGeometry? Geometry)
+{
+    // SPEC §6.16: a consumer's own data about this part, keyed by namespace.
+    // Read and handed back; nothing here reads inside it. Absent → null. A
+    // property rather than another positional parameter, so a caller that
+    // constructs or deconstructs a ManifestPart keeps compiling.
+    public OrderedMap<JsonElement>? Extensions { get; init; }
+}
 
 // SPEC §6.12: one entry of the manifest's `sockets` map — a published name
 // (the map key) aliasing a socket declared on a part in geometry (§7.8). Pure
@@ -102,6 +109,10 @@ public sealed record Manifest(
     // A property rather than a ninth positional parameter, so a caller that
     // constructs or deconstructs a Manifest keeps compiling.
     public string? Description { get; init; }
+
+    // SPEC §6.16: a consumer's own data about the model, keyed by namespace.
+    // Nothing drawn, posed or sampled reads it. Absent → null.
+    public OrderedMap<JsonElement>? Extensions { get; init; }
 }
 
 public static class ManifestReader
@@ -163,7 +174,7 @@ public static class ManifestReader
         DocPath at = DocPath.Root;
         ObjectFields fields = JsonRead.Fields(
             root, at, "name", "version", "description", "geometry", "palette", "openBoundaries",
-            "parts", "sockets", "animations");
+            "parts", "sockets", "animations", "extensions");
 
         string name = JsonRead.IdentifierValue(fields.Required("name"), at.Add("name"));
 
@@ -198,10 +209,15 @@ public static class ManifestReader
             ? AnimationSchema.ReadAnimations(animationsEl, at.Add("animations"))
             : OrderedMap<Animation>.Empty;
 
+        OrderedMap<JsonElement>? extensions = fields.TryGet("extensions", out JsonElement extensionsEl)
+            ? ExtensionsSchema.Read(extensionsEl, at.Add("extensions"))
+            : null;
+
         return new Manifest(
             name, version, geometry, palette, openBoundaries, parts, sockets, animations)
         {
             Description = description,
+            Extensions = extensions,
         };
     }
 
@@ -383,7 +399,8 @@ public static class ManifestReader
     private static ManifestPart ReadPart(JsonElement e, DocPath at)
     {
         ObjectFields fields = JsonRead.Fields(
-            e, at, "name", "parent", "position", "rotation", "scale", "openBoundaries", "geometry");
+            e, at, "name", "parent", "position", "rotation", "scale", "openBoundaries", "geometry",
+            "extensions");
         return new ManifestPart(
             JsonRead.IdentifierValue(fields.Required("name"), at.Add("name")),
             fields.TryGet("parent", out JsonElement parentEl)
@@ -403,7 +420,12 @@ public static class ManifestReader
                 : null,
             fields.TryGet("geometry", out JsonElement geometryEl)
                 ? ReadPartGeometry(geometryEl, at.Add("geometry"))
-                : null);
+                : null)
+        {
+            Extensions = fields.TryGet("extensions", out JsonElement extensionsEl)
+                ? ExtensionsSchema.Read(extensionsEl, at.Add("extensions"))
+                : null,
+        };
     }
 
     private static PartGeometry ReadPartGeometry(JsonElement e, DocPath at)
