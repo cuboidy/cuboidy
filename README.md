@@ -251,7 +251,11 @@ Shipped alongside it:
 - [x] **Python** (`python/`) — the reader and the runtime again, plus
       `cuboidy-snap`'s pictures, in the standard library alone, for places
       that run Python and nothing else. It passes every fixture and matches
-      `cuboidy-query` on every model's transforms, sockets and faces.
+      `cuboidy-query` on every model's transforms, sockets and faces. Beside
+      it, tools for checking a model the way a game uses it: clips layered
+      into a pose, scenes with things held and a first-person eye, and game
+      profiles that draw a game's scenes and report without judging
+      ([docs/game-profiles.md](docs/game-profiles.md)).
       `cd python && python -m unittest discover -s tests -t .` (See
       [python/README.md](python/README.md); not on PyPI.)
 

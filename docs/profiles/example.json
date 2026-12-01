@@ -1,0 +1,50 @@
+{
+  "cuboidyProfile": 1,
+  "name": "example-holder",
+  "description": "A made-up game that walks a body around with a sword in its right hand, seen from outside and through its eyes. Run against models/knight.",
+  "clips": {
+    "walk": { "required": true, "loop": true, "duration": 1.0 },
+    "idle": { "required": false, "loop": true },
+    "walk_hold": { "fallback": "walk" }
+  },
+  "items": {
+    "sword": "../../models/sword"
+  },
+  "scenes": [
+    {
+      "name": "rest-front",
+      "camera": "front",
+      "note": "The body at rest, nothing held."
+    },
+    {
+      "name": "walk-side",
+      "layers": [{ "clip": "walk_hold", "phase": 0.25 }],
+      "held": [{ "item": "sword", "socket": "weapon" }],
+      "camera": "side",
+      "note": "A quarter of the way into the walk, the sword at the published weapon socket."
+    },
+    {
+      "name": "walk-corner",
+      "layers": [{ "clip": "walk", "phase": 0.75 }],
+      "held": [{ "item": "sword", "socket": "weapon" }],
+      "camera": { "type": "view", "angle": "fr-up" }
+    },
+    {
+      "name": "eye-ahead",
+      "layers": [{ "clip": "walk", "phase": 0.25 }],
+      "held": [{ "item": "sword", "socket": "weapon" }],
+      "camera": { "type": "eye", "at": [0, 34, 0], "pitch": -25, "fov": 60, "near": 0.8 },
+      "only": ["arm-r", "forearm-r", "hand-r", "arm-l", "forearm-l", "hand-l"],
+      "note": "First person: the arms and what they hold, from the middle of the head, looking a little down."
+    },
+    {
+      "name": "eye-down",
+      "held": [{ "item": "sword", "socket": "weapon" }],
+      "camera": { "type": "eye", "at": [0, 34, 0], "pitch": -60, "fov": 60, "near": 0.8 },
+      "only": ["arm-r", "forearm-r", "hand-r", "arm-l", "forearm-l", "hand-l"]
+    }
+  ],
+  "exampleGame": {
+    "note": "Any key the format does not name is the game's own. The runner reads nothing here."
+  }
+}

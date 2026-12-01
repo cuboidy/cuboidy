@@ -74,6 +74,40 @@ The views, the lighting, the labels and the contact sheet are
 drawn, and §6.14's seam faces are left out at rest only, as `build_mesh`
 leaves them out.
 
+## Layers, scenes and profiles
+
+For checking a model the way a game will use it. None of this is in the
+format; it is what a game does with a model, written once here.
+
+```python
+from cuboidy.layers import Layer
+from cuboidy.render import Eye, Held, View, render_scene
+
+poses = model.pose("walk", 0.25)                     # one clip, as above
+scene = render_scene(
+    knight,
+    layers=[Layer("walk", 0.25), Layer("wave", 0.1, "once"), Layer("look", 0.4, "add")],
+    held=[Held(sword, "weapon")],                     # at a PUBLISHED socket, §6.12
+    camera=Eye(at=(0, 34, 0), pitch=-25),            # or View("side"), View("fr-up"), …
+    only=["arm-r", "forearm-r", "hand-r"],           # first person: the arms, not the head
+)
+scene.png                                            # 640×360 PNG bytes
+scene.sockets["weapon"].in_view                      # where each socket landed, and whether in frame
+```
+
+A **layer** is a clip at a time, put on as `base` (replaces the parts it
+keys), `once` (the same, only while the clip is playing) or `add` (laid on
+top: turned, moved and scaled from what is beneath). A **scene** is a posed
+model, things held at its published sockets, and one camera: any
+`cuboidy-snap` angle, orthographic and framed to fit, or an eye — perspective,
+60° tall by default, cut at a near plane so it can sit inside a head.
+
+A **profile** is a game's list of clips and scenes as JSON;
+`python -m cuboidy.profile <model> <profile.json> --out DIR` draws every
+scene and writes what it found to `report.json`, and judges nothing. See
+[docs/game-profiles.md](../docs/game-profiles.md) and the example in
+`docs/profiles/example.json`.
+
 ## Reading it
 
 `ts/packages/core/` is the reference and `csharp/` is the second
