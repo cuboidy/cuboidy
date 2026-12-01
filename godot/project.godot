@@ -1,0 +1,19 @@
+; Engine configuration file.
+; Hand-written rather than generated, so every line here is one somebody chose.
+;
+; The project the addon is developed and tested in. The demo and the Asset
+; Library copy live in the cuboidy-godot repository, written from this folder
+; by publish.py.
+
+config_version=5
+
+[application]
+
+config/name="cuboidy-godot (source)"
+config/description="The Godot addon for the Cuboidy voxel model format, and its tests."
+run/main_scene="res://tests/AddonTests.tscn"
+config/features=PackedStringArray("4.7", "C#", "Forward Plus")
+
+[dotnet]
+
+project/assembly_name="CuboidyGodot"

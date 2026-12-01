@@ -1,0 +1,22 @@
+<Project Sdk="Godot.NET.Sdk/4.7.2">
+
+  <PropertyGroup>
+    <!-- Godot's .NET build runs net8.0; the Cuboidy library targets it too. -->
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableDynamicLoading>true</EnableDynamicLoading>
+    <RootNamespace>CuboidyGodot</RootNamespace>
+    <Nullable>enable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!--
+      The library in this repository. The cuboidy-godot copy reaches it as a
+      sibling checkout instead, and publish.py writes that reference; an addon
+      installed from the Asset Library takes the `Cuboidy` NuGet package.
+    -->
+    <ProjectReference Include="..\csharp\Cuboidy\Cuboidy.csproj" />
+  </ItemGroup>
+
+</Project>

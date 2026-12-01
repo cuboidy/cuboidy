@@ -496,19 +496,21 @@ the C# library the magenta path is live, not defensive. It is what a caller
 gets for handing `BuildMesh` a part whose palette is short, which is exactly
 what a runtime with no lint will do.
 
-## The Godot addon lives in a separate repository
+## The Godot addon: source here, published to cuboidy-godot
 
-`cuboidy-godot` — a Godot project at its root with `addons/cuboidy/` beside
-it: an `EditorImportPlugin`, runtime node types, and a demo scene. It depends
-on this library.
+The addon's source is `godot/addons/cuboidy/` in this repository, and only
+there: runtime node types that draw a package, a cache that reads and meshes
+a package once, and a reader that hands Godot's `FileAccess` to
+`PackageLoader.Load`. It depends on this library. `godot/` is a Godot project
+of its own, so Godot's SDK — which compiles every `.cs` beneath a project
+directory — sees the addon and its tests and never `csharp/`.
 
-Separate, because the Asset Library builds its download from a repository URL
-and a commit hash and offers no field for a subdirectory: `addons/` has to sit
-at the root of whatever repository is submitted. Hosting it at the root of
-*this* repository would turn the format's own repository into a Godot project
-— and Godot's SDK compiles every `.cs` beneath a project directory, so
-`csharp/` and its tests would be swept into the game assembly and have to be
-excluded by hand.
+`cuboidy-godot` is where it is published: a Godot project with `addons/` at
+its root and a demo beside it, because the Asset Library builds its download
+from a repository URL and a commit hash and offers no field for a
+subdirectory. `godot/publish.py` writes it from here, one way; nothing there
+is edited by hand. A game takes the addon from here too, so there is one
+copy to fix.
 
 The addon is C#, so it reaches only Godot's .NET build; the standard build and
 web export are out of its range. That is a deliberate trade. The addon's first

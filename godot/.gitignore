@@ -1,0 +1,10 @@
+# Godot 4
+.godot/
+
+# .NET
+bin/
+obj/
+*.user
+
+# Godot keeps the project file it upgraded from.
+*.csproj.old

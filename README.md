@@ -248,6 +248,15 @@ Shipped alongside it:
       (`csharp/Cuboidy.Tests/parity/`). `dotnet test csharp/Cuboidy.sln` (See
       [csharp/README.md](csharp/README.md); plan and rationale:
       [docs/csharp-implementation.md](docs/csharp-implementation.md).)
+- [x] **Godot addon** (`godot/`) — a node that draws a package, plays its
+      clips and hangs things on its sockets, read through Godot's
+      `FileAccess` so it works from inside an exported `.pck`. Its source is
+      here and only here; `godot/publish.py` writes it into the
+      `cuboidy-godot` repository, which holds the demo and is what the Asset
+      Library takes (that wants `addons/` at a repository root).
+      `dotnet build godot/CuboidyGodot.csproj` then
+      `godot --headless --path godot res://tests/AddonTests.tscn`. (See
+      [godot/README.md](godot/README.md).)
 - [x] **Python** (`python/`) — the reader and the runtime again, plus
       `cuboidy-snap`'s pictures, in the standard library alone, for places
       that run Python and nothing else. It passes every fixture and matches
@@ -287,9 +296,6 @@ Open, roughly in the order the work is worth doing:
       symmetry check only recognises `<base>-l` / `<base>-r`, so the
       `leg-fl` style the spec's own examples used gets no check at all. A
       vocabulary would settle both.
-- [ ] **Godot addon** — `cuboidy-godot`, a separate repository (the Asset
-      Library requires `addons/` at a repository root). Depends on the C#
-      package; see the plan above for why it is not hosted here.
 
 ## License
 
