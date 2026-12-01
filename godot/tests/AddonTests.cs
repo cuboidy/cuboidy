@@ -39,6 +39,8 @@ public partial class AddonTests : Node
         Run("OnlyPart builds the one part", OnlyPartBuildsOne);
         Run("a staged mesh builds with the arrays it was given", StagedBuilds);
         Run("the cache prepares on a worker and finishes on the main thread", CachePrepares);
+        Run("a merged stage has fewer vertices, and every cell keeps its own tag", MergedStageKeepsTags);
+        Run("the cache merges only the parts MergeFaces names", CacheMergesByPart);
 
         GD.Print($"addon tests: {_passed} passed, {_failed} failed");
         GetTree().Quit(_failed == 0 ? 0 : 1);
@@ -185,6 +187,69 @@ public partial class AddonTests : Node
         Expect(mesh.GetSurfaceCount() == staged.Surfaces.Length, "surface count");
         Expect(staged.Positions.Length == 14 * 4, $"{staged.Positions.Length} vertices, body has 14 faces");
         Expect(!CuboidyMeshBuilder.IsBlended(mesh, 0), "an opaque surface reads as blended");
+    }
+
+    private static void MergedStageKeepsTags()
+    {
+        CubRt.CuboidyModel model = CuboidyPackageReader.LoadModel($"{Repo}/models/knight".SimplifyPath()).Value;
+        CubRt.MeshData data = model.BuildMesh("torso");
+        // A tag that changes every other column and row: merging must stop at it.
+        static int Tag(int x, int y, int z) => (x / 2 + y / 3) % 3;
+        CuboidyMeshBuilder.Staged plain = CuboidyMeshBuilder.Stage(data, Tag);
+        CuboidyMeshBuilder.Staged merged = CuboidyMeshBuilder.Stage(data, Tag, merge: true);
+        Expect(merged.Positions.Length < plain.Positions.Length,
+            $"{plain.Positions.Length} -> {merged.Positions.Length} vertices");
+        // Every cell a merged face covers has the tag that face carries.
+        for (int v = 0; v + 3 < merged.Positions.Length; v += 4)
+        {
+            Vector3 lo = merged.Positions[v], hi = merged.Positions[v];
+            for (int c = 1; c < 4; c++)
+            {
+                lo = new Vector3(Mathf.Min(lo.X, merged.Positions[v + c].X), Mathf.Min(lo.Y, merged.Positions[v + c].Y), Mathf.Min(lo.Z, merged.Positions[v + c].Z));
+                hi = new Vector3(Mathf.Max(hi.X, merged.Positions[v + c].X), Mathf.Max(hi.Y, merged.Positions[v + c].Y), Mathf.Max(hi.Z, merged.Positions[v + c].Z));
+            }
+
+            Vector3 back = -merged.Normals[v] * 0.5f;
+            int carried = (int)merged.Tags![v].X;
+            for (float x = lo.X; x < Mathf.Max(hi.X, lo.X + 1); x++)
+            for (float y = lo.Y; y < Mathf.Max(hi.Y, lo.Y + 1); y++)
+            for (float z = lo.Z; z < Mathf.Max(hi.Z, lo.Z + 1); z++)
+            {
+                Vector3 cell = new Vector3(x, y, z) + new Vector3(0.5f, 0.5f, 0.5f) * (Vector3.One - merged.Normals[v].Abs()) + back;
+                int t = Tag(Mathf.FloorToInt(cell.X), Mathf.FloorToInt(cell.Y), Mathf.FloorToInt(cell.Z));
+                Expect(t == carried, $"face at {lo}..{hi} carries {carried}, a cell under it is {t}");
+            }
+        }
+    }
+
+    private static void CacheMergesByPart()
+    {
+        // Both parts have runs of one colour, so both could merge.
+        string path = Fixture("extensions");
+        CubRt.CuboidyModel model = CuboidyPackageReader.LoadModel(path).Value;
+        int Vertices(string part) => CuboidyMeshBuilder.Stage(model.BuildMesh(part)).Positions.Length;
+        try
+        {
+            CuboidyModelCache.Forget(path);
+            CuboidyModelCache.MergeFaces = (_, _, part) => part == "base";
+            CuboidyModelCache.Entry entry = CuboidyModelCache.Get(path) ?? throw new Exception("not loaded");
+            int Built(string part)
+            {
+                ArrayMesh mesh = entry.Meshes[part];
+                int n = 0;
+                for (int s = 0; s < mesh.GetSurfaceCount(); s++)
+                    n = Math.Max(n, ((Vector3[])mesh.SurfaceGetArrays(s)[(int)Mesh.ArrayType.Vertex]).Length);
+                return n;
+            }
+
+            Expect(Built("base") < Vertices("base"), $"base {Vertices("base")} -> {Built("base")}");
+            Expect(Built("lid") == Vertices("lid"), "lid was merged");
+        }
+        finally
+        {
+            CuboidyModelCache.MergeFaces = null;
+            CuboidyModelCache.Forget(path);
+        }
     }
 
     private static void CachePrepares()

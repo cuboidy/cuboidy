@@ -39,6 +39,16 @@ build a single part of a package, `SetHiddenParts` to choose which of a
 package's drawings an instance shows, and `Parts` / `Model` for a game that
 paints the instances itself.
 
+**Greedy meshing** is off unless asked for. `CuboidyModelCache.MergeFaces`
+decides per package and per part — `(path, model, part) => true` merges
+everything — and a merged part draws the same surface with about four quads
+in five gone (the library's `MeshMerge.MergeFaces`; opaque faces only, since
+translucent ones are sorted per face). `CellTags` are part of what must match
+before faces merge, so every vertex still carries its own cell's number;
+answer false for a part whose faces are read one cell at a time in any other
+way. Set it before the first model is read: a package already cached keeps
+its meshes until `Forget`.
+
 ## Building and testing
 
 ```sh
