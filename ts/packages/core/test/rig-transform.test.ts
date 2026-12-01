@@ -11,6 +11,7 @@ import {
   quatMultiply,
   quatRotateVec3,
   type QuatTuple,
+  type WorldTransform,
 } from '../src/rig-transform.js';
 import type { Vec3Tuple } from '../src/geometry/types.js';
 
@@ -329,7 +330,7 @@ describe('composeScale', () => {
 // one point it leaves alone — which is what lets a scaled part stay attached
 // where its `position` says, and what keeps its children from moving.
 describe('localPointToWorld — scale', () => {
-  const world = { pos: [10, 0, 0] as Vec3Tuple, quat: QUAT_IDENTITY };
+  const world: WorldTransform = { pos: [10, 0, 0], quat: QUAT_IDENTITY };
   const pivot: Vec3Tuple = [3, 0, 3];
 
   it('leaves the pivot itself where the transform puts it', () => {

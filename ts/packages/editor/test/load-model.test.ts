@@ -436,12 +436,16 @@ describe('loadFromCuboidyZip', () => {
   });
   const VOXELS = GEOM('a', ['#FF0000']);
 
-  const zipFile = (entries: Record<string, string | Uint8Array>): File => {
+  // `level: 0` stores the entries instead of deflating them: for an archive
+  // of thousands of entries, deflating each one is seconds of the test's own
+  // setup, and how long it takes depends on how busy the machine is.
+  const zipFile = (entries: Record<string, string | Uint8Array>, level?: 0): File => {
     const zippable: Record<string, Uint8Array> = {};
     for (const [k, v] of Object.entries(entries)) {
       zippable[k] = typeof v === 'string' ? strToU8(v) : v;
     }
-    return new File([zipSync(zippable) as unknown as BlobPart], 'packed.cuboidy');
+    const zipped = level === undefined ? zipSync(zippable) : zipSync(zippable, { level });
+    return new File([zipped as unknown as BlobPart], 'packed.cuboidy');
   };
 
   it('reads an archive with cuboidy.json at the root', async () => {
@@ -534,7 +538,9 @@ describe('loadFromCuboidyZip', () => {
       'voxels.json': VOXELS,
     };
     for (let i = 0; i < 10_001; i++) many[`f${i}.txt`] = '';
-    const r = await loadFromCuboidyZip(zipFile(many));
+    // Stored, not deflated: the bound is on the entry count, which the
+    // compression has nothing to do with.
+    const r = await loadFromCuboidyZip(zipFile(many, 0));
     expect(r.source).toBeUndefined();
     expect(r.error).toMatch(/more than 10000 entries/);
   });
