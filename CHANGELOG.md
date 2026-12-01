@@ -36,6 +36,18 @@ model, under its own name.
   are copied with it by a duplicate and go with it when it is deleted; nothing
   rewrites what is inside.
 
+### §7.4 says what is compared: the surface, not the quads
+
+§7.4 promised that greedy meshing would need no spec change, and in the same
+paragraph asked two implementations for "the same rectangles", which a
+merged mesh does not have. It now says what was meant: the same SURFACE —
+every exposed voxel side, with its normal, color, alpha and material,
+covered exactly once — however it is cut into quads. A conformance check
+cuts every quad into unit faces before comparing, which is what
+`cuboidy-query --mesh` prints. No model and no reader changes; a renderer
+may now merge, and the reference has an optional `mergeFaces` step for it
+(opaque faces only, since §7.4's back-to-front sort is per face).
+
 ### Removed: lint H04
 
 H04 hinted at a flipbook outside 4–8 frames or keyed at uneven intervals.

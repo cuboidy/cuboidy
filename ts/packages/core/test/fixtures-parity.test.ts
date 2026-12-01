@@ -191,7 +191,7 @@ describe('fixtures parity', () => {
     // A guard against the whole corpus silently disappearing behind a bad
     // path — the loop above would pass vacuously.
     expect(checked).toBeGreaterThan(30);
-  });
+  }, 30_000); // the whole corpus, packages loaded and linted off disk
 
   // `fixtures/README.md`'s tree is the only place a fixture says what it is
   // FOR — JSON has no comments, and a second implementation reading

@@ -18,15 +18,17 @@ interface Props {
   // in-bounds attach joins this mesh instantly, and letting it take
   // hits would let a drag stack voxels onto its own output).
   raycastDisabled?: boolean | undefined;
+  // Greedy meshing (`buildPartGeometry`). On unless set false.
+  merge?: boolean | undefined;
 }
 
 const meshRaycast = Mesh.prototype.raycast;
 
-export function PartMesh({ part, palette, raycastDisabled }: Props) {
+export function PartMesh({ part, palette, raycastDisabled, merge }: Props) {
   const meshRef = useRef<Mesh>(null);
   const built = useMemo(
-    () => buildPartGeometry(part, palette),
-    [part, palette],
+    () => buildPartGeometry(part, palette, { merge: merge !== false }),
+    [part, palette, merge],
   );
   const { geometry, opaqueIndexCount } = built;
   useEffect(() => () => geometry.dispose(), [geometry]);

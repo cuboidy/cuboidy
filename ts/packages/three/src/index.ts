@@ -11,7 +11,7 @@
 
 // ─── A whole package, as one object ─────────────────────────────────────
 export { buildModelObject } from './model-object.js';
-export type { ModelObject, ModelSource } from './model-object.js';
+export type { ModelObject, ModelObjectOptions, ModelSource } from './model-object.js';
 
 // ─── The rig: hierarchy, framing, SPEC §7.7 placement ───────────────────
 export {
@@ -26,6 +26,7 @@ export type { PartPlacement } from './part-placement.js';
 
 // ─── One part: voxels → a BufferGeometry, §7.4 → materials ──────────────
 export { buildPartGeometry } from './part-geometry.js';
+export type { PartGeometryOptions } from './part-geometry.js';
 export type { PartGeometry } from './part-geometry.js';
 export { buildPartMaterials, disposeMaterials } from './part-materials.js';
 export { makeTranslucentSorter } from './translucent-order.js';

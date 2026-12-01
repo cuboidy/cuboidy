@@ -773,13 +773,13 @@ A palette entry may also be an **object**: the same color, plus how it responds 
 
 #### What a mesh must agree on
 
-Two implementations must produce the same **set** of faces for a model — same rectangles, same outward normals, same colors, same alphas, same materials. They need not produce them in the same order.
+Two implementations must produce the same **surface** for a model: every exposed side of every voxel (the rules below say which), each with its outward normal, color, alpha and material, covered exactly once. How that surface is cut into quads, and in what order they come, is not part of it. One quad per voxel side and larger rectangles merged from coplanar sides of one color, alpha and material — greedy meshing — are the same surface, and both conform.
 
-That is the whole of it, and the freedom is deliberate. Pinning the emission order would make any mesh optimisation — greedy meshing, most obviously, which merges coplanar faces and changes the triangle count outright — a breaking change to the format rather than a change to a renderer. A voxel format should not have to revise its spec to get faster.
+That is the whole of it, and the freedom is deliberate. Pinning the quads or their order would make any mesh optimisation — greedy meshing, most obviously, which changes the triangle count outright — a breaking change to the format rather than a change to a renderer. A voxel format should not have to revise its spec to get faster.
 
 Two consequences follow, and both are normative:
 
-- **Comparing implementations is a set comparison.** A conformance check sorts the faces and compares; it does not diff index buffers. `cuboidy-query --mesh` in the reference implementation prints exactly that canonical form.
+- **Comparing implementations is a set comparison of unit faces.** A conformance check cuts every quad into one face per voxel side, sorts the faces and compares; it does not diff index buffers or count triangles. `cuboidy-query --mesh` in the reference implementation prints exactly that canonical form, and the reference's `buildMesh` emits it directly, one quad per side; `mergeFaces` is the separate, optional step that merges them.
 - **A material's position in a mesh's material list is derived from its VALUE, not from where it was first seen.** Order the distinct materials by `translucent` (opaque first), then `metallic`, then `roughness`, then `emissive`, each ascending. Grouping faces by material is what lets one part with three finishes be three draws, and a group has to name its material by index — so if that index came from iteration order, two implementations walking the voxel grid differently would hand the same face to different materials while both conformed to everything above.
 
 **Alpha is opacity.** A palette color written `#RGBA` or `#RRGGBBAA` carries an alpha channel, and it means what it says: `FF` is opaque, `00` renders nothing, values between blend the voxel over whatever is behind it. A voxel of a translucent color is still a voxel — it occupies its cell, counts toward the bounding box, and answers a coordinate query — it is simply see-through.
@@ -789,7 +789,7 @@ Two rules make that drawable, and both are normative because two implementations
 - **A face is dropped only when its neighbour hides it.** A neighbour hides a face when it is opaque, or when it is the very same palette index. (§6.14's open boundaries are the one other rule that drops a face, and it is a property of the package rather than of the voxel: a face on a declared open plane is omitted from a rest-pose bake because the package placed against it covers it.) Being merely solid is not enough. Drop a wall's face because a pane of glass sits against it and the glass looks onto a hole; keep the faces inside a body of one translucent color and every layer blends again, so three voxels of water read darker than one.
 - **A run of one translucent color is one surface, whatever its thickness.** That is the consequence of the same-index half above, and it is deliberate: thickness is expressed by choosing a denser color, not by stacking. An implementation MUST NOT blend per layer.
 
-Draw the opaque faces first, writing depth; then the translucent ones back to front, testing depth but not writing it. Sorting by mean face depth is sufficient — voxel faces do not interpenetrate.
+Draw the opaque faces first, writing depth; then the translucent ones back to front, testing depth but not writing it. Sorting by mean face depth is sufficient — voxel faces do not interpenetrate. It is sufficient for unit faces: a large merged face sorted by its middle is out of order more often, so a renderer that merges is best advised to leave translucent faces one per voxel side, as the reference's `mergeFaces` does.
 
 Two details of that sentence are load-bearing, and both have been got wrong here already.
 

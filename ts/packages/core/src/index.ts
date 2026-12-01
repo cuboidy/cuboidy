@@ -149,6 +149,8 @@ export {
 export type { SocketFrame } from './socket-frame.js';
 
 export { buildMesh } from './mesh.js';
+export { mergeFaces } from './mesh-merge.js';
+export type { MergeOptions } from './mesh-merge.js';
 export type {
   MeshData,
   MeshGroup,

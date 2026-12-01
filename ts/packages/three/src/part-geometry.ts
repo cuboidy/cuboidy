@@ -1,5 +1,6 @@
 import {
   buildMesh,
+  mergeFaces,
   type MeshMaterial,
   type Palette,
   type Part,
@@ -30,11 +31,24 @@ export interface PartGeometry {
   translucentQuadMaterials: Uint16Array;
 }
 
-export function buildPartGeometry(part: Part, palette: Palette): PartGeometry {
+export interface PartGeometryOptions {
+  // Greedy meshing (core's `mergeFaces`): coplanar opaque faces of one
+  // colour and material drawn as one quad — about four faces in five gone on
+  // the shipped models, the same surface. On by default. Off for a part
+  // whose faces something reads one CELL at a time.
+  merge?: boolean;
+}
+
+export function buildPartGeometry(
+  part: Part,
+  palette: Palette,
+  options: PartGeometryOptions = {},
+): PartGeometry {
   // buildMesh emits sRGB (matching the palette's color space — SPEC §7.4);
   // three's vertex-color path bypasses colour management, so the
   // conversion to linear is ours to make (see gizmo-primitives).
-  const mesh = buildMesh(part, palette);
+  const unit = buildMesh(part, palette);
+  const mesh = options.merge === false ? unit : mergeFaces(unit);
   const linear = srgbToLinearArray(mesh.colors);
   // SPEC §7.4 opacity rides the palette entry, so it is per-vertex here.
   // three.js reads a four-component `color` attribute as RGBA when the

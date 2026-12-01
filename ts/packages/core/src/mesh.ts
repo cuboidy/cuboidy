@@ -13,12 +13,14 @@ import {
 // linear values (e.g. three.js vertexColors) must convert at upload time.
 //
 // The output is fully deterministic given (part, palette), but SPEC §7.4 is
-// explicit that only the SET of faces is normative — same rectangles, same
-// outward normals, same colours, alphas and materials — not the order they
-// come out in. This file's y→z→x walk, its face order and its triangulation
-// are therefore one valid choice, not the contract. (They used to claim to
-// BE the contract, which contradicted §7.4 and would have made greedy
-// meshing a spec change.) Compare implementations with a set comparison —
+// explicit that only the SURFACE is normative — every exposed voxel side
+// with its outward normal, colour, alpha and material — not how it is cut
+// into quads or the order they come out in. This file emits one quad per
+// side, the unit-face form everything that compares or counts faces reads;
+// `mergeFaces` (mesh-merge.ts) is the optional step a renderer applies to
+// draw the same surface with fewer quads. This file's y→z→x walk, its face
+// order and its triangulation are one valid choice, not the contract.
+// Compare implementations with a set comparison of unit faces —
 // `cuboidy-query --mesh` prints the canonical form.
 
 // One draw's worth of surface: a §7.4 material plus whether its faces need

@@ -96,7 +96,19 @@ interface Attachment {
   group: Group;
 }
 
-export function buildModelObject(model: ModelSource): ModelObject {
+export interface ModelObjectOptions {
+  // Greedy meshing per part (see `buildPartGeometry`): true (the default)
+  // merges every part, false none, and a function decides by part name —
+  // for a consumer that reads some parts' faces one cell at a time.
+  merge?: boolean | ((part: string) => boolean);
+}
+
+export function buildModelObject(
+  model: ModelSource,
+  options: ModelObjectOptions = {},
+): ModelObject {
+  const mergeFor = (part: string): boolean =>
+    typeof options.merge === 'function' ? options.merge(part) : options.merge !== false;
   const root = new Group();
   const entries = new Map<string, PartEntry>();
   const sorters: SortTranslucent[] = [];
@@ -111,7 +123,9 @@ export function buildModelObject(model: ModelSource): ModelObject {
 
     const resolved = model.parts.get(node.part.name);
     if (resolved !== undefined) {
-      const built = buildPartGeometry(node.part, resolved.palette);
+      const built = buildPartGeometry(node.part, resolved.palette, {
+        merge: mergeFor(node.part.name),
+      });
       // An all-air part draws nothing: a Mesh with an empty index buffer
       // is a draw call that produces no pixels.
       if ((built.geometry.getIndex()?.count ?? 0) > 0) {

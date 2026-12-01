@@ -73,6 +73,20 @@ the socket with the part's scale but does not resize what hangs on it.
 Call `model.dispose()` when the model leaves the scene; it frees every
 geometry and material it built.
 
+Each part is drawn **greedy-meshed**: coplanar opaque faces of one colour and
+material become one quad (core's `mergeFaces`), the same surface with about
+four quads in five gone on the shipped models — the windmill's 20,184
+triangles are 1,798. Translucent faces stay one per voxel side, for the
+per-face sort. Turn it off for a model or for some parts when something reads
+faces one cell at a time:
+
+```ts
+buildModelObject(source, { merge: false });                        // no part
+buildModelObject(source, { merge: (part) => part !== 'face' });    // all but one
+```
+
+`buildPartGeometry(part, palette, { merge: false })` is the same for one part.
+
 ## In a browser, with no build step
 
 The package ships two browser bundles under `dist/browser/`, so a page can
