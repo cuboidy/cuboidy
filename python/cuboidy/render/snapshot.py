@@ -22,6 +22,7 @@ from typing import List, Mapping, NamedTuple, Optional, Sequence, Tuple, Union
 
 from ..animation import Pose
 from ..mesh import build_mesh
+from ..mesh_merge import merge_faces
 from ..model import CuboidyModel
 from ..rig_transform import quat_rotate_vec3
 from .camera import STANDARD_IDS, ANGLES, Angle, Projector, resolve_angles
@@ -79,8 +80,10 @@ class Scene:
     max: Vec
 
 
-def build_scene(model: CuboidyModel, poses: Optional[Mapping[str, Pose]] = None) -> Scene:
-    """Every visible face of the model in world space."""
+def build_scene(model: CuboidyModel, poses: Optional[Mapping[str, Pose]] = None, merge: bool = True) -> Scene:
+    """Every visible face of the model in world space. `merge` draws each part
+    greedy-meshed (`merge_faces`): the same surface in fewer quads, which is
+    most of what the rasterizer's time goes on."""
     posed = bool(poses)
     quads: List[Quad] = []
     lo = [math.inf] * 3
@@ -93,6 +96,8 @@ def build_scene(model: CuboidyModel, poses: Optional[Mapping[str, Pose]] = None)
             mesh = build_mesh(rp.part, rp.palette)
         else:
             mesh = model.build_mesh(placement.name)
+        if merge:
+            mesh = merge_faces(mesh)
         quad_count = len(mesh.positions) // 12
         material_of = [0] * quad_count
         for g in mesh.groups:
@@ -257,11 +262,12 @@ def render_snapshots(
     cols: int = DEFAULT_COLS,
     sheet: bool = True,
     overlay: bool = True,
+    merge: bool = True,
 ) -> RenderedSnapshots:
     """The model -- at rest, or in `poses` (`model.pose(clip, t)`) -- drawn
     from each angle, as PNG bytes. Nothing is written to disk."""
     picked = resolve_angles(angles)
-    scene = build_scene(model, poses)
+    scene = build_scene(model, poses, merge)
     if not scene.quads:
         raise ValueError(f"model '{model.name}' has no visible voxels")
     scale = compute_global_scale(scene, picked, tile_size)

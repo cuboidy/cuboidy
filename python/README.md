@@ -102,6 +102,12 @@ model, things held at its published sockets, and one camera: any
 `cuboidy-snap` angle, orthographic and framed to fit, or an eye — perspective,
 60° tall by default, cut at a near plane so it can sit inside a head.
 
+Both renderers draw each part **greedy-meshed** by default (`merge_faces`:
+coplanar opaque faces of one colour and material as one quad, about 1.7×
+faster on the windmill, the same surface); `merge=False` draws one quad per
+voxel side. `merge_faces(mesh, tag_of=...)` is there for anyone else drawing
+`build_mesh`'s output, and `build_mesh` itself is unchanged.
+
 A **profile** is a game's list of clips and scenes as JSON;
 `python -m cuboidy.profile <model> <profile.json> --out DIR` draws every
 scene and writes what it found to `report.json`, and judges nothing. See

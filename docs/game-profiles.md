@@ -97,6 +97,7 @@ Each scene is one picture. Every field but `name` is optional.
 | `camera` | Below. Absent → `"front"` |
 | `size` | `[width, height]` in pixels. Absent → `[640, 360]`, 16:9 |
 | `only` | Draw only these of the model's parts. A first-person picture shows the arms, not the inside of the head. Held items are always drawn |
+| `merge` | `false` draws every face one per voxel side; by default faces are merged to draw faster (the same surface, and `faces` in the report counts unit faces either way) |
 | `note` | For people; copied into the report |
 
 ### Layers

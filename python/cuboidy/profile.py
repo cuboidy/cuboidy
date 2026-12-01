@@ -235,7 +235,7 @@ def _run_scene(model, spec, clips_spec, item, out_dir) -> Dict[str, Any]:
         camera = _camera(spec.get("camera"))
         size = tuple(spec.get("size", DEFAULT_SIZE))
         image: SceneImage = render_scene(model, layers, kept, camera, size=(int(size[0]), int(size[1])),
-                                         only=spec.get("only"))
+                                         only=spec.get("only"), merge=spec.get("merge", True) is not False)
     except (KeyError, ValueError) as e:
         entry["error"] = str(e)
         return entry

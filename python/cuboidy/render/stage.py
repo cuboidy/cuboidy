@@ -33,6 +33,7 @@ from typing import Dict, List, Mapping, Optional, Sequence, Tuple, Union
 from ..animation import Pose
 from ..layers import Layer, layered_pose
 from ..mesh import build_mesh
+from ..mesh_merge import merge_faces
 from ..model import CuboidyModel
 from ..rig_transform import Frame, quat_rotate_vec3
 from .camera import Angle, Projector, resolve_angles
@@ -98,16 +99,19 @@ class SceneImage:
     # World-space bounds of everything drawn (host and held).
     min: Vec
     max: Vec
+    # Unit faces drawn -- one per exposed voxel side, as `build_mesh` counts
+    # them -- whether or not they were merged to draw.
     faces: int
 
 
-def _held_quads(held: Held, frame: Frame) -> List[Quad]:
+def _held_quads(held: Held, frame: Frame, merge: bool) -> Tuple[List[Quad], int]:
     poses = layered_pose(held.model.clips, held.layers) if held.layers else None
     quads = []
-    for q in _model_quads(held.model, poses, None):
+    model_quads, faces = _model_quads(held.model, poses, None, merge)
+    for q in model_quads:
         corners = tuple(_place(frame, c) for c in q.corners)
         quads.append(q._replace(corners=corners, normal=quat_rotate_vec3(frame.quat, q.normal)))
-    return quads
+    return quads, faces
 
 
 def _place(frame: Frame, p: Vec) -> Vec:
@@ -116,9 +120,11 @@ def _place(frame: Frame, p: Vec) -> Vec:
 
 
 def _model_quads(model: CuboidyModel, poses: Optional[Mapping[str, Pose]],
-                 only: Optional[Sequence[str]]) -> List[Quad]:
+                 only: Optional[Sequence[str]], merge: bool) -> Tuple[List[Quad], int]:
+    """The drawn quads, and how many unit faces they stand for."""
     posed = bool(poses)
     quads: List[Quad] = []
+    faces = 0
     for placement in model.placements(poses):
         if not placement.visible:
             continue
@@ -129,6 +135,9 @@ def _model_quads(model: CuboidyModel, poses: Optional[Mapping[str, Pose]],
             mesh = build_mesh(rp.part, rp.palette)
         else:
             mesh = model.build_mesh(placement.name)
+        faces += len(mesh.positions) // 12
+        if merge:
+            mesh = merge_faces(mesh)
         quad_count = len(mesh.positions) // 12
         material_of = [0] * quad_count
         for g in mesh.groups:
@@ -143,7 +152,7 @@ def _model_quads(model: CuboidyModel, poses: Optional[Mapping[str, Pose]],
             m = mesh.materials[material_of[f]]
             quads.append(Quad(corners, normal, (mesh.colors[o], mesh.colors[o + 1], mesh.colors[o + 2]),
                               mesh.alphas[f * 4], m.metallic, m.roughness, m.emissive))
-    return quads
+    return quads, faces
 
 
 def render_scene(
@@ -155,20 +164,24 @@ def render_scene(
     only: Optional[Sequence[str]] = None,
     bg: Rgb = DEFAULT_BG,
     ss: int = 2,
+    merge: bool = True,
 ) -> SceneImage:
     """The scene as a PNG, with the facts about it. `only` limits the HOST's
     drawn parts (a first-person picture shows the hands, not the head); held
-    models are always drawn whole. ValueError for a socket the host does not
-    publish."""
+    models are always drawn whole. `merge` draws every model greedy-meshed
+    (`merge_faces`): the same surface in fewer quads. ValueError for a socket
+    the host does not publish."""
     poses = layered_pose(model.clips, layers) if layers else None
     sockets = model.socket_frames(poses)
-    quads = _model_quads(model, poses, only)
+    quads, faces = _model_quads(model, poses, only, merge)
     for h in held:
         frame = sockets.get(h.socket)
         if frame is None:
             raise ValueError(f"model '{model.name}' publishes no socket '{h.socket}' "
                              f"(publishes: {', '.join(sockets) or 'none'})")
-        quads.extend(_held_quads(h, frame))
+        held_quads, held_faces = _held_quads(h, frame, merge)
+        quads.extend(held_quads)
+        faces += held_faces
 
     width, height = size
     fb = Framebuffer(width * ss, height * ss, bg)
@@ -188,7 +201,7 @@ def render_scene(
             continue
         u, v = at[0] / (width * ss), at[1] / (height * ss)
         facts[name] = SocketFact(p, (round(u, 4), round(v, 4)), 0.0 <= u <= 1.0 and 0.0 <= v <= 1.0)
-    return SceneImage(width, height, encode_png(width, height, bytes(picture.color)), facts, lo, hi, len(quads))
+    return SceneImage(width, height, encode_png(width, height, bytes(picture.color)), facts, lo, hi, faces)
 
 
 def _bounds(quads: Sequence[Quad]) -> Tuple[Vec, Vec]:
