@@ -15,9 +15,10 @@ files and are not visible until those have been parsed:
   7  read any of those not already in the map
   8  resolve_project(manifest, files)          -- the real call
 
-`load_directory` does this against a directory; `load_files` against a map a
-caller already holds (an upload, an archive it opened itself, one model held
-as a string), reading nothing.
+`load(directory, read)` does this over any storage: `read` is handed a
+package-relative path and returns its text or None. `load_directory` is
+`load` over the file system; `load_files` over a map a caller already holds
+(an upload, an archive it opened itself, one model held as a string).
 
 SPEC §13 packed `.cuboidy` archives are NOT read here, as in C# and in core:
 §13's MUST-level entry-path rules belong to an archive reader above this.
@@ -67,16 +68,30 @@ def load_directory(directory: str) -> Result:
     """Result[CuboidyPackage]. The failure is only about the MANIFEST; a file
     it references that could not be read is a diagnostic on `project`, so
     check `project.resolved` before drawing."""
-    manifest_path = os.path.join(directory, MANIFEST_FILE)
-    text = read_package_file(manifest_path)
-    if text is None:
-        return Result.failure(MISSING, f"cannot read {manifest_path}")
 
     def read(reference: str) -> Optional[str]:
         # §8 paths are forward-slashed; a leading `..` is kept, as §8 allows.
         return read_package_file(os.path.join(directory, *reference.split("/")))
 
+    manifest_path = os.path.join(directory, MANIFEST_FILE)
+    text = read(MANIFEST_FILE)
+    if text is None:
+        return Result.failure(MISSING, f"cannot read {manifest_path}")
     return _load(text, read, directory, manifest_path)
+
+
+def load(directory: str, read: Callable[[str], Optional[str]]) -> Result:
+    """Result[CuboidyPackage] over any storage, as C#'s `PackageLoader.Load`:
+    `read` is handed package-relative §8 paths (`cuboidy.json`,
+    `anims/walk.json`, ...) and returns the text, or None when it cannot.
+    `directory` is only what the package records and what a manifest failure
+    names. A host whose model of one file is not called `cuboidy.json`
+    answers that name with the file it has."""
+    where = f"{directory.rstrip('/').rstrip(chr(92))}/{MANIFEST_FILE}" if directory else MANIFEST_FILE
+    text = read(MANIFEST_FILE)
+    if text is None:
+        return Result.failure(MISSING, f"cannot read {where}")
+    return _load(text, read, directory, where)
 
 
 def load_files(files: Mapping[str, str]) -> Result:

@@ -8,6 +8,8 @@ export {
 } from './manifest.js';
 export type { Manifest, ManifestPart, PublishedSocket } from './manifest.js';
 export { EXTENSION_DEPTH_MAX, ExtensionsSchema } from './extensions.js';
+export { loadPackage, stagePackageFiles } from './package-loader.js';
+export type { LoadedPackage, PackageReader } from './package-loader.js';
 export type { Extensions } from './extensions.js';
 
 export {
@@ -109,7 +111,11 @@ export {
   MANIFEST_FILE,
   geometryPaths,
   normalizeRefPath,
-  // The two-round IO staging protocol, in the order a host must call it:
+  // The two-round IO staging protocol, in the order it runs. A host does
+  // not call it step by step any more: `loadPackage(directory, read)` and
+  // `stagePackageFiles(manifest, read)` (package-loader.ts) run it once,
+  // over a reader the host supplies. The steps stay exported for tests and
+  // tools:
   // projectFilePaths → read → resolveGeometries → palettePathsOf → read →
   // resolveProject. Round one is everything the manifest names, its own
   // palettes included; §7.4 palette references live inside geometry files,

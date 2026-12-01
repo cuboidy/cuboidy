@@ -24,6 +24,11 @@
 // package is a handful of small files, so parsing twice is cheaper than
 // threading a callback through the resolver.
 //
+// `Load(directory, read)` is that sequence over any storage, and
+// `LoadDirectory` is `Load` over `System.IO`. A host with storage of its own
+// (Godot's `FileAccess`, an archive) passes a reader rather than copying the
+// steps.
+//
 // SPEC §13 packed `.cuboidy` archives are NOT handled here. §13 carries
 // MUST-level reader rules — strip a single top-level wrapper directory, reject
 // an absolute, backslashed or `..`-containing entry path as `invalid-value`,
@@ -62,53 +67,84 @@ public static class PackageLoader
     public static Result<CuboidyPackage> LoadDirectory(string directory)
     {
         if (directory is null) throw new ArgumentNullException(nameof(directory));
+        return Load(directory, reference =>
+        {
+            Result<string> text = ReadPackageFile(Combine(directory, reference));
+            return text.Ok ? text.Value : null;
+        });
+    }
 
-        string manifestPath = Combine(directory, Project.ManifestFile);
-        Result<string> manifestText = ReadPackageFile(manifestPath);
-        if (!manifestText.Ok) return manifestText.ToError<CuboidyPackage>();
+    // The same walk over any storage: `read` is handed a package-relative §8
+    // path (`cuboidy.json`, `anims/walk.json`, …) and returns that file's text,
+    // or null when it cannot be read. `directory` is only what the result
+    // records and what a manifest failure is reported against; nothing here
+    // opens it.
+    //
+    // This is the one place the staging sequence above is written. A host with
+    // storage of its own — Godot's `FileAccess`, an archive, files a user
+    // uploaded — passes a reader rather than copying the sequence, which is
+    // how three copies came to miss a palette the manifest names (aabae4d).
+    // `read` decides what each path means, so a host whose model of one file
+    // is not called `cuboidy.json` answers that name with the file it has.
+    //
+    // Text should come back as `ReadPackageFile` leaves it: UTF-8, lossy, BOM
+    // kept, so a BOM fails at the JSON parser exactly as it does in the
+    // reference.
+    public static Result<CuboidyPackage> Load(string directory, Func<string, string?> read)
+    {
+        if (directory is null) throw new ArgumentNullException(nameof(directory));
+        if (read is null) throw new ArgumentNullException(nameof(read));
 
-        Result<Manifest> parsed = ManifestReader.ParseManifestText(manifestText.Value);
+        string manifestLabel = Describe(directory, Project.ManifestFile);
+        string? manifestText = read(Project.ManifestFile);
+        if (manifestText is null)
+        {
+            return Result.Err<CuboidyPackage>(CuboidyErrorCode.Missing, $"cannot read {manifestLabel}");
+        }
+
+        Result<Manifest> parsed = ManifestReader.ParseManifestText(manifestText);
         if (!parsed.Ok)
         {
             return Result.Err<CuboidyPackage>(
-                parsed.Code, $"{manifestPath}: {parsed.Message}", parsed.Path);
+                parsed.Code, $"{manifestLabel}: {parsed.Message}", parsed.Path);
         }
 
         Manifest manifest = parsed.Value;
         var files = new Dictionary<string, string>(StringComparer.Ordinal);
 
-        // Round one: everything the manifest names directly.
+        // An unreadable reference is NOT reported here: `ResolveProject`
+        // already reports an absent map entry as `missing` against the
+        // package-relative path, which is the path the author wrote, and
+        // duplicating it would say the same thing twice in two vocabularies.
+        void Stage(string reference)
+        {
+            if (files.ContainsKey(reference)) return;
+            string? text = read(reference);
+            if (text is not null) files[reference] = text;
+        }
+
+        // Round one: everything the manifest names directly, its own palettes
+        // included.
         ProjectPaths paths = Project.ProjectFilePaths(manifest);
-        foreach (string reference in paths.Geometry) Stage(directory, reference, files);
-        foreach (string reference in paths.Palettes) Stage(directory, reference, files);
-        foreach (string reference in paths.Animations) Stage(directory, reference, files);
+        foreach (string reference in paths.Geometry) Stage(reference);
+        foreach (string reference in paths.Palettes) Stage(reference);
+        foreach (string reference in paths.Animations) Stage(reference);
 
         // Round two: the §7.4 palette references, which only became visible
         // once the geometry files above were parsed.
         GeometryStage staged = Project.ResolveGeometries(manifest, files);
-        foreach (string reference in Project.PalettePathsOf(staged.Geometries))
-        {
-            Stage(directory, reference, files);
-        }
+        foreach (string reference in Project.PalettePathsOf(staged.Geometries)) Stage(reference);
 
         return Result.Ok(new CuboidyPackage(
             directory, manifest, Project.ResolveProject(manifest, files), files));
     }
 
-    // Reads one package file into the map, or leaves it out. An unreadable
-    // reference is NOT reported here: `ResolveProject` already reports an
-    // absent map entry as `missing` against the package-relative path, which
-    // is the path the author wrote, and duplicating it would say the same
-    // thing twice in two vocabularies.
-    private static void Stage(
-        string directory,
-        string reference,
-        Dictionary<string, string> files)
-    {
-        if (files.ContainsKey(reference)) return;
-        Result<string> text = ReadPackageFile(Combine(directory, reference));
-        if (text.Ok) files[reference] = text.Value;
-    }
+    // What a failure names: the package-relative path under the directory as
+    // given, with a forward slash, which every host this runs on accepts.
+    private static string Describe(string directory, string reference) =>
+        directory.Length == 0 ? reference : $"{directory.TrimEnd(Separators)}/{reference}";
+
+    private static readonly char[] Separators = { '/', '\\' };
 
     // UTF-8, and the BOM is NOT stripped — hazard S2, and the whole reason
     // this is not `File.ReadAllText`.

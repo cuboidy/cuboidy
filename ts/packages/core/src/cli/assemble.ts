@@ -12,13 +12,11 @@ import type { OrientedPart } from '../render/scene.js';
 import { computeRestWorldTransforms, pivotRotsOf } from '../rig-transform.js';
 import {
   MANIFEST_FILE,
-  palettePathsOf,
-  projectFilePaths,
-  resolveGeometries,
   resolveProject,
   type GeometryFile,
   type ResolvedPart as ProjectPart,
 } from '../project.js';
+import { stagePackageFiles } from '../package-loader.js';
 import { tryReadText } from './fs.js';
 
 // Shared assembly layer used by cuboidy-view (2D projection),
@@ -132,29 +130,18 @@ export async function loadAndAssemble(dir: string): Promise<LoadResult | LoadErr
   }
   const manifest = mR.value;
 
-  // Read every file the manifest references (§6.9 geometry list, §6.1 /
-  // §6.13 palettes, §6.3 external animations). An unreadable reference is a setup failure
-  // (exit 2) — same policy the fixed voxels.json had before the manifest
-  // could name other files.
-  const paths = projectFilePaths(manifest);
-  const files = new Map<string, string>();
-  for (const ref of [...paths.geometry, ...paths.palettes, ...paths.animations]) {
+  // Every file the package references, read by the one staging walk every
+  // loader shares (package-loader.ts). An unreadable reference is a setup
+  // failure here (exit 2) — same policy the fixed voxels.json had before the
+  // manifest could name other files — so the reader notes the first one.
+  let unreadable: string | null = null;
+  const files = await stagePackageFiles(manifest, async (ref) => {
     const text = await tryReadText(join(root, ref));
-    if (text === null) {
-      return { ok: false, message: `cannot read ${join(root, ref)}`, exitCode: 2 };
-    }
-    files.set(ref, text);
-  }
-  // §7.4 palette references live inside the geometry files, so they only
-  // become visible once those are read — hence a second round.
-  const staged = resolveGeometries(manifest, files);
-  for (const ref of palettePathsOf(staged.geometries)) {
-    if (files.has(ref)) continue;
-    const text = await tryReadText(join(root, ref));
-    if (text === null) {
-      return { ok: false, message: `cannot read ${join(root, ref)}`, exitCode: 2 };
-    }
-    files.set(ref, text);
+    if (text === null) unreadable ??= join(root, ref);
+    return text;
+  });
+  if (unreadable !== null) {
+    return { ok: false, message: `cannot read ${unreadable}`, exitCode: 2 };
   }
 
   const project = resolveProject(manifest, files);

@@ -197,9 +197,13 @@ visible until those have been read and parsed:
 is a handful of small files, so parsing twice is cheaper than threading a
 callback through the resolver.
 
-The reference does this in `cli/assemble.ts` and again in
-`cli/lint-runner.ts`, both dropped. Read either; the sequence is the contract,
-not the code.
+The reference writes it once, in `package-loader.ts` (`loadPackage(directory,
+read)`), and `cli/assemble.ts` and `cli/lint-runner.ts` both go through it. The
+C# port has the same function, `PackageLoader.Load(directory, read)`:
+`LoadDirectory` is `Load` over `System.IO`, and a host with storage of its own
+— the Godot addon's `FileAccess`, an archive — passes a reader rather than
+copying the steps. Copying them is how every loader once missed a palette the
+manifest names.
 
 Map keys are package-relative §8 paths as `projectFilePaths` returns them —
 forward slashes, no leading `./`, no drive letters. `normalizeRefPath` is NOT

@@ -121,6 +121,53 @@ public class PackageLoaderTests
         }
     }
 
+    // ----- Load(directory, read): the same walk over any storage ----------
+
+    [Test]
+    public void LoadReadsThroughTheReaderItIsGivenAndNothingElse()
+    {
+        // A package that exists nowhere on disk: the walk asks the reader for
+        // package-relative paths, and the directory is only a label.
+        var texts = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["cuboidy.json"] = """{"name":"m","palette":"colors.json","parts":[{"name":"head","geometry":{"size":[1,1,1],"voxels":[["0"]]}}]}""",
+            ["colors.json"] = """{"colors":["#FF0000"]}""",
+        };
+        var asked = new List<string>();
+        Result<CuboidyPackage> r = PackageLoader.Load("res://nowhere", path =>
+        {
+            asked.Add(path);
+            return texts.TryGetValue(path, out string? text) ? text : null;
+        });
+
+        Assert.That(r.Ok, Is.True, () => r.Message);
+        Assert.That(r.Value.Directory, Is.EqualTo("res://nowhere"));
+        Assert.That(r.Value.Project.Resolved, Is.True);
+        Assert.That(asked, Is.EqualTo(new[] { "cuboidy.json", "colors.json" }));
+    }
+
+    [Test]
+    public void LoadReportsAnAbsentManifestAgainstTheDirectory()
+    {
+        Result<CuboidyPackage> r = PackageLoader.Load("res://models/gone", _ => null);
+
+        Assert.That(r.Code, Is.EqualTo(CuboidyErrorCode.Missing));
+        Assert.That(r.Message, Is.EqualTo("cannot read res://models/gone/cuboidy.json"));
+    }
+
+    [Test]
+    public void AReaderCanAnswerTheManifestsNameWithAFileCalledSomethingElse()
+    {
+        // A model of one file kept under a name of its own -- a content hash,
+        // say -- is the reader's to map; the format's anchor name is unchanged.
+        Write("3f9a.json", """{"name":"m","palette":["#00FF00"],"parts":[{"name":"head","geometry":{"size":[1,1,1],"voxels":[["0"]]}}]}""");
+        Result<CuboidyPackage> r = PackageLoader.Load(_temp, path =>
+            path == "cuboidy.json" ? File.ReadAllText(Path.Combine(_temp, "3f9a.json")) : null);
+
+        Assert.That(r.Ok, Is.True, () => r.Message);
+        Assert.That(r.Value.Project.Parts.Keys, Is.EqualTo(new[] { "head" }));
+    }
+
     // ----- the manifest is the only thing that can fail the load ----------
 
     [Test]

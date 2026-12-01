@@ -11,6 +11,7 @@ from cuboidy import (
     WRONG_ARITY,
     CuboidyError,
     CuboidyModel,
+    load,
     parse_geometry_text,
     parse_manifest_text,
 )
@@ -114,6 +115,29 @@ class LoaderTests(unittest.TestCase):
     def test_without_a_manifest_there_is_no_package(self):
         r = CuboidyModel.load_files({"voxels.json": "{}"})
         self.assertEqual((r.ok, r.code), (False, MISSING))
+
+    def test_load_reads_through_the_reader_it_is_given(self):
+        # The same walk over any storage; the directory is only a label.
+        texts = {
+            "cuboidy.json": json.dumps({"name": "m", "palette": "colors.json", "parts": [
+                {"name": "a", "geometry": {"size": [1, 1, 1], "voxels": [["0"]]}}]}),
+            "colors.json": json.dumps({"colors": ["#FF0000"]}),
+        }
+        asked = []
+
+        def read(path):
+            asked.append(path)
+            return texts.get(path)
+
+        r = load("res://nowhere", read)
+        self.assertTrue(r.ok, r.message)
+        self.assertEqual(r.value.directory, "res://nowhere")
+        self.assertTrue(r.value.project.resolved)
+        self.assertEqual(asked, ["cuboidy.json", "colors.json"])
+
+    def test_load_reports_an_absent_manifest_against_the_directory(self):
+        r = load("res://models/gone", lambda path: None)
+        self.assertEqual((r.code, r.message), (MISSING, "cannot read res://models/gone/cuboidy.json"))
 
 
 if __name__ == "__main__":

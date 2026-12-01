@@ -2,13 +2,8 @@ import { readdir } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { parseManifest } from '../manifest.js';
 import type { Manifest } from '../manifest.js';
-import {
-  MANIFEST_FILE,
-  palettePathsOf,
-  projectFilePaths,
-  resolveGeometries,
-  resolveProject,
-} from '../project.js';
+import { MANIFEST_FILE, resolveProject } from '../project.js';
+import { stagePackageFiles } from '../package-loader.js';
 import { tryReadText } from './fs.js';
 import { CROSS_FILE, lintProject } from '../lint/project-lint.js';
 import { parseGeometryText } from '../geometry/parse.js';
@@ -113,7 +108,8 @@ export async function runLint(
   }
 
   // Referenced files (§6.9 geometry list with default, §6.1 / §6.13 / §7.4
-  // palettes, §6.3 external animations) are read here and resolved through the
+  // palettes, §6.3 external animations) are read by the one staging walk
+  // every loader shares (package-loader.ts) and resolved through the
   // shared project layer — the same layer view/query/snap and the editor
   // use, so lint agrees with them about what the model contains.
   // Unreadable files stay OUT of the map; resolveProject reports them as
@@ -126,23 +122,10 @@ export async function runLint(
   // `cannot read voxels.json`, for a file §6.9 says a reader "MUST NOT
   // demand" from a model that does not use it. There is no model here to
   // ask what it references.
-  const paths =
+  const files =
     manifest === null
-      ? { geometry: [], palettes: [], animations: [] }
-      : projectFilePaths(manifest);
-  const files = new Map<string, string>();
-  for (const ref of [...paths.geometry, ...paths.palettes, ...paths.animations]) {
-    const text = await tryReadText(join(root, ref));
-    if (text !== null) files.set(ref, text);
-  }
-  // §7.4 palette references live inside the geometry files, so they only
-  // become visible once those are read — hence a second round. Unreadable
-  // ones stay out of the map and resolveProject reports them as `missing`.
-  for (const ref of palettePathsOf(resolveGeometries(manifest, files).geometries)) {
-    if (files.has(ref)) continue;
-    const text = await tryReadText(join(root, ref));
-    if (text !== null) files.set(ref, text);
-  }
+      ? new Map<string, string>()
+      : await stagePackageFiles(manifest, (ref) => tryReadText(join(root, ref)));
 
   const project = resolveProject(manifest, files);
   for (const d of project.diagnostics) {
