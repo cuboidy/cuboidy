@@ -94,6 +94,19 @@ export function addPanelAt<Id extends string>(
   );
 }
 
+// Append a panel as a tab to the leaf at `path`, BEHIND whatever is active
+// there: for a panel an app puts back on its own, which must not take the
+// foreground from the one the person was looking at.
+export function addPanelBehindAt<Id extends string>(
+  root: LayoutNode<Id>,
+  path: readonly Side[],
+  id: Id,
+): LayoutNode<Id> {
+  return updateLeaf(root, path, (l) =>
+    l.panels.includes(id) ? l : { ...l, panels: [...l.panels, id] },
+  );
+}
+
 // Set the ratio of the split at `path`.
 export function withRatioAt<Id extends string>(
   root: LayoutNode<Id>,

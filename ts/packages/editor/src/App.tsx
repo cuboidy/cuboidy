@@ -30,7 +30,7 @@ import { usePartEdits } from './lib/usePartEdits.js';
 import { useProjectDocument } from './lib/useProjectDocument.js';
 import { useAnimationSession } from './lib/useAnimationSession.js';
 import type { LoadResult } from './lib/types.js';
-import { AppHeader, Dock, HeaderDivider, HeaderGroup, UndoRedoGroup, isPanelVisible, useDockLayout } from '@cuboidy/ui';
+import { AppHeader, Dock, HeaderDivider, HeaderGroup, UndoRedoGroup, addPanelBehindAt, closePanelAt, findLeafPath, isPanelVisible, useDockLayout } from '@cuboidy/ui';
 import {
   ALL_PANELS,
   MAIN_PANEL,
@@ -182,13 +182,49 @@ export function App({ staleLink }: Props) {
   // shared hook. In-memory only — layout is session-scoped by design (no
   // persistence); "Reset layout" restores the initial arrangement. Null =
   // every panel closed; App renders an add-panel state.
+  // The geometry tab is the model's first geometry FILE as text. A model of
+  // one file (§6.13, every part inline) has none, and the tab would stand
+  // there empty, so it is not offered then.
+  const hasGeometryFile = source?.primaryPath !== undefined;
+  const panels = useMemo(
+    () => (hasGeometryFile ? ALL_PANELS : ALL_PANELS.filter((p) => p !== 'geometry')),
+    [hasGeometryFile],
+  );
   const dock = useDockLayout<PanelId>({
     initial: initialLayout,
-    allPanels: ALL_PANELS,
+    allPanels: panels,
     titleOf: panelTitle,
     mainPanel: MAIN_PANEL,
   });
-  const { layout, closedPanels, openPanel } = dock;
+  const { layout, closedPanels, openPanel, setLayout } = dock;
+
+  // While the model has no geometry file the tab is out of the layout —
+  // after a load, and after Reset layout, which restores the default.
+  const modelOpen = source !== undefined;
+  useEffect(() => {
+    if (!modelOpen || hasGeometryFile) return;
+    setLayout((l) => {
+      const at = l === null ? null : findLeafPath(l, 'geometry');
+      return l === null || at === null ? l : closePanelAt(l, at, 'geometry');
+    });
+  }, [modelOpen, hasGeometryFile, layout, setLayout]);
+
+  // And when one appears (a model with files is opened after one without,
+  // or a geometry file is created), the tab comes back behind cuboidy.json,
+  // without taking the foreground. Only on that change, so a person who
+  // closes the tab keeps it closed.
+  const hadGeometryFile = useRef<boolean | null>(null);
+  useEffect(() => {
+    if (!modelOpen) return;
+    const before = hadGeometryFile.current;
+    hadGeometryFile.current = hasGeometryFile;
+    if (before !== false || !hasGeometryFile) return;
+    setLayout((l) => {
+      if (l === null || findLeafPath(l, 'geometry') !== null) return l;
+      const host = findLeafPath(l, 'manifest') ?? findLeafPath(l, MAIN_PANEL);
+      return host === null ? l : addPanelBehindAt(l, host, 'geometry');
+    });
+  }, [modelOpen, hasGeometryFile, setLayout]);
 
   // Creating a clip moves the editor to the anim view. Layout state lives
   // here, so the hook calls back rather than reaching for it.

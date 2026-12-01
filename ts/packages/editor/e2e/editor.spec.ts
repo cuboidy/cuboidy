@@ -619,3 +619,24 @@ test('extensions are shown read-only and carried by duplicate and rename', async
   await openTab(page, 'Console');
   await expect(page.locator('.console-entry.error')).toHaveCount(0);
 });
+
+// A model of one file has no geometry FILE, so there is no geometry tab to
+// show it in -- an empty one used to stand beside cuboidy.json. A model with
+// files has one, named after its first geometry file, and gets it back when
+// it is opened after one without.
+test('the geometry tab is there only when the model has a geometry file', async ({ page }) => {
+  await loadFolder(page, INLINE);
+  await expect(tab(page, 'cuboidy.json')).toBeVisible();
+  await expect(tab(page, 'voxels.json')).toHaveCount(0);
+  // Not after Reset layout either, which restores the default arrangement.
+  await page.getByRole('button', { name: 'Settings' }).click();
+  await page.getByRole('menuitem', { name: 'Reset layout' }).click();
+  await expect(tab(page, 'cuboidy.json')).toBeVisible();
+  await expect(tab(page, 'voxels.json')).toHaveCount(0);
+
+  await page.getByRole('button', { name: 'Load another' }).click();
+  await page.setInputFiles('input[webkitdirectory]', MULTIFILE);
+  await expect(tab(page, 'body.json')).toBeVisible();
+  // Put back behind the source tabs, not in front of the preview.
+  await expect(page.locator('.dock-tab.active', { hasText: /^Preview$/ })).toHaveCount(1);
+});

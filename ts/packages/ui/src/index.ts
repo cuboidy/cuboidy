@@ -32,7 +32,9 @@ export type { PanelContent } from './Dock.js';
 
 export {
   addPanelAt,
+  addPanelBehindAt,
   closePanelAt,
+  findLeafPath,
   isPanelVisible,
   leaf,
   openPanelById,
