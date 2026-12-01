@@ -8,7 +8,7 @@ import {
 import { type Geometry } from '@cuboidy/core';
 import { type ConsoleEntry } from './components/panels/ConsolePanel.js';
 import { lintSource } from './lib/lint.js';
-import { loadFromModelLink } from './lib/model-link.js';
+import { STALE_LINK_NOTICE } from './lib/paste-model.js';
 import { NO_REGION, assignColorSlots, modelRegions, regionViewGeometry, withColors, withNewRegions } from './lib/region-view.js';
 import { isOneFileModel } from './lib/save.js';
 
@@ -43,12 +43,13 @@ import type { PanelContent, PreviewTool, ViewMode } from '@cuboidy/ui';
 import type { PanelId } from './lib/panels.js';
 
 interface Props {
-  // A model carried in the address the editor was opened with
-  // (lib/model-link), already taken out of the address by main.tsx.
-  linkPayload: string | null;
+  // The address still carried a `#model=` from before models were pasted
+  // (lib/paste-model); main.tsx has already taken it out. The start screen
+  // says what to do instead.
+  staleLink: boolean;
 }
 
-export function App({ linkPayload }: Props) {
+export function App({ staleLink }: Props) {
   // The document, its undo history, and the parse state that gates
   // structural edits (lib/useProjectDocument).
   const {
@@ -466,23 +467,6 @@ export function App({ linkPayload }: Props) {
     [replaceDocument, resetPartState, openPanel],
   );
 
-  // Open the model the editor's address carried, once. The guard is for
-  // StrictMode's second effect run and for handleLoad changing identity
-  // while the payload is still unpacking: whichever run finishes loads it,
-  // and nothing after that loads it again over the user's edits.
-  const linkOpened = useRef(false);
-  useEffect(() => {
-    if (linkPayload === null || linkOpened.current) return;
-    let live = true;
-    void loadFromModelLink(linkPayload).then((result) => {
-      if (!live || linkOpened.current) return;
-      linkOpened.current = true;
-      handleLoad(result);
-    });
-    return () => {
-      live = false;
-    };
-  }, [linkPayload, handleLoad]);
 
   // Copy is offered for a one-file model (SPEC §6.9).
   const oneFile = useMemo(
@@ -706,6 +690,11 @@ export function App({ linkPayload }: Props) {
       </main>
       {loaded !== null && loaded.source === undefined && (
         <Notices loaded={loaded} />
+      )}
+      {loaded === null && staleLink && (
+        <aside className="notices">
+          <div className="notice">{STALE_LINK_NOTICE}</div>
+        </aside>
       )}
     </div>
   );

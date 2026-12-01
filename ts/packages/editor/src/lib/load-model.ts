@@ -33,7 +33,7 @@ export async function loadFromFile(file: File): Promise<LoadResult> {
 }
 
 // The same, for a manifest that arrived as text rather than as a file
-// (the editor's own link, lib/model-link).
+// (pasted from the clipboard, lib/paste-model).
 export function loadFromManifestText(text: string, name: string): LoadResult {
   return buildFolderResult(new Map([[MANIFEST_FILE, text]]), name);
 }

@@ -1,8 +1,9 @@
-import { useCallback, useState, type ChangeEvent, type DragEvent } from 'react';
-import { Folder } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState, type ChangeEvent, type DragEvent } from 'react';
+import { ClipboardPaste, Folder } from 'lucide-react';
 import { canUseDirectoryPicker, pickDirectory } from '@cuboidy/ui';
 import type { LoadResult } from '../../lib/types.js';
 import { loadFromDirectoryEntry, loadFromDirectoryHandle, loadFromFileList, loadSingleFile } from '../../lib/load-model.js';
+import { loadFromPastedText } from '../../lib/paste-model.js';
 
 interface Props {
   onLoad: (result: LoadResult) => void;
@@ -13,9 +14,47 @@ interface Props {
 // alternatives. On Chrome/Edge the FSA path is preferred (returns a
 // writable handle); on Firefox/Safari we fall back to the legacy
 // FileSystemEntry / webkitdirectory paths (read-only).
+//
+// Paste opens a model of one file from the clipboard (lib/paste-model) —
+// how a game hands a model over. Ctrl+V anywhere on this screen does the
+// same, and needs no permission: a paste event carries its text. The button
+// asks the browser to read the clipboard, which it may refuse; then a box
+// opens to paste into by hand.
 
 export function FileDropZone({ onLoad }: Props) {
   const [isDragging, setIsDragging] = useState(false);
+  const [pasteByHand, setPasteByHand] = useState(false);
+  const pasteBoxRef = useRef<HTMLTextAreaElement>(null);
+
+  // Only this screen listens: once a model is open, Ctrl+V belongs to the
+  // timeline's keyframe paste, and this component is gone.
+  useEffect(() => {
+    const onPaste = (e: ClipboardEvent) => {
+      const text = e.clipboardData?.getData('text/plain');
+      if (text === undefined) return;
+      e.preventDefault();
+      setPasteByHand(false);
+      onLoad(loadFromPastedText(text));
+    };
+    document.addEventListener('paste', onPaste);
+    return () => document.removeEventListener('paste', onPaste);
+  }, [onLoad]);
+
+  useEffect(() => {
+    if (pasteByHand) pasteBoxRef.current?.focus();
+  }, [pasteByHand]);
+
+  const handlePasteButton = useCallback(async () => {
+    let text: string;
+    try {
+      text = await navigator.clipboard.readText();
+    } catch {
+      setPasteByHand(true);
+      return;
+    }
+    setPasteByHand(false);
+    onLoad(loadFromPastedText(text));
+  }, [onLoad]);
 
   const handleDragOver = useCallback((e: DragEvent<HTMLDivElement>) => {
     e.preventDefault();
@@ -109,7 +148,29 @@ export function FileDropZone({ onLoad }: Props) {
           />
           <span>Open file</span>
         </label>
+        <button
+          type="button"
+          className="btn open-btn"
+          title="Open a model of one file from the clipboard (or press Ctrl+V)"
+          onClick={() => void handlePasteButton()}
+        >
+          <ClipboardPaste size={14} />
+          Paste
+        </button>
       </div>
+      <p className="dropzone-note">Ctrl+V on this page pastes a model you copied.</p>
+      {pasteByHand && (
+        <div className="paste-by-hand">
+          <p>The browser did not let this page read the clipboard. Paste the model here:</p>
+          <textarea
+            ref={pasteBoxRef}
+            aria-label="Paste the model here"
+            placeholder="Ctrl+V"
+            rows={3}
+            spellCheck={false}
+          />
+        </div>
+      )}
       {!hasFsa && (
         <p className="dropzone-note">
           Your browser does not support direct folder writeback. Edits will be

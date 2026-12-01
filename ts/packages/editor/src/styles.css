@@ -1099,6 +1099,35 @@ pre {
   display: none;
 }
 
+.dropzone .open-btn svg {
+  margin-right: 0.4rem;
+  vertical-align: -2px;
+}
+
+/* The browser would not let Paste read the clipboard: a box to paste into
+   by hand. Its paste is caught like Ctrl+V anywhere on the page. */
+.paste-by-hand {
+  margin-top: 1rem;
+  width: min(32rem, 100%);
+  font-size: 0.8rem;
+  color: var(--txt-2);
+}
+
+.paste-by-hand p {
+  margin: 0 0 0.4rem;
+}
+
+.paste-by-hand textarea {
+  width: 100%;
+  resize: none;
+  padding: 0.5rem;
+  background: var(--bg-0);
+  color: var(--txt-1);
+  border: 1px solid var(--line-2);
+  border-radius: var(--r-2);
+  font: inherit;
+}
+
 .dropzone-note {
   margin-top: 1rem;
   font-size: 0.8rem;

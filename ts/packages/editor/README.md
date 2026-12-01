@@ -37,12 +37,15 @@ and as red names in the Files tree. The Console also lists lint findings —
 the same rules as `cuboidy-lint` — and they follow the model as it is
 edited.
 
-**Opening from a link** — `…/editor/#model=<payload>` opens a one-file
-model carried in the address: base64url, unpadded, of the raw DEFLATE
-(`deflate-raw`) of the model's JSON in UTF-8. The payload stays in the
-fragment, so it never reaches the server, and the editor removes it from
-the address once read. It may unpack to at most 256 KB; anything larger,
-damaged or not a model is refused with the reason, and nothing opens.
+**Pasting** — **Paste** on the start screen, or Ctrl+V anywhere on it,
+opens a one-file model from the clipboard: its JSON as text, as Copy
+writes it. It may be at most 256 KB in UTF-8; anything larger, not JSON or
+not a model is refused with the reason, and nothing opens. Ctrl+V needs no
+permission; the button asks the browser to read the clipboard, and if it
+refuses, a box opens to paste into. This is how a game hands a model over.
+Models used to come in the address (`#model=`), which Chrome took for a
+dangerous site; an address that still carries one is cleared, with a note
+to paste instead.
 
 **Views** — a dockable panel layout (drag tabs to split/rearrange) with
 three 3D modes:
@@ -95,7 +98,7 @@ three 3D modes:
 Access API) or a ZIP download elsewhere; Export produces a packed
 `.cuboidy`. A one-file model (every part, palette and clip inline) also
 has **Copy**, which puts it on the clipboard as minified JSON — the way
-back to a page that opened it by link — and its `cuboidy.json` download
+back to the game it was pasted from — and its `cuboidy.json` download
 is minified too.
 
 ## Tests
@@ -108,7 +111,7 @@ npm run test:e2e       # Playwright (headless Chromium, boots vite on :5199)
 The E2E suite covers multi-file and one-file project loading, the
 reparse/structural-edit race fixes, undo consistency, lint findings,
 socket publication, the model and part fields above, regions, and opening
-by link and Copy.
+by pasting and Copy.
 
 ## Tech stack
 

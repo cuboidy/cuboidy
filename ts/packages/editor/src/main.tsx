@@ -1,7 +1,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { App } from './App.js';
-import { takeModelLinkPayload } from './lib/model-link.js';
+import { takeStaleModelLink } from './lib/paste-model.js';
 // Self-hosted UI + code fonts (bundled, so the editor works offline).
 import '@fontsource/ibm-plex-sans/400.css';
 import '@fontsource/ibm-plex-sans/500.css';
@@ -27,9 +27,9 @@ if (rootEl === null) {
 }
 // Taken here, before the first render, so StrictMode's doubled renders and
 // effects cannot read the address twice — or once after it was cleared.
-const linkPayload = takeModelLinkPayload();
+const staleLink = takeStaleModelLink();
 createRoot(rootEl).render(
   <StrictMode>
-    <App linkPayload={linkPayload} />
+    <App staleLink={staleLink} />
   </StrictMode>,
 );

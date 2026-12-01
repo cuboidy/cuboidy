@@ -12,8 +12,8 @@ interface Props {
 }
 
 // Copies a one-file model to the clipboard as its minified JSON — the way
-// back for a model that came in by link (lib/model-link): the page that
-// made the link reads it from the clipboard. App renders this only for a
+// back for a model that was pasted in (lib/paste-model): the game that
+// handed it over reads it from the clipboard. App renders this only for a
 // one-file model (lib/save isOneFileModel).
 //
 // A browser may refuse the clipboard (an insecure origin, a denied
