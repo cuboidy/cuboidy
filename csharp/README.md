@@ -84,7 +84,7 @@ of them pass every test written under `en-US`.
 
 ## How it is checked
 
-- **`fixtures/`** — the negative corpus. 71 documents, each reporting the
+- **`fixtures/`** — the negative corpus. 72 documents, each reporting the
   §11.2 code its directory is named after, plus two packages that must not
   resolve (§11.6). And `fixtures/resolves/`, packages that must: read off
   disk by `PackageLoader`, they load clean and fully resolved.

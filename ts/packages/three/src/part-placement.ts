@@ -35,13 +35,16 @@ export interface PartPlacement {
   // Where the voxel grid's own origin goes inside the scaled group: −pivot,
   // so the grid's `pivot.pos` lands on the group origin.
   pivotOffset: [number, number, number];
-  // §6.5 `visible`, keyed by the animation. A part hidden by the VIEWER is
-  // a separate matter and stays with the caller.
+  // §6.5 `visible` from the pose, or — with no pose — the part's §6.2 rest
+  // visibility. A part hidden by the VIEWER is a separate matter and stays
+  // with the caller.
   visible: boolean;
 }
 
-// The pose a part holds when no clip is playing, and what a part absent
-// from a sampled pose map falls back to (§6.5 defaults).
+// The §6.5 defaults with `visible: true`. Kept for callers that build a pose
+// by hand; to place a part at REST, pass no pose to `partPlacement`, which
+// then reads the part's own rest visibility (§6.2) — this constant cannot,
+// since it does not know which part it is for.
 export const REST_POSE: Pose = {
   rot: [0, 0, 0],
   pos: [0, 0, 0],
@@ -49,10 +52,18 @@ export const REST_POSE: Pose = {
   visible: true,
 };
 
+// `pose` is the part's sampled pose (`sampleAnimation(clip, t,
+// restVisibility(manifest))`), or undefined for a part the clip does not
+// animate or for the rest pose — which is then drawn by its §6.2 rest
+// visibility.
 export function partPlacement(
   node: RigNode,
-  pose: Pose = REST_POSE,
+  posed?: Pose,
 ): PartPlacement {
+  const pose: Pose = posed ?? {
+    ...REST_POSE,
+    visible: node.manifestPart?.visible !== false,
+  };
   const basePos: Vec3Tuple = node.manifestPart?.position ?? [0, 0, 0];
   const pivotRot = node.part.pivot.rot;
   const piv = node.part.pivot.pos;

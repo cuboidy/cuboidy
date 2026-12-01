@@ -22,6 +22,9 @@ export const INLINE = resolve(REPO_ROOT, 'ts/testdata/inline');
 // in its own file — the shared positive fixture every implementation reads.
 export const EXTENSIONS = resolve(REPO_ROOT, 'fixtures/resolves/extensions');
 
+// SPEC §6.2 rest visibility: a closed eye hidden at rest, shown by a blink.
+export const REST_VISIBILITY = resolve(REPO_ROOT, 'fixtures/resolves/rest-visibility');
+
 // Open the editor and load a model folder through the legacy
 // <input webkitdirectory> path. Chromium normally exposes the FSA
 // showDirectoryPicker (which Playwright can't drive), so the init

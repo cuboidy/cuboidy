@@ -67,6 +67,14 @@ public sealed record ManifestPart(
     // property rather than another positional parameter, so a caller that
     // constructs or deconstructs a ManifestPart keeps compiling.
     public OrderedMap<JsonElement>? Extensions { get; init; }
+
+    // SPEC §6.2 (v0.13): rest visibility. False keeps the part out of the rest
+    // pose and out of any clip until a keyframe shows it; a track's `visible`
+    // starts from it (§6.5). Null when the field is absent, which is visible.
+    public bool? Visible { get; init; }
+
+    // The value §6.2 means: absent is visible.
+    public bool RestVisible => Visible != false;
 }
 
 // SPEC §6.12: one entry of the manifest's `sockets` map — a published name
@@ -399,7 +407,7 @@ public static class ManifestReader
     private static ManifestPart ReadPart(JsonElement e, DocPath at)
     {
         ObjectFields fields = JsonRead.Fields(
-            e, at, "name", "parent", "position", "rotation", "scale", "openBoundaries", "geometry",
+            e, at, "name", "parent", "position", "rotation", "scale", "visible", "openBoundaries", "geometry",
             "extensions");
         return new ManifestPart(
             JsonRead.IdentifierValue(fields.Required("name"), at.Add("name")),
@@ -422,6 +430,9 @@ public static class ManifestReader
                 ? ReadPartGeometry(geometryEl, at.Add("geometry"))
                 : null)
         {
+            Visible = fields.TryGet("visible", out JsonElement visibleEl)
+                ? JsonRead.Bool(visibleEl, at.Add("visible"))
+                : null,
             Extensions = fields.TryGet("extensions", out JsonElement extensionsEl)
                 ? ExtensionsSchema.Read(extensionsEl, at.Add("extensions"))
                 : null,

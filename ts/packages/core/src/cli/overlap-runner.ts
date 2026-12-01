@@ -1,5 +1,5 @@
 import { loadAndAssemble, type Assembly } from './assemble.js';
-import { sampleAnimation, sampleTimes, type Pose } from '../animation.js';
+import { restVisibility, sampleAnimation, sampleTimes, type Pose } from '../animation.js';
 import {
   composeScale,
   computeWorldTransforms,
@@ -142,8 +142,9 @@ function place(
   const out: Placed[] = [];
   for (const rp of asm.resolvedParts) {
     const pose = poses?.get(rp.name);
-    // A part a clip has hidden holds no volume while it is hidden.
-    if (pose !== undefined && !pose.visible) continue;
+    // A part a clip has hidden holds no volume while it is hidden, nor one
+    // hidden at rest that the clip does not show (§6.2).
+    if (!(pose?.visible ?? rp.restVisible)) continue;
     const wt = world.get(rp.name);
     if (wt === undefined) continue;
     out.push({
@@ -344,7 +345,7 @@ export function findOverlap(
   if (opts.samples > 0) {
     for (const [clipName, clip] of asm.animations) {
       for (const t of sampleTimes(clip, opts.samples)) {
-        const posed = place(asm, sampleAnimation(clip, t));
+        const posed = place(asm, sampleAnimation(clip, t, restVisibility(asm.manifest)));
         recordInside(posed, `${clipName} t=${t.toFixed(3)}`);
         for (const p of posed) {
           const dead = stillDead.get(p.name);

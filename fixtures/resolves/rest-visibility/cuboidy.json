@@ -1,0 +1,74 @@
+{
+  "name": "blinker",
+  "version": "0.13",
+  "palette": ["#d9a066", "#ffffff", "#222034", "#8f563b", "#df7126"],
+  "parts": [
+    {
+      "name": "head",
+      "geometry": {
+        "size": [4, 4, 3],
+        "voxels": [
+          ["0000", "0000", "0000"],
+          ["0000", "0000", "0000"],
+          ["0000", "0000", "0000"],
+          ["0000", "0000", "0000"]
+        ]
+      }
+    },
+    {
+      "name": "eye_open",
+      "parent": "head",
+      "position": [0, 2, -2],
+      "geometry": {
+        "size": [3, 1, 1],
+        "pivot": { "pos": [1.5, 0, 0.5] },
+        "voxels": [["121"]]
+      }
+    },
+    {
+      "name": "eye_closed",
+      "parent": "head",
+      "position": [0, 2, -2],
+      "visible": false,
+      "geometry": {
+        "size": [3, 1, 1],
+        "pivot": { "pos": [1.5, 0, 0.5] },
+        "voxels": [["333"]]
+      }
+    },
+    {
+      "name": "flower",
+      "parent": "head",
+      "position": [0, 4, 0],
+      "geometry": {
+        "size": [1, 2, 1],
+        "pivot": { "pos": [0.5, 0, 0.5] },
+        "voxels": [["4"], ["4"]]
+      }
+    }
+  ],
+  "animations": {
+    "blink": {
+      "duration": 2.0,
+      "loop": true,
+      "parts": {
+        "eye_open": { "0.0": {}, "1.8": { "visible": false }, "1.9": { "visible": true } },
+        "eye_closed": { "0.0": {}, "1.8": { "visible": true }, "1.9": { "visible": false } }
+      }
+    },
+    "nod": {
+      "duration": 1.0,
+      "loop": true,
+      "parts": {
+        "head": { "0.0": { "rot": [0, 0, 0] }, "0.5": { "rot": [10, 0, 0] }, "1.0": { "rot": [0, 0, 0] } }
+      }
+    },
+    "pop": {
+      "duration": 1.0,
+      "loop": false,
+      "parts": {
+        "flower": { "0.0": { "scale": [0, 0, 0] }, "0.5": { "scale": [1, 0, 1] }, "1.0": { "scale": [1, 1, 1] } }
+      }
+    }
+  }
+}

@@ -70,7 +70,9 @@ three 3D modes:
   (§6.15, kept to one line and 200 code points), and `openBoundaries`
   (§6.14)
 - Part fields (Properties): parent, position, rest rotation and rest
-  `scale` (§6.2, every factor > 0), the part's own `openBoundaries`; its
+  `scale` (§6.2, every factor > 0), visible at rest (§6.2 `visible`; a part
+  hidden at rest is left out of the rig view except while it is selected),
+  the part's own `openBoundaries`; its
   shape's size, pivot and sockets, and which sockets the model publishes
   (§6.12)
 - Part operations: create (with target-file picker), rename, delete,

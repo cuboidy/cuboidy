@@ -45,6 +45,7 @@ interface Props {
   // Toggle off = drop the field ([1,1,1]), like rotation.
   onChangeScale: (partName: string, axis: 0 | 1 | 2, value: number) => void;
   onToggleScale: (partName: string, on: boolean) => void;
+  onToggleRestVisible: (partName: string, visible: boolean) => void;
   // SPEC §6.14 planes of the part's own bounds; empty = closed (key dropped).
   onChangeOpenBoundaries: (partName: string, planes: BoundaryFace[]) => void;
   onRenamePart: (oldName: string, newName: string) => void;
@@ -97,6 +98,7 @@ export function PartProperties({
   onToggleRotation,
   onChangeScale,
   onToggleScale,
+  onToggleRestVisible,
   onChangeOpenBoundaries,
   onRenamePart,
   onDeletePart,
@@ -218,6 +220,7 @@ export function PartProperties({
             onToggleRotation={onToggleRotation}
             onChangeScale={onChangeScale}
             onToggleScale={onToggleScale}
+            onToggleRestVisible={onToggleRestVisible}
             onChangeOpenBoundaries={onChangeOpenBoundaries}
           />
         )}
@@ -306,6 +309,7 @@ interface RigFieldsProps {
   onToggleRotation: (partName: string, on: boolean) => void;
   onChangeScale: (partName: string, axis: 0 | 1 | 2, value: number) => void;
   onToggleScale: (partName: string, on: boolean) => void;
+  onToggleRestVisible: (partName: string, visible: boolean) => void;
   onChangeOpenBoundaries: (partName: string, planes: BoundaryFace[]) => void;
 }
 
@@ -320,6 +324,7 @@ function RigFields({
   onToggleRotation,
   onChangeScale,
   onToggleScale,
+  onToggleRestVisible,
   onChangeOpenBoundaries,
 }: RigFieldsProps) {
   const position = manifestPart?.position ?? [0, 0, 0];
@@ -395,6 +400,19 @@ function RigFields({
           ))}
         </div>
       )}
+      <label
+        className="property-check"
+        title="Off: hidden in the rest pose, and in any clip until a key shows it (SPEC §6.2) — a closed eye that only a blink shows"
+      >
+        <input
+          type="checkbox"
+          checked={manifestPart?.visible !== false}
+          disabled={disabled}
+          aria-label="Visible at rest"
+          onChange={(e) => onToggleRestVisible(selectedPart, e.target.checked)}
+        />
+        <span>visible at rest</span>
+      </label>
       <label className="property-check">
         <input
           type="checkbox"

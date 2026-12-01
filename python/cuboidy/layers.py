@@ -28,7 +28,7 @@ from __future__ import annotations
 
 import math
 from dataclasses import dataclass
-from typing import Dict, Iterable, Mapping, Optional, Sequence, Tuple
+from typing import Callable, Dict, Iterable, Mapping, Optional, Sequence, Tuple
 
 from .animation import DEFAULT_POSE, InlineAnimation, Pose, sample_animation
 from .geometry.types import Vec3
@@ -52,10 +52,17 @@ class Layer:
             object.__setattr__(self, "parts", tuple(self.parts))
 
 
-def layered_pose(clips: Mapping[str, InlineAnimation], layers: Iterable[Layer]) -> Dict[str, Pose]:
-    """The stack applied over the rest pose. `clips` is `CuboidyModel.clips`.
-    KeyError for a layer naming a clip that is not there; a caller that wants a
-    stand-in resolves it first (see `cuboidy.profile`)."""
+def layered_pose(
+    clips: Mapping[str, InlineAnimation],
+    layers: Iterable[Layer],
+    rest_visible: Optional[Callable[[str], bool]] = None,
+) -> Dict[str, Pose]:
+    """The stack applied over the rest pose. `clips` is `CuboidyModel.clips`
+    and `rest_visible` its `rest_visible` (§6.2): where each track's `visible`
+    starts, and what an `add` layer lays its change over. KeyError for a layer
+    naming a clip that is not there; a caller that wants a stand-in resolves it
+    first (see `cuboidy.profile`)."""
+    rest = rest_visible if rest_visible is not None else (lambda _part: True)
     out: Dict[str, Pose] = {}
     for layer in layers:
         clip = clips.get(layer.clip)
@@ -64,12 +71,12 @@ def layered_pose(clips: Mapping[str, InlineAnimation], layers: Iterable[Layer]) 
             raise KeyError(f"no animation '{layer.clip}'{has}")
         if layer.mode == "once" and not (0.0 <= layer.time <= clip.duration):
             continue
-        sampled = sample_animation(clip, layer.time)
+        sampled = sample_animation(clip, layer.time, rest)
         for part, pose in sampled.items():
             if layer.parts is not None and part not in layer.parts:
                 continue
             if layer.mode == "add":
-                out[part] = add_pose(out.get(part, DEFAULT_POSE), pose)
+                out[part] = add_pose(out.get(part, DEFAULT_POSE._replace(visible=rest(part))), pose)
             else:
                 out[part] = pose
     return out

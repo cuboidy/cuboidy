@@ -227,7 +227,7 @@ class _ResolvedKey(NamedTuple):
     ease_scale: str
 
 
-def _resolve_track(track: AnimationTrack) -> List[_ResolvedKey]:
+def _resolve_track(track: AnimationTrack, rest_visible: bool = True) -> List[_ResolvedKey]:
     """§6.5 carryover + §6.6 order: time keys to numbers (non-numeric dropped
     defensively), sorted ascending -- `sorted` is stable, as
     `Array.prototype.sort` is -- then each key's omitted VALUE fields filled
@@ -244,7 +244,8 @@ def _resolve_track(track: AnimationTrack) -> List[_ResolvedKey]:
     timed.sort(key=lambda e: e[0])
 
     out: List[_ResolvedKey] = []
-    previous = DEFAULT_POSE
+    # `visible` starts from the part's §6.2 rest visibility (§6.5).
+    previous = DEFAULT_POSE._replace(visible=rest_visible)
     for t, kf in timed:
         pose = Pose(
             previous.rot if kf.rot is None else kf.rot,
@@ -323,14 +324,15 @@ def clamp_to_clip(time: float, duration: float, loop: bool) -> float:
     return wrapped + duration if wrapped < 0 else wrapped
 
 
-def sample_part(track: AnimationTrack, time: float, duration: float, loop: bool) -> Pose:
-    """SPEC §6.7: one part's track at `time` seconds."""
-    return _sample_keys(_resolve_track(track), time, duration, loop)
+def sample_part(track: AnimationTrack, time: float, duration: float, loop: bool, rest_visible: bool = True) -> Pose:
+    """SPEC §6.7: one part's track at `time` seconds. `rest_visible` is the
+    part's §6.2 rest visibility, where `visible` starts."""
+    return _sample_keys(_resolve_track(track, rest_visible), time, duration, loop, rest_visible)
 
 
-def _sample_keys(keys: List[_ResolvedKey], time: float, duration: float, loop: bool) -> Pose:
+def _sample_keys(keys: List[_ResolvedKey], time: float, duration: float, loop: bool, rest_visible: bool = True) -> Pose:
     if not keys:
-        return DEFAULT_POSE
+        return DEFAULT_POSE._replace(visible=rest_visible)
     first = keys[0]
     last = keys[-1]
     t = _snap_to_key(keys, clamp_to_clip(time, duration, loop), time, duration)
@@ -361,10 +363,16 @@ def _sample_keys(keys: List[_ResolvedKey], time: float, duration: float, loop: b
     return Pose(rot, pos, scale, _step_visible(keys, t))
 
 
-def sample_animation(animation: InlineAnimation, time: float) -> Dict[str, Pose]:
+def sample_animation(
+    animation: InlineAnimation, time: float, rest_visible: Optional[Callable[[str], bool]] = None
+) -> Dict[str, Pose]:
     """Every animated part of a clip at `time` seconds. Parts the clip does not
-    animate are ABSENT (rest pose); a track naming a part the model lacks is
-    the renderer's to skip (§6.8)."""
+    animate are ABSENT (rest pose, drawn by their §6.2 rest visibility); a
+    track naming a part the model lacks is the renderer's to skip (§6.8).
+    `rest_visible(part)` is where each track's `visible` starts (§6.5)."""
     return {
-        part: sample_part(track, time, animation.duration, animation.loop) for part, track in animation.parts.items()
+        part: sample_part(
+            track, time, animation.duration, animation.loop, rest_visible(part) if rest_visible is not None else True
+        )
+        for part, track in animation.parts.items()
     }

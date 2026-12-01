@@ -104,7 +104,15 @@ class CuboidyModel:
         if animation is None:
             has = f" (has: {', '.join(self.clips)})" if self.clips else ""
             raise KeyError(f"model '{self.name}' has no animation '{clip}'{has}")
-        return sample_animation(animation, time)
+        return sample_animation(animation, time, self.rest_visible)
+
+    def rest_visible(self, part: str) -> bool:
+        """§6.2 rest visibility by part name: False only for a manifest part
+        that says `"visible": false`. A name the manifest lacks is visible."""
+        for mp in self.manifest.parts:
+            if mp.name == part:
+                return mp.rest_visible
+        return True
 
     def world_transforms(self, poses: Optional[Mapping[str, Pose]] = None) -> Dict[str, Frame]:
         """§7.7 placement per part, every part after its effective parent."""
@@ -128,7 +136,9 @@ class CuboidyModel:
             if resolved is None:
                 continue
             pose = poses.get(name) if poses is not None else None
-            p = pose if pose is not None else DEFAULT_POSE
+            # A part the pose does not mention is at rest, drawn by its §6.2
+            # rest visibility.
+            p = pose if pose is not None else DEFAULT_POSE._replace(visible=self.rest_visible(name))
             scale = compose_scale(rest_scales.get(name), p.scale) or _ONE
             out.append(Placement(name, frame, resolved.part.pivot.pos, scale, p.visible))
         return out

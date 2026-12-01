@@ -3,7 +3,44 @@
 Revision history for [SPEC.md](SPEC.md). Newest first. Section numbers refer to
 the spec as it stands now.
 
-## v0.12 (draft — current)
+## v0.13 (draft — current)
+
+### A part can be hidden at rest — `visible`, §6.2
+
+A manifest part gains an optional `visible`. `false` keeps it out of the rest
+pose, and out of every animation until a keyframe shows it: a track's
+`visible` now starts from the part's rest visibility instead of `true`
+(§6.5).
+
+```json
+{ "name": "eye_closed", "parent": "head", "visible": false }
+```
+
+The case is a part that only a clip shows — the closed eye a blink swaps in.
+With nowhere to say so, it was drawn at rest, so every still, the editor and
+every other clip's gif showed both eyes at once, flickering where they
+overlap. Keying `visible: false` into every other clip is the only way out
+the format offered, and a clip borrowed from another model cannot carry it.
+
+- **The part's own voxels only.** Its children, its sockets and its place in
+  the rig are unchanged.
+- **Every clip decides afresh**: one that keys the part's `visible` follows
+  its keys from the rest value; one that does not keeps the rest value.
+- **W09** no longer reports an unkeyed flipbook frame that is hidden at rest:
+  it stays hidden, which is what hiding the frames but the first is for. W10
+  still says whether exactly one frame is on at every instant.
+
+### §6.5 says a keyframe `scale` of `0` is valid
+
+It was accepted and nowhere stated. A factor of `0` flattens the part onto its
+pivot along that axis, and `[0, 0, 0]` collapses it to nothing; growing it
+out of `0` is the point. A renderer must accept it. The rest `scale` of §6.2
+stays strictly positive.
+
+**The version moves to 0.13.** A 0.12 reader reports a part's `visible` as
+`unknown`, so a document that uses it is a 0.13 document.
+
+## v0.12 (draft)
 
 ### A consumer's own data — `extensions`, §6.16
 

@@ -196,9 +196,29 @@ export interface Pose {
   visible: boolean;
 }
 
-// SPEC §6.5 first-keyframe defaults.
-function defaultPose(): Pose {
-  return { rot: [0, 0, 0], pos: [0, 0, 0], scale: [1, 1, 1], visible: true };
+// SPEC §6.5 first-keyframe defaults. `visible` starts from the part's REST
+// visibility (§6.2 `visible`), not from true: a part hidden at rest — the
+// closed eye of a blink — stays hidden in a clip until a keyframe shows it.
+function defaultPose(restVisible = true): Pose {
+  return { rot: [0, 0, 0], pos: [0, 0, 0], scale: [1, 1, 1], visible: restVisible };
+}
+
+// A part's rest visibility (SPEC §6.2), by name: false only for a manifest
+// part that says `"visible": false`. A name the manifest does not have — a
+// track for a part this model lacks (§6.8) — is visible, which is what it
+// always was.
+export type RestVisibility = (part: string) => boolean;
+
+export const ALL_VISIBLE: RestVisibility = () => true;
+
+export function restVisibility(
+  manifest: { parts: ReadonlyArray<{ name: string; visible?: boolean | undefined }> } | null | undefined,
+): RestVisibility {
+  const hidden = new Set<string>();
+  for (const p of manifest?.parts ?? []) {
+    if (p.visible === false) hidden.add(p.name);
+  }
+  return hidden.size === 0 ? ALL_VISIBLE : (part) => !hidden.has(part);
 }
 
 // Narrows the §6.3 union: true for an inline object, false for a string ref.
@@ -225,14 +245,14 @@ interface ResolvedKey extends Pose {
 // the §6.5 defaults). `ease` is exempt from carryover: each key's outgoing
 // curves come only from its own map. The result is a dense, time-sorted
 // pose list.
-function resolveTrack(track: AnimationTrack): ResolvedKey[] {
+function resolveTrack(track: AnimationTrack, restVisible = true): ResolvedKey[] {
   const sorted = Object.keys(track)
     .map((k) => ({ k, t: Number(k) }))
     .filter((e) => Number.isFinite(e.t))
     .sort((a, b) => a.t - b.t);
 
   const out: ResolvedKey[] = [];
-  let prev = defaultPose();
+  let prev = defaultPose(restVisible);
   for (const { k, t } of sorted) {
     const kf = track[k]!;
     const resolved: Pose = {
@@ -403,14 +423,18 @@ export function clampToClip(
 //   - loop: time wraps modulo duration; the tail interval (last key →
 //     duration) interpolates toward the "0.0" keyframe (§6.7)
 //   - no loop: time clamps to [0, duration]; values hold past the last key
+//
+// `restVisible` is the part's §6.2 rest visibility: where `visible` starts
+// before any keyframe sets it.
 export function samplePart(
   track: AnimationTrack,
   time: number,
   duration: number,
   loop: boolean,
+  restVisible = true,
 ): Pose {
-  const keys = resolveTrack(track);
-  if (keys.length === 0) return defaultPose();
+  const keys = resolveTrack(track, restVisible);
+  if (keys.length === 0) return defaultPose(restVisible);
 
   const first = keys[0]!;
   const last = keys[keys.length - 1]!;
@@ -466,13 +490,20 @@ export function samplePart(
 // are absent from the map (the renderer treats them as rest pose). SPEC §6.8
 // (animation targets a part the model lacks) is the renderer's concern — it
 // simply has no part to apply the pose to.
+//
+// `rest` is the model's rest visibility (`restVisibility(manifest)`): a
+// track's `visible` starts from it (§6.5). Pass it whenever the model has a
+// manifest; without it every track starts visible, which is wrong for a part
+// hidden at rest. A part the clip does not animate is absent here, and is
+// drawn — or not — by its rest visibility.
 export function sampleAnimation(
   anim: InlineAnimation,
   time: number,
+  rest: RestVisibility = ALL_VISIBLE,
 ): Map<string, Pose> {
   const out = new Map<string, Pose>();
   for (const [name, track] of Object.entries(anim.parts)) {
-    out.set(name, samplePart(track, time, anim.duration, anim.loop));
+    out.set(name, samplePart(track, time, anim.duration, anim.loop, rest(name)));
   }
   return out;
 }

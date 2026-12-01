@@ -5465,3 +5465,495 @@ mesh-part lid faces=22 opaque-faces=22 opaque-split=ok materials=0.000000:1.0000
 mesh faces=20 digest=956472cb
 mesh-part body faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o,1.000000:0.300000:0.000000:o
 mesh-part cap faces=6 opaque-faces=6 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility rest
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=-1
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=0
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=1
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=2
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=3
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=4
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=5
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=6
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=7
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=8
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=9
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=10
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=11
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=12
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=13
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=14
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=15
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=16
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=17
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=18
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=19
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=20
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=21
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=22
+mesh faces=104 digest=76fd94f7
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open hidden
+mesh-part eye_closed faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=23
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=24
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility blink k=25
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=-1
+mesh faces=104 digest=16b8307c
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=0
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=1
+mesh faces=104 digest=16b8307c
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=2
+mesh faces=104 digest=6c3dd380
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=3
+mesh faces=104 digest=4e3b2ea8
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=4
+mesh faces=104 digest=ebda88b0
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=5
+mesh faces=104 digest=4f682c96
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=6
+mesh faces=104 digest=6f78e8ea
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=7
+mesh faces=104 digest=ac26c33e
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=8
+mesh faces=104 digest=e355cd70
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=9
+mesh faces=104 digest=cb67c22c
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=10
+mesh faces=104 digest=2a26cea2
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=11
+mesh faces=104 digest=a81c0dd8
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=12
+mesh faces=104 digest=23b573dc
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=13
+mesh faces=104 digest=a81c0dd8
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=14
+mesh faces=104 digest=2a26cea2
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=15
+mesh faces=104 digest=cb67c22c
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=16
+mesh faces=104 digest=e355cd70
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=17
+mesh faces=104 digest=ac26c33e
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=18
+mesh faces=104 digest=6f78e8ea
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=19
+mesh faces=104 digest=4f682c96
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=20
+mesh faces=104 digest=ebda88b0
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=21
+mesh faces=104 digest=4e3b2ea8
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=22
+mesh faces=104 digest=6c3dd380
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=23
+mesh faces=104 digest=16b8307c
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=24
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility nod k=25
+mesh faces=104 digest=16b8307c
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=-1
+mesh faces=104 digest=4f15ab25
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=0
+mesh faces=104 digest=4f15ab25
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=1
+mesh faces=104 digest=a9b860ad
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=2
+mesh faces=104 digest=5888d8f1
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=3
+mesh faces=104 digest=c2f28a6d
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=4
+mesh faces=104 digest=597e8b55
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=5
+mesh faces=104 digest=776a2e69
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=6
+mesh faces=104 digest=04263fa5
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=7
+mesh faces=104 digest=dfa7a701
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=8
+mesh faces=104 digest=88197531
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=9
+mesh faces=104 digest=70dfcdb9
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=10
+mesh faces=104 digest=a1c180a9
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=11
+mesh faces=104 digest=167066d5
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=12
+mesh faces=104 digest=a6336ccd
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=13
+mesh faces=104 digest=f0623491
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=14
+mesh faces=104 digest=bed64945
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=15
+mesh faces=104 digest=4f7a4629
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=16
+mesh faces=104 digest=48d95349
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=17
+mesh faces=104 digest=b13b48ad
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=18
+mesh faces=104 digest=8468d331
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=19
+mesh faces=104 digest=7284c065
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=20
+mesh faces=104 digest=22e94ac1
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=21
+mesh faces=104 digest=34047f65
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=22
+mesh faces=104 digest=a6a516bd
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=23
+mesh faces=104 digest=8d841cb1
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=24
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+## resolves/rest-visibility pop k=25
+mesh faces=104 digest=b6ba6299
+mesh-part head faces=80 opaque-faces=80 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_open faces=14 opaque-faces=14 opaque-split=ok materials=0.000000:1.000000:0.000000:o
+mesh-part eye_closed hidden
+mesh-part flower faces=10 opaque-faces=10 opaque-split=ok materials=0.000000:1.000000:0.000000:o

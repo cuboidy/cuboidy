@@ -109,6 +109,8 @@ fixtures/
 │   │   │                              character, and a reader over
 │   │   │                              System.Text.Json cannot even read it
 │   │   │                              as a string
+│   │   ├── part-visible-not-bool.json §6.2 a part's rest `visible` that is a
+│   │   │                              string, not a boolean
 │   │   ├── extensions-not-object.json §6.16 `extensions` that is an array, not
 │   │   │                              an object of namespaces
 │   │   ├── extensions-namespace.json  §6.16 a namespace (`my game`) that fails
@@ -161,11 +163,18 @@ fixtures/
                                        parts, and one inline part names
                                        another, `skins/cap.json`. Neither is
                                        referenced by any geometry file
-    └── extensions/                    §6.16 extensions in all three places —
-                                       the manifest, a part, a clip inline and
-                                       a clip in its own file — which must
-                                       pose and mesh exactly as the same
-                                       package with every one removed
+    ├── extensions/                    §6.16 extensions in all three places —
+    │                                  the manifest, a part, a clip inline and
+    │                                  a clip in its own file — which must
+    │                                  pose and mesh exactly as the same
+    │                                  package with every one removed
+    └── rest-visibility/               §6.2 a closed eye hidden at rest: hidden
+                                       at rest and in `nod`, which never keys
+                                       it; in `blink`, hidden until the key at
+                                       1.8 shows it, though its first key
+                                       omits `visible` (§6.5 starts from the
+                                       rest value); and `pop`, a §6.5 `scale`
+                                       of 0 growing a flower from its pivot
 ```
 
 ### `project/` fixtures are packages, not documents

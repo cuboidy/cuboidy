@@ -30,6 +30,8 @@ export {
   isInlineAnimation,
   samplePart,
   sampleAnimation,
+  restVisibility,
+  ALL_VISIBLE,
 } from './animation.js';
 export type {
   Animation,
@@ -37,6 +39,7 @@ export type {
   AnimationTrack,
   Keyframe,
   Pose,
+  RestVisibility,
 } from './animation.js';
 
 export { EASING_NAMES, DEFAULT_EASING, applyEasing } from './easing.js';

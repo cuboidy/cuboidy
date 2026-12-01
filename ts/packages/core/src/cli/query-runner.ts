@@ -8,7 +8,7 @@ import {
 } from './assemble.js';
 import { formatPaletteLine } from './palette-legend.js';
 import { serializeColor } from '../geometry/palette.js';
-import { sampleAnimation, type Pose } from '../animation.js';
+import { restVisibility, sampleAnimation, type Pose } from '../animation.js';
 import type { Vec3, Vec3Tuple } from '../geometry/types.js';
 import {
   composeScale,
@@ -172,7 +172,7 @@ export async function runQuery(
         2,
       );
     }
-    poses = sampleAnimation(clip, opts.time ?? 0);
+    poses = sampleAnimation(clip, opts.time ?? 0, restVisibility(asm.manifest));
     if (opts.queries.some((q) => q.kind === 'at' || q.kind === 'core')) {
       warnings.push(
         '--at / --core read the rest-pose grid; --anim applies to --transforms, --sockets, --mesh and --colors',
@@ -256,8 +256,8 @@ function formatColors(
   let counted = 0;
   for (const rp of asm.resolvedParts) {
     // Absent from `poses` means the clip does not animate it, which leaves it
-    // at the §6.5 default `true` — the same answer `--transforms` prints.
-    if (poses.get(rp.name)?.visible === false) continue;
+    // at its rest visibility (§6.2) — the same answer `--transforms` prints.
+    if (!(poses.get(rp.name)?.visible ?? rp.restVisible)) continue;
     counted++;
     // `voxels` is already decoded to palette indices, with AIR for empty.
     const cells = new Map<number, number>();
@@ -360,7 +360,7 @@ function formatMesh(
     // §6.5: an invisible part contributes no surface. Stated here because
     // the mesh is the only query where visibility has a consequence a port
     // can be measured against.
-    if (pose !== undefined && !pose.visible) {
+    if (!(pose?.visible ?? rp.restVisible)) {
       partLines.push(`mesh-part ${rp.name} hidden`);
       continue;
     }
@@ -552,7 +552,7 @@ function formatTransforms(
       asm.manifest.parts.find((p) => p.name === mp.name)?.scale,
       pose?.scale,
     ) ?? [1, 1, 1];
-    const visible = pose === undefined || pose.visible;
+    const visible = pose?.visible ?? asm.manifest.parts.find((p) => p.name === mp.name)?.visible !== false;
     lines.push(
       `transform ${mp.name} pos=${wt.pos.map(num).join(',')} ` +
         `quat=${wt.quat.map(num).join(',')} ` +

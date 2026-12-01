@@ -58,6 +58,12 @@ class ManifestPart:
     # §6.16: a consumer's own data about this part, by namespace, as parsed
     # JSON. Nothing here reads inside it.
     extensions: Optional[Mapping[str, Any]] = None
+    # §6.2 (v0.13): rest visibility; None when absent, which is visible.
+    visible: Optional[bool] = None
+
+    @property
+    def rest_visible(self) -> bool:
+        return self.visible is not False
 
 
 @dataclass(frozen=True)
@@ -209,7 +215,9 @@ def _read_parts(e: Any, at: Tuple[Any, ...]) -> Tuple[ManifestPart, ...]:
 
 
 def _read_part(e: Any, at: Tuple[Any, ...]) -> ManifestPart:
-    f = jr.fields(e, at, "name", "parent", "position", "rotation", "scale", "openBoundaries", "geometry", "extensions")
+    f = jr.fields(
+        e, at, "name", "parent", "position", "rotation", "scale", "visible", "openBoundaries", "geometry", "extensions"
+    )
     return ManifestPart(
         jr.identifier_value(jr.required(f, "name", at), at + ("name",)),
         jr.identifier_value(f["parent"], at + ("parent",)) if "parent" in f else None,
@@ -219,6 +227,7 @@ def _read_part(e: Any, at: Tuple[Any, ...]) -> ManifestPart:
         _read_open_boundaries(f["openBoundaries"], at + ("openBoundaries",)) if "openBoundaries" in f else None,
         _read_part_geometry(f["geometry"], at + ("geometry",)) if "geometry" in f else None,
         read_extensions(f["extensions"], at + ("extensions",)) if "extensions" in f else None,
+        jr.boolean(f["visible"], at + ("visible",)) if "visible" in f else None,
     )
 
 

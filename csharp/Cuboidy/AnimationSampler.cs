@@ -31,9 +31,13 @@ namespace Cuboidy.Runtime;
 // `Pose.Scale` is required where `PosedPart.scale` was optional (hazard T4).
 public readonly record struct Pose(Vec3 Rot, Vec3 Pos, Vec3 Scale, bool Visible)
 {
-    // SPEC §6.5 first-keyframe defaults.
+    // SPEC §6.5 first-keyframe defaults, for a part visible at rest.
     public static Pose Default => new Pose(
         new Vec3(0, 0, 0), new Vec3(0, 0, 0), new Vec3(1, 1, 1), true);
+
+    // The same, starting `visible` from a part's §6.2 rest visibility.
+    public static Pose DefaultFor(bool restVisible) => new Pose(
+        new Vec3(0, 0, 0), new Vec3(0, 0, 0), new Vec3(1, 1, 1), restVisible);
 }
 
 public static class Sampler
@@ -51,7 +55,7 @@ public static class Sampler
     // the §6.5 defaults). `ease` is exempt from carryover: each key's outgoing
     // curves come only from its own map. The result is a dense, time-sorted
     // pose list.
-    internal static List<ResolvedKey> ResolveTrack(AnimationTrack track)
+    internal static List<ResolvedKey> ResolveTrack(AnimationTrack track, bool restVisible = true)
     {
         var timed = new List<(double T, Keyframe Frame)>();
         foreach (KeyValuePair<string, Keyframe> entry in track.Keys)
@@ -78,7 +82,8 @@ public static class Sampler
         List<(double T, Keyframe Frame)> sorted = timed.OrderBy(e => e.T).ToList();
 
         var keys = new List<ResolvedKey>(sorted.Count);
-        Pose previous = Pose.Default;
+        // `visible` starts from the part's rest visibility (§6.5, §6.2).
+        Pose previous = Pose.DefaultFor(restVisible);
         foreach ((double t, Keyframe kf) in sorted)
         {
             var resolved = new Pose(
@@ -229,15 +234,20 @@ public static class Sampler
     //   loop:    time wraps modulo duration; the tail interval (last key →
     //            duration) interpolates toward the "0.0" keyframe (§6.7)
     //   no loop: time clamps to [0, duration]; values hold past the last key
-    public static Pose SamplePart(AnimationTrack track, double time, double duration, bool loop) =>
-        SampleKeys(ResolveTrack(track), time, duration, loop);
+    //
+    // `restVisible` is the part's §6.2 rest visibility: where `visible` starts
+    // before any keyframe sets it.
+    public static Pose SamplePart(
+        AnimationTrack track, double time, double duration, bool loop, bool restVisible = true) =>
+        SampleKeys(ResolveTrack(track, restVisible), time, duration, loop, restVisible);
 
     // `SamplePart` over a track already resolved, for a caller that resolved it
     // once and keeps it (`ResolvedClip`): the keys a track resolves to are a
     // fact about the file, the same on every sample.
-    internal static Pose SampleKeys(List<ResolvedKey> keys, double time, double duration, bool loop)
+    internal static Pose SampleKeys(
+        List<ResolvedKey> keys, double time, double duration, bool loop, bool restVisible = true)
     {
-        if (keys.Count == 0) return Pose.Default;
+        if (keys.Count == 0) return Pose.DefaultFor(restVisible);
 
         ResolvedKey first = keys[0];
         ResolvedKey last = keys[keys.Count - 1];
@@ -300,13 +310,20 @@ public static class Sampler
     // treats them as rest pose). SPEC §6.8 — an animation targeting a part the
     // model lacks — is the renderer's concern: it simply has no part to apply
     // the pose to.
-    public static OrderedMap<Pose> SampleAnimation(InlineAnimation animation, double time)
+    //
+    // `restVisible` is the model's §6.2 rest visibility by part name
+    // (`RestVisibility.Of(manifest)`); a track's `visible` starts from it.
+    // Null treats every part as visible at rest.
+    public static OrderedMap<Pose> SampleAnimation(
+        InlineAnimation animation, double time, Func<string, bool>? restVisible = null)
     {
         var poses = new List<KeyValuePair<string, Pose>>();
         foreach (KeyValuePair<string, AnimationTrack> entry in animation.Parts)
         {
             poses.Add(new KeyValuePair<string, Pose>(
-                entry.Key, SamplePart(entry.Value, time, animation.Duration, animation.Loop)));
+                entry.Key,
+                SamplePart(entry.Value, time, animation.Duration, animation.Loop,
+                    restVisible?.Invoke(entry.Key) ?? true)));
         }
 
         return OrderedMap<Pose>.From(poses);
@@ -323,19 +340,22 @@ public static class Sampler
 internal sealed class ResolvedClip
 {
     private readonly string[] _parts;
+    private readonly bool[] _restVisible;
     private readonly List<Sampler.ResolvedKey>[] _tracks;
     private readonly double _duration;
     private readonly bool _loop;
 
-    public ResolvedClip(InlineAnimation animation)
+    public ResolvedClip(InlineAnimation animation, Func<string, bool>? restVisible = null)
     {
         _parts = new string[animation.Parts.Count];
+        _restVisible = new bool[animation.Parts.Count];
         _tracks = new List<Sampler.ResolvedKey>[animation.Parts.Count];
         for (int i = 0; i < animation.Parts.Count; i++)
         {
             KeyValuePair<string, AnimationTrack> entry = animation.Parts[i];
             _parts[i] = entry.Key;
-            _tracks[i] = Sampler.ResolveTrack(entry.Value);
+            _restVisible[i] = restVisible?.Invoke(entry.Key) ?? true;
+            _tracks[i] = Sampler.ResolveTrack(entry.Value, _restVisible[i]);
         }
 
         _duration = animation.Duration;
@@ -349,7 +369,7 @@ internal sealed class ResolvedClip
         into.Clear();
         for (int i = 0; i < _parts.Length; i++)
         {
-            into[_parts[i]] = Sampler.SampleKeys(_tracks[i], time, _duration, _loop);
+            into[_parts[i]] = Sampler.SampleKeys(_tracks[i], time, _duration, _loop, _restVisible[i]);
         }
     }
 }

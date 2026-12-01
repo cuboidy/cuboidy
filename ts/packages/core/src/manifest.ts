@@ -220,6 +220,12 @@ export const ManifestPartSchema = z
     // (S_total = scale ⊙ anim.scale) and, like that one, does NOT reach the
     // part's children (§7.7). Absent → [1, 1, 1].
     scale: Scale3.optional(),
+    // SPEC §6.2 (v0.13): rest visibility. `false` keeps the part out of the
+    // rest pose and out of any clip until a keyframe shows it — the closed
+    // eye of a blink, which would otherwise be drawn over the open one in
+    // every still and every other clip. A clip's `visible` starts from it
+    // (§6.5). Absent → true.
+    visible: z.boolean().optional(),
     // SPEC §6.14: planes of THIS PART's bounds that are open — the faces on
     // them are a seam and are not baked. Scoped to the part, so a package
     // whose open side belongs to one component says so there instead of

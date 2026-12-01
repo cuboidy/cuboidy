@@ -65,7 +65,11 @@ export interface RenderedSnapshots {
 }
 
 export function renderSnapshots(asm: Assembly, opts: SnapOptions): RenderedSnapshots {
-  const scene = buildSceneFromParts(asm.resolvedParts, asm.palette);
+  // The rest pose, so a part hidden at rest (§6.2) is not drawn.
+  const scene = buildSceneFromParts(
+    asm.resolvedParts.filter((rp) => rp.restVisible),
+    asm.palette,
+  );
   const scale = computeGlobalScale(scene, opts.angles, opts);
 
   const tiles: { id: string; label: string; png: Buffer }[] = [];

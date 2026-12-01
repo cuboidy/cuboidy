@@ -41,6 +41,8 @@ public partial class AddonTests : Node
         Run("the cache prepares on a worker and finishes on the main thread", CachePrepares);
         Run("a merged stage has fewer vertices, and every cell keeps its own tag", MergedStageKeepsTags);
         Run("the cache merges only the parts MergeFaces names", CacheMergesByPart);
+        Run("a part hidden at rest is hidden until a clip shows it", RestVisibility);
+        Run("a keyframe scale of 0 poses without failing", ScaleZero);
 
         GD.Print($"addon tests: {_passed} passed, {_failed} failed");
         GetTree().Quit(_failed == 0 ? 0 : 1);
@@ -249,6 +251,46 @@ public partial class AddonTests : Node
         {
             CuboidyModelCache.MergeFaces = null;
             CuboidyModelCache.Forget(path);
+        }
+    }
+
+    private void RestVisibility()
+    {
+        CuboidyModelInstance3D node = Instance(Fixture("rest-visibility"));
+        try
+        {
+            Expect(!node.Parts["eye_closed"].Visible && node.Parts["eye_open"].Visible, "rest");
+            node.Playing = false;
+            node.Clip = "nod";
+            node.Time = 0.5;
+            Expect(!node.Parts["eye_closed"].Visible, "nod, which never keys it");
+            node.Clip = "blink";
+            node.Time = 0.5;
+            Expect(!node.Parts["eye_closed"].Visible, "blink before its key");
+            node.Time = 1.85;
+            Expect(node.Parts["eye_closed"].Visible && !node.Parts["eye_open"].Visible, "blink at 1.85");
+        }
+        finally
+        {
+            node.QueueFree();
+        }
+    }
+
+    private void ScaleZero()
+    {
+        CuboidyModelInstance3D node = Instance(Fixture("rest-visibility"));
+        try
+        {
+            node.Playing = false;
+            node.Clip = "pop";
+            node.Time = 0;
+            Expect(node.Parts["flower"].Transform.Basis.Scale.Length() < 1e-6f, "flower not collapsed");
+            node.Time = 0.75;
+            Expect(node.Parts["flower"].Transform.Basis.Scale.Length() > 0.5f, "flower not grown back");
+        }
+        finally
+        {
+            node.QueueFree();
         }
     }
 

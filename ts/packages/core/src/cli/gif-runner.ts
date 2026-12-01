@@ -4,7 +4,7 @@ import type { Angle } from '../render/camera.js';
 import { buildSceneFromParts, type OrientedPart, type Scene } from '../render/scene.js';
 import { computeGlobalScale, renderTile } from '../render/snapshot.js';
 import { encodeGif } from '../render/gif.js';
-import { sampleAnimation, type InlineAnimation } from '../animation.js';
+import { restVisibility, sampleAnimation, type InlineAnimation } from '../animation.js';
 import { composeScale, computeWorldTransforms, pivotRotsOf } from '../rig-transform.js';
 import { loadAndAssemble, type Assembly } from './assemble.js';
 import type { Rgb } from '../render/framebuffer.js';
@@ -125,7 +125,7 @@ export function renderGif(
     const poses: ReturnType<typeof sampleAnimation> =
       anim === null
         ? new Map()
-        : sampleAnimation(anim, (i / perLoop) * duration);
+        : sampleAnimation(anim, (i / perLoop) * duration, restVisibility(asm.manifest));
 
     const transforms = computeWorldTransforms(
       asm.manifest.parts,
@@ -136,8 +136,9 @@ export function renderGif(
     const oriented: OrientedPart[] = [];
     for (const rp of asm.resolvedParts) {
       const pose = poses.get(rp.name);
-      // §6.5 `visible: false` removes the part from the frame entirely.
-      if (pose !== undefined && !pose.visible) continue;
+      // §6.5 `visible: false` removes the part from the frame entirely, and
+      // a part the clip does not animate is drawn as at rest (§6.2).
+      if (!(pose?.visible ?? rp.restVisible)) continue;
       oriented.push({
         part: rp.part,
         remap: rp.remap,

@@ -1,5 +1,5 @@
 import type { Diagnostic } from '../diagnostic.js';
-import { clampToClip, samplePart, type InlineAnimation } from '../animation.js';
+import { clampToClip, restVisibility, samplePart, type InlineAnimation, type RestVisibility } from '../animation.js';
 import type { Manifest } from '../manifest.js';
 
 // A FLIPBOOK: a volume that changes shape over time, drawn as a set of
@@ -124,13 +124,19 @@ export function checkFlipbooks(
 
     checkContiguous(set, out); // W11
 
+    // §6.2 rest visibility: an unkeyed frame holds it for the whole clip.
+    const rest = restVisibility(manifest);
     for (const [clip, anim] of driving) {
-      const unkeyed = set.members.filter((m) => !keysVisible(anim, m.name));
+      // Only an unkeyed frame that is VISIBLE at rest is the fault: it is
+      // drawn over every other frame. One hidden at rest stays hidden, which
+      // is what hiding the frames but the first at rest is for — W10 below
+      // still says whether exactly one is on at every instant.
+      const unkeyed = set.members.filter((m) => !keysVisible(anim, m.name) && rest(m.name));
       if (unkeyed.length > 0) {
-        // W09, and W10 is SKIPPED for this clip. An unkeyed member holds the
-        // §6.5 default `true` for the whole clip, so it is co-visible at
-        // every single instant and W10 would report the same one mistake once
-        // per keyframe, burying the sentence that names it.
+        // W09, and W10 is SKIPPED for this clip. An unkeyed member visible at
+        // rest is co-visible at every single instant, and W10 would report
+        // the same one mistake once per keyframe, burying the sentence that
+        // names it.
         out.push({
           code: 'invalid-value',
           severity: 'warning',
@@ -138,11 +144,12 @@ export function checkFlipbooks(
           message:
             `animation '${clip}' keys \`visible\` on some frames of the flipbook ` +
             `'${set.prefix}_f*' but not on ${namesOf(unkeyed)} — an unkeyed frame holds ` +
-            'the §6.5 default `true` and is drawn over every other frame',
+            'its rest visibility, `true`, and is drawn over every other frame ' +
+            '(key it, or hide it at rest with `"visible": false`)',
         });
         continue;
       }
-      checkExclusive(set, clip, anim, out); // W10
+      checkExclusive(set, clip, anim, rest, out); // W10
     }
   }
 }
@@ -168,6 +175,7 @@ function checkExclusive(
   set: FrameSet,
   clip: string,
   anim: InlineAnimation,
+  rest: RestVisibility,
   out: Diagnostic[],
 ): void {
   let firstBad: { key: string; visible: string[] } | null = null;
@@ -182,8 +190,14 @@ function checkExclusive(
   for (const { key, t } of instants) {
     const visible: string[] = [];
     for (const m of set.members) {
-      const track = anim.parts[m.name]!;
-      if (samplePart(track, t, anim.duration, anim.loop).visible) {
+      // An unkeyed member here is one hidden at rest (W09 took the rest):
+      // it holds that the whole clip.
+      const track = anim.parts[m.name];
+      const shown =
+        track === undefined
+          ? rest(m.name)
+          : samplePart(track, t, anim.duration, anim.loop, rest(m.name)).visible;
+      if (shown) {
         visible.push(m.name);
       }
     }
@@ -198,7 +212,7 @@ function checkExclusive(
       ? 'no frame is visible'
       : `${visible.length} frames are visible (${visible.join(', ')})`;
   const more = badCount - 1;
-  const rest =
+  const others =
     more === 0 ? '' : ` (and at ${more} more time key${more === 1 ? '' : 's'})`;
   out.push({
     code: 'invalid-value',
@@ -206,7 +220,7 @@ function checkExclusive(
     ruleId: 'W10',
     message:
       `animation '${clip}' at time key "${key}": ${what} of the flipbook ` +
-      `'${set.prefix}_f*' — exactly one frame is the whole shape at an instant${rest}`,
+      `'${set.prefix}_f*' — exactly one frame is the whole shape at an instant${others}`,
   });
 }
 

@@ -8,7 +8,7 @@ import {
 import { Group, Mesh, type Camera, type Object3D } from 'three';
 import { buildPartGeometry } from './part-geometry.js';
 import { buildPartMaterials, disposeMaterials } from './part-materials.js';
-import { partPlacement, REST_POSE } from './part-placement.js';
+import { partPlacement } from './part-placement.js';
 import { buildRigTreeOf, type RigNode } from './rig.js';
 import {
   makeTranslucentSorter,
@@ -40,9 +40,10 @@ export interface ModelObject {
   // orientation is the part's. Children of it ride the part without being
   // scaled by it. Exposed so a caller can hang its own marker on a part.
   partObjects: ReadonlyMap<string, Group>;
-  // Sampled poses (core's `sampleAnimation`), or null for the rest pose. A
-  // part absent from the map falls back to rest. Anything attached to a
-  // socket moves with it.
+  // Sampled poses (core's `sampleAnimation`, given the model's
+  // `restVisibility(manifest)` so a part hidden at rest starts hidden), or
+  // null for the rest pose. A part absent from the map is at rest, drawn by
+  // its §6.2 rest visibility. Anything attached to a socket moves with it.
   setPose(poses: ReadonlyMap<string, Pose> | null): void;
   // Parts this OBJECT does not draw, whatever the pose says — the
   // consumer's own mask over §6.5 `visible`, which only ever takes away.
@@ -160,7 +161,7 @@ export function buildModelObject(
     pivot.add(scaled);
     parent.add(pivot);
     entries.set(node.part.name, entry);
-    placeOne(entry, REST_POSE);
+    placeOne(entry, undefined);
     // Children hang off the PIVOT group: they ride this part's position
     // and rotation but not its scale (§6.2 places a child at the pivot in
     // parent space).
@@ -172,7 +173,7 @@ export function buildModelObject(
 
   const setPose = (poses: ReadonlyMap<string, Pose> | null): void => {
     for (const [name, entry] of entries) {
-      placeOne(entry, poses?.get(name) ?? REST_POSE);
+      placeOne(entry, poses?.get(name));
     }
     for (const attachment of attachments) placeAttachment(attachment);
   };
@@ -246,7 +247,7 @@ export function buildModelObject(
   };
 }
 
-function placeOne(entry: PartEntry, pose: Pose): void {
+function placeOne(entry: PartEntry, pose: Pose | undefined): void {
   const placement = partPlacement(entry.node, pose);
   entry.pivot.position.set(...placement.position);
   entry.pivot.quaternion.set(...placement.quaternion);

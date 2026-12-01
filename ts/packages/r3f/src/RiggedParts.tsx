@@ -2,7 +2,7 @@ import { useMemo } from 'react';
 import type { ThreeEvent } from '@react-three/fiber';
 import type { Palette, Part, Pose } from '@cuboidy/core';
 import type { Object3D } from 'three';
-import { REST_POSE, partPlacement, type RigNode } from '@cuboidy/three';
+import { partPlacement, type RigNode } from '@cuboidy/three';
 import type { GizmoVisibility } from './view-types.js';
 import { PartGizmos, type GizmoPicking } from './PartGizmos.js';
 import { PartMesh } from './PartMesh.js';
@@ -38,6 +38,10 @@ interface Props {
   // Voxel-tool stroke handlers, attached to the SELECTED part's mesh
   // group only — or to every part's, with `anyPart`.
   voxelStroke?: VoxelStrokeHandlers | null | undefined;
+  // A part drawn even though it is hidden at rest (§6.2) — an editor showing
+  // the part being edited. Only the rest-pose hiding is lifted: a part a
+  // clip's pose hides stays hidden, and so does one in `hiddenParts`.
+  revealPart?: string | null | undefined;
 }
 
 export interface VoxelStrokeHandlers {
@@ -97,6 +101,7 @@ export function RiggedParts({
   registerObject,
   picking,
   voxelStroke,
+  revealPart,
 }: Props) {
   return (
     <>
@@ -114,6 +119,7 @@ export function RiggedParts({
           registerObject={registerObject}
           picking={picking}
           voxelStroke={voxelStroke}
+          revealPart={revealPart}
         />
       ))}
     </>
@@ -132,6 +138,7 @@ interface NodeProps {
   registerObject?: ((name: string, obj: Object3D | null) => void) | undefined;
   picking?: GizmoPicking | null | undefined;
   voxelStroke?: VoxelStrokeHandlers | null | undefined;
+  revealPart?: string | null | undefined;
 }
 
 function RigNodeView({
@@ -146,9 +153,11 @@ function RigNodeView({
   registerObject,
   picking,
   voxelStroke,
+  revealPart,
 }: NodeProps) {
   const part = node.part;
-  const pose = poses?.get(part.name) ?? REST_POSE;
+  // Absent: at rest, drawn by its §6.2 rest visibility (partPlacement).
+  const pose = poses?.get(part.name);
 
   // SPEC §7.7, from @cuboidy/three: the group's parent-relative position,
   // q_rotation · q_pivot · q_anim, S_total = rest scale ⊙ animated scale,
@@ -162,7 +171,9 @@ function RigNodeView({
   // surface off the one covering it.
   const placement = useMemo(() => partPlacement(node, pose), [node, pose]);
 
-  const meshVisible = placement.visible && !hiddenParts.has(part.name);
+  const meshVisible =
+    (placement.visible || (pose === undefined && part.name === revealPart)) &&
+    !hiddenParts.has(part.name);
 
   return (
     // Outer group carries position + rotation only: child PART groups are
@@ -267,6 +278,7 @@ function RigNodeView({
           registerObject={registerObject}
           picking={picking}
           voxelStroke={voxelStroke}
+          revealPart={revealPart}
         />
       ))}
     </group>

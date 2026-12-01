@@ -1,9 +1,10 @@
 # Cuboidy Format Specification
 
-**Version:** 0.12 (draft)
+**Version:** 0.13 (draft)
 **Status:** Early draft. Subject to change before v1.0.
 
-**Revision history:** [CHANGELOG.md](CHANGELOG.md). v0.12 added `extensions`,
+**Revision history:** [CHANGELOG.md](CHANGELOG.md). v0.13 added a part's rest
+visibility (§6.2 `visible`). v0.12 added `extensions`,
 a consumer's own data on the manifest, a part or an animation (§6.16), and
 removed lint H04. v0.11 added a part's `regions` (§7.13). v0.10 added a model's `description` (§6.15). v0.9 changed
 the geometry container to JSON, moved palette ownership into the geometry
@@ -154,7 +155,7 @@ The manifest is a standard JSON document (no comments, no trailing commas).
 ```json
 {
   "name": "<identifier>",
-  "version": "0.12",
+  "version": "0.13",
   "description": "<one line of text>",
   "geometry": ["body.json", "gear/hat.json"],
   "palette": "palette.json",
@@ -169,7 +170,7 @@ The manifest is a standard JSON document (no comments, no trailing commas).
 | Field | Required | Type | Notes |
 |---|---|---|---|
 | `name` | **yes** | string (identifier) | Model identifier |
-| `version` | no | string | Spec version this model targets. Absent → the current spec version (`"0.12"` in this draft) |
+| `version` | no | string | Spec version this model targets. Absent → the current spec version (`"0.13"` in this draft) |
 | `description` | no | string | One line saying what the model is and what it looks like (§6.15): 1–200 code points, no line break. Absent → the model says nothing about itself |
 | `geometry` | no | array of reference paths | The model's geometry **files** (§6.9), for parts that do not carry their own geometry. Absent → `["voxels.json"]` |
 | `palette` | no | array of colors, or a reference path | The palette **inline part geometry** uses when it declares none of its own (§6.13). It never applies to a part whose geometry lives in a file — see the scoping rule in §6.13 |
@@ -188,6 +189,7 @@ The manifest is a standard JSON document (no comments, no trailing commas).
   "position": [x, y, z],
   "rotation": [rx, ry, rz],
   "scale": [sx, sy, sz],
+  "visible": false,
   "openBoundaries": ["+z"],
   "geometry": { … },
   "extensions": { … }
@@ -202,11 +204,13 @@ The manifest is a standard JSON document (no comments, no trailing commas).
 | `position` | no | `[number, number, number]` | Where this part's pivot sits in **parent space** — voxel-unit offset from the parent's pivot (root parts: offset from world origin). Default `[0, 0, 0]` (this part's pivot coincides with the parent's pivot). See §7.7 for the full transform semantics |
 | `rotation` | no | `[number, number, number]` | The part's **rest rotation** in parent space: Euler degrees, ZXY intrinsic order (§4), applied around the part's pivot. Composes outside the geometry file's `pivot.rot` (`q_rest = q_rotation · q_pivot`, §7.7) and is inherited by children like any parent transform. Default: absent → identity |
 | `openBoundaries` | no | array of `+x`/`-x`/`+y`/`-y`/`+z`/`-z` | Planes of **this part's own** bounds that are open (§6.14). Same field as the manifest's, over a different box, and it applies to this part alone. Absent → the part is closed |
+| `visible` | no | bool | The part's **rest visibility**. `false` keeps the part out of the rest pose, and out of any animation until a keyframe shows it: a track's `visible` starts from this value (§6.5). For a part only a clip shows — the closed eye a blink swaps in, a muzzle flash, the frames of a flipbook after the first. Default: absent → `true` |
 | `extensions` | no | object | A consumer's own data about this part (§6.16). Absent → none |
 | `scale` | no | `[number, number, number]` | The part's **rest scale**: per-axis multipliers on its voxels, applied around the part's pivot. Every value MUST be `> 0` (zero, negative and non-finite are `invalid-value`); non-uniform is allowed. Multiplies with the keyframe `scale` of §6.5 — same axis, same pivot, same non-inheritance — so `S_total = scale ⊙ anim.scale`. Default: absent → `[1, 1, 1]` |
 
 Rules:
 
+- **Rest visibility hides the part's own voxels, nothing else.** A part with `visible: false` still has its place in the rig: its children are drawn (each by its own visibility), its sockets still have frames, and it counts toward nothing drawn while it is hidden — a rest-pose picture, a bounding box of what is drawn. Every pose decides it afresh: in an animation that keys the part's `visible`, the keys do; in one that does not, the part keeps its rest visibility for the whole clip.
 - Multiple root parts (parts with no `parent`) are permitted.
 - The `parts` array may be in any order; the parser resolves the hierarchy in a second pass.
 - `parent` must refer to another part in the same model.
@@ -261,8 +265,8 @@ Per-part shape, pivot, and sockets live in `voxels.json`, not here. See §7.
 |---|---|---|---|
 | `rot` | `[rx, ry, rz]` Euler degrees | **Relative** to rest pose rotation (the manifest part's `rotation` composed with the part's `pivot.rot`; identity when both are absent). Composed as described in §7.7 | `[0, 0, 0]` |
 | `pos` | `[dx, dy, dz]` voxel units | **Delta** added to `part.position`, and therefore in the same frame — parent space. It rides the ancestors' rest rotations exactly as `position` does, and is **not** turned by the part's own `rotation` or `pivot.rot` (§7.7 places it outside `M_rot`) | `[0, 0, 0]` |
-| `scale` | `[sx, sy, sz]` multipliers | **Multiplier** from the part's rest scale (§6.2 `scale`, itself `[1,1,1]` when absent). Per-axis, non-uniform allowed. Applied around the same pivot point as `rot`, and like the rest scale it does not reach the part's children | `[1, 1, 1]` |
-| `visible` | bool | Visibility toggle | `true` |
+| `scale` | `[sx, sy, sz]` multipliers | **Multiplier** from the part's rest scale (§6.2 `scale`, itself `[1,1,1]` when absent). Per-axis, non-uniform allowed. Applied around the same pivot point as `rot`, and like the rest scale it does not reach the part's children. **`0` is a valid factor** (below) | `[1, 1, 1]` |
+| `visible` | bool | Visibility toggle; steps (§6.7) | the part's rest visibility (§6.2 `visible`): `true` unless the part says `false` |
 | `ease` | object | Map from attribute name (`rot` / `pos` / `scale`) to a named easing preset for that attribute's **outgoing** segment (this keyframe → the next); see §6.7. `visible` always steps and is not a valid key | `{}` (every attribute `linear`) |
 
 #### Carryover
@@ -281,7 +285,19 @@ Example:
 }
 ```
 
-Here `pos`, `scale`, and `visible` are constant across all keyframes (`[0,0,0]`, `[1,1,1]`, `true`) because they are never specified.
+Here `pos`, `scale`, and `visible` are constant across all keyframes (`[0,0,0]`, `[1,1,1]`, and the tail's rest visibility) because they are never specified.
+
+#### `visible` starts from the part's rest visibility
+
+A part hidden at rest (§6.2 `visible: false`) is hidden in a clip until a keyframe says `visible: true`, and a part the clip does not animate keeps its rest visibility throughout. So a blink keys the closed eye only where it shows, and every other clip, still and render leaves it out:
+
+```json
+"eye_closed": { "0.0": {}, "1.8": { "visible": true }, "1.9": { "visible": false } }
+```
+
+#### A `scale` factor of `0`
+
+A keyframe `scale` factor may be `0`: the part is flattened onto its pivot along that axis, and at `[0, 0, 0]` it is collapsed to the pivot point and draws nothing. Interpolating away from `0` grows the part out of its pivot, which is what the factor is for — a flower opening, a hit spark. It is still drawn, and it is still visible in the §6.5 sense; to take a part out, key `visible`. Nothing in a pose divides by a factor, so a renderer MUST accept `0` without failing — a normal matrix that would invert it is the one place to watch, and faces of zero area simply cover no pixels. (The rest `scale` of §6.2 stays strictly positive: a part collapsed at rest would be a part that is never seen, which is what `visible: false` says.)
 
 ### 6.6 Time keys
 
@@ -692,7 +708,7 @@ at `schema/cuboidy-geometry.schema.json` plus the cross-field rules below.
 
 ```json
 {
-  "version": "0.12",
+  "version": "0.13",
   "palette": ["#RRGGBB", …],          // or "palette.json"
   "parts": [ { "name": …, "size": [W, H, D], "pivot": …, "sockets": …, "voxels": …, "regions": … } ]
 }
@@ -926,7 +942,7 @@ The k-th row in layer `i` represents voxel cells at coordinates `(x, i, k)` for 
 
 ```json
 {
-  "version": "0.12",
+  "version": "0.13",
   "palette": ["#FFD700"],
   "parts": [
     {
@@ -948,7 +964,7 @@ Layer 0 is a solid base; layer 1 keeps only the four corner pillars, so `.` carv
 
 ```json
 {
-  "version": "0.12",
+  "version": "0.13",
   "palette": ["#6B6258", "#C5BFB5", "#1A1612"],
   "parts": [
     {
@@ -988,7 +1004,7 @@ reference resolves (§11.6):
 
 ```json
 {
-  "version": "0.12",
+  "version": "0.13",
   "palette": "palette.json",
   "parts": [
     {
@@ -1015,7 +1031,7 @@ but in no region:
 
 ```json
 {
-  "version": "0.12",
+  "version": "0.13",
   "palette": ["#F6CA9F", "#424C6E"],
   "parts": [
     {
@@ -1180,6 +1196,7 @@ Reference cycles (a → b → a) are an error.
 | `cuboidy.json` | part `position` | `[0, 0, 0]` |
 | `cuboidy.json` | part `rotation` | absent → identity (`[0, 0, 0]`) |
 | `cuboidy.json` | part `scale` | absent → `[1, 1, 1]` |
+| `cuboidy.json` | part `visible` | absent → `true` (§6.2) |
 | `cuboidy.json` | part `parent` | absent → root |
 | `cuboidy.json` | `geometry` | absent → `["voxels.json"]` |
 | `cuboidy.json` | part `geometry` | absent → the part of the same `name` in the `geometry` list (§6.13) |
@@ -1189,13 +1206,13 @@ Reference cycles (a → b → a) are an error.
 | `cuboidy.json` | part `openBoundaries` | absent → the part is closed (§6.14) |
 | `cuboidy.json` | `sockets` | absent → no published sockets (§6.12) |
 | `cuboidy.json` | `animations` | absent → no animations |
-| `cuboidy.json` | `version` | absent → current spec version (`"0.12"` in this draft) |
+| `cuboidy.json` | `version` | absent → current spec version (`"0.13"` in this draft) |
 | `cuboidy.json` | `description` | absent → none; nothing stands in for it (§6.15) |
 | `cuboidy.json` | `extensions` (model, part, animation) | absent → none (§6.16) |
 | Keyframe (first) | `rot` | `[0, 0, 0]` |
 | Keyframe (first) | `pos` | `[0, 0, 0]` |
 | Keyframe (first) | `scale` | `[1, 1, 1]` |
-| Keyframe (first) | `visible` | `true` |
+| Keyframe (first) | `visible` | the part's rest visibility (§6.2 `visible`, itself `true` when absent) |
 | Keyframe (subsequent) | any omitted field | inherits from previous keyframe |
 | `voxels.json` | `pivot` | `[W/2, 0, D/2]` (bottom-center) |
 | `voxels.json` | socket rotation | `[0, 0, 0]` |
@@ -1269,7 +1286,7 @@ Manifest errors use the same five structural codes (§11.2). The TS reference im
 |---|---|
 | `missing` | Top-level `name` is absent; top-level `parts` is absent or empty; **`cuboidy.json` itself is absent** (§3); an inline part `geometry` without `size` or `voxels` (§6.13); palette file's `colors` is absent (§6.10) |
 | `duplicate` | Duplicate part name; duplicate animation name (planned) |
-| `unknown` | A field other than `name` / `version` / `description` / `geometry` / `palette` / `openBoundaries` / `parts` / `sockets` / `animations` / `extensions` is present at the top level; a field other than `name` / `parent` / `position` / `rotation` / `scale` / `openBoundaries` / `geometry` / `extensions` is present inside a part; `extensions` anywhere else (§6.16) — on a published socket, in a part's `geometry`, on a track or a keyframe; an `openBoundaries` entry naming no plane (§6.14) — a name outside a closed set, as an ease preset is; a field other than `part` / `socket` inside a published socket (§6.12); in a part's `geometry` (§6.13), a field other than `path` / `part` in the reference form, or `name` / anything outside §7.5 + `palette` in the inline form — including `path` mixed with inline fields; a field other than `colors` in a palette file |
+| `unknown` | A field other than `name` / `version` / `description` / `geometry` / `palette` / `openBoundaries` / `parts` / `sockets` / `animations` / `extensions` is present at the top level; a field other than `name` / `parent` / `position` / `rotation` / `scale` / `visible` / `openBoundaries` / `geometry` / `extensions` is present inside a part; `extensions` anywhere else (§6.16) — on a published socket, in a part's `geometry`, on a track or a keyframe; an `openBoundaries` entry naming no plane (§6.14) — a name outside a closed set, as an ease preset is; a field other than `part` / `socket` inside a published socket (§6.12); in a part's `geometry` (§6.13), a field other than `path` / `part` in the reference form, or `name` / anything outside §7.5 + `palette` in the inline form — including `path` mixed with inline fields; a field other than `colors` in a palette file |
 | `invalid-value` | Wrong type for a field (e.g. `name` is a number); identifier failing the §5 regex; a `geometry` / `palette` / animation reference path violating §8 (wrong extension, backslash, absolute, URL/URI, empty segment) — including a part's `geometry.path` (§6.13); duplicate or empty `geometry` list; duplicate or empty `openBoundaries` (§6.14), and an entry of it that is not a string; malformed color string in a palette file; `parent` references a non-existent part; a published socket's `part` references a non-existent part (§6.12); parent chain contains a cycle; animation `duration` non-positive, non-finite, or less than the largest time key; time keys not decimal-number strings, not strictly increasing, or not starting at `"0.0"`; a `description` holding a line break, a control character or half of a surrogate pair (§6.15); `extensions` that is not an object, a namespace failing the §5 regex, a namespace's value nesting more than 16 arrays and objects, or half of a surrogate pair in a string or key inside one (§6.16) |
 | `wrong-arity` | Palette file's `colors` is empty or exceeds 64 entries (§6.10); a `description` that is empty or longer than 200 code points (§6.15) |
 
@@ -1294,7 +1311,7 @@ Most of these rules are *reporting*, and an implementation that only needs to dr
 | `invalid-value` | warning | **[W08]** a manifest-level `palette` (§6.1) that no inline part uses — every part either declares its own or takes its colors from a file, so the binding does nothing. Most often a v0.7 manifest, where the field overrode geometry files instead (§6.13) |
 | `invalid-value` | warning | **[W07]** a geometry file exists in the package but is referenced by neither the manifest `geometry` list nor any part's `geometry.path` (usually a forgotten entry — §6.9). "Geometry file" is decided by **content, not extension**: a file is one if the §7 reader accepts it. Since v0.9 the manifest, palette files and animation clips are all `.json` too, so an extension test would flag every one of them |
 | `unknown` | warning | Animation targets a part not present in `cuboidy.json` `parts` (cross-rig sharing, §6.8) |
-| `invalid-value` | warning | **[W09]** an animation keys `visible` on some members of a **flipbook** set but not on all of them. A flipbook is parts named `<prefix>_f<n>` that a clip switches between so that exactly one is drawn at a time — the way a volume whose voxel count changes (fire, growth, a damage state) is animated, since no transform turns one shape into another. An unkeyed member holds the §6.5 default `true` for the whole clip and is drawn over every other frame. W10 is suppressed for that clip, since the unkeyed member is co-visible at every instant and would otherwise report the one mistake once per keyframe |
+| `invalid-value` | warning | **[W09]** an animation keys `visible` on some members of a **flipbook** set but not on all of them, and an unkeyed member is visible at rest (§6.2) — one hidden at rest stays hidden and is not this fault. A flipbook is parts named `<prefix>_f<n>` that a clip switches between so that exactly one is drawn at a time — the way a volume whose voxel count changes (fire, growth, a damage state) is animated, since no transform turns one shape into another. An unkeyed member holds the §6.5 default `true` for the whole clip and is drawn over every other frame. W10 is suppressed for that clip, since the unkeyed member is co-visible at every instant and would otherwise report the one mistake once per keyframe |
 | `invalid-value` | warning | **[W10]** an instant of a clip at which the number of visible members of a flipbook set is not exactly one. `visible` steps (§6.7), so the set's visibility is constant between consecutive key times and sampling each of the set's key times is exhaustive, not a probe. Two frames on reads as one thicker shape and none on is a hole; neither shows in a still, and no other check in a toolchain sees either |
 | `invalid-value` | warning | **[W11]** a flipbook set whose frame indices are not `0..n−1` — a gap (a deleted drawing the clip still has a slot for) or two names spelling one index (`_f0` and `_f00`) |
 | `invalid-value` | hint | **[H05]** a part that lies on an **open boundary** plane (§6.14) and is animated by some clip. The bake omits that part's seam faces in the rest pose, so the hole they left shows the moment the part moves off the plane — from one side only, mid-clip, in a model whose stills all look right. A hint rather than a warning: the combination is spec-valid and can be deliberate (a lid that only ever opens away from the seam), and `--strict` must not make that unpublishable. Scoped to parts actually ON a plane, since a package-level declaration reaches every part and an animated part deep inside it has nothing to lose |
@@ -1478,7 +1495,7 @@ someone.
 
 ---
 
-## 14. Future extensions (out of scope for v0.12)
+## 14. Future extensions (out of scope for v0.13)
 
 - **Named palette colors / metadata**: the palette file's object form (§6.10) reserves the room
 - **Multi-character palette encoding**: 2-character indices for palettes larger than 64.

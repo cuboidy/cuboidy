@@ -5,6 +5,7 @@ import {
   quatFromEulerZXYDeg,
   quatMultiply,
   quatRotateVec3,
+  restVisibility,
   sampleAnimation,
   type Pose,
   type SocketFrame,
@@ -90,6 +91,7 @@ export function placeScene(
         : sampleAnimation(
             clip,
             inst.anim?.playing === true ? time : (inst.anim?.at ?? 0),
+            restVisibility(model.manifest),
           );
 
     if (inst.attach !== undefined && !seen.has(inst.id)) {

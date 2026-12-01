@@ -75,7 +75,7 @@ internal static class ParityFormat
                 throw new ArgumentException($"model has no animation \"{clip}\"", nameof(clip));
             }
 
-            poses = Sampler.SampleAnimation(animation, time);
+            poses = Sampler.SampleAnimation(animation, time, RestVisibleOf(pkg));
         }
 
         OrderedMap<Frame> world = RigTransform.ComputeWorldTransforms(
@@ -95,7 +95,7 @@ internal static class ParityFormat
             // clip and every sample time.
             bool posed = poses.TryGetValue(entry.Key, out Pose pose);
             Vec3 scale = posed ? pose.Scale : new Vec3(1, 1, 1);
-            bool visible = !posed || pose.Visible;
+            bool visible = posed ? pose.Visible : RestVisibleOf(pkg)(entry.Key);
             lines.Add(
                 $"transform {entry.Key} pos={Vec(entry.Value.Pos)} quat={Quat(entry.Value.Quat)} " +
                 $"scale={Vec(scale)} visible={(visible ? 1 : 0)}");
@@ -134,12 +134,16 @@ internal static class ParityFormat
     // and the opaque/translucent split that decides the draw passes. Those get
     // one `mesh-part` line each, so a port that emits the right rectangles with
     // the materials in walk order still fails.
+    // §6.2 rest visibility by part name, as the reference's query reads it.
+    private static Func<string, bool> RestVisibleOf(CuboidyPackage pkg) => name =>
+        pkg.Manifest.Parts.FirstOrDefault(p => p.Name == name)?.RestVisible ?? true;
+
     public static List<string> MeshLines(CuboidyPackage pkg, string? clip, double time, bool withFaces)
     {
         OrderedMap<Pose> poses = OrderedMap<Pose>.Empty;
         if (clip is not null)
         {
-            poses = Sampler.SampleAnimation(ClipsOf(pkg)[clip], time);
+            poses = Sampler.SampleAnimation(ClipsOf(pkg)[clip], time, RestVisibleOf(pkg));
         }
 
         OrderedMap<Frame> world = RigTransform.ComputeWorldTransforms(
@@ -159,7 +163,10 @@ internal static class ParityFormat
             // §6.5: an invisible part contributes no surface. Stated here
             // because the mesh is the only query where visibility has a
             // consequence a port can be measured against.
-            if (poses.TryGetValue(entry.Key, out Pose pose) && !pose.Visible)
+            // A part the pose does not mention is drawn by its §6.2 rest
+            // visibility.
+            bool shown = poses.TryGetValue(entry.Key, out Pose pose) ? pose.Visible : RestVisibleOf(pkg)(entry.Key);
+            if (!shown)
             {
                 partLines.Add($"mesh-part {entry.Key} hidden");
                 continue;

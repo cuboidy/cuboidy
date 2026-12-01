@@ -1,6 +1,6 @@
 import { loadAndAssemble, type Assembly } from './assemble.js';
 import { buildMesh } from '../mesh.js';
-import { sampleAnimation, sampleTimes, type Pose } from '../animation.js';
+import { restVisibility, sampleAnimation, sampleTimes, type Pose } from '../animation.js';
 import {
   composeScale,
   computeWorldTransforms,
@@ -350,7 +350,7 @@ export function facesOf(
     const pose = poses?.get(rp.name);
     // A clip that hides a part hides its surfaces too. Counting a clash on
     // something the pose does not draw would report a fault nobody can see.
-    if (pose !== undefined && !pose.visible) continue;
+    if (!(pose?.visible ?? rp.restVisible)) continue;
     const mesh = buildMesh(rp.part, rp.palette);
     const piv: Vec3Tuple = [
       rp.part.pivot.pos.x,
@@ -426,7 +426,7 @@ function occupancyOf(
     poses,
   );
   const entries = asm.resolvedParts
-    .filter((rp) => poses?.get(rp.name)?.visible !== false)
+    .filter((rp) => poses?.get(rp.name)?.visible ?? rp.restVisible)
     .map((rp) => ({
       part: rp.part,
       wt: world.get(rp.name),
@@ -718,7 +718,7 @@ export async function runClash(
       for (const t of times) {
         poses.push({
           label: `${n} t=${t.toFixed(3)}`,
-          clashes: findClashes(asm, opts, sampleAnimation(clip, t)),
+          clashes: findClashes(asm, opts, sampleAnimation(clip, t, restVisibility(asm.manifest))),
         });
       }
     }

@@ -828,6 +828,19 @@ export function usePartEdits({
     [mutateSource],
   );
 
+  // SPEC §6.2 rest visibility. Absent is visible, so showing drops the field
+  // and only `false` is ever written.
+  const handleTogglePartRestVisible = useCallback(
+    (partName: string, visible: boolean) => {
+      mutateManifestPart(null, partName, (entry) => {
+        if (!visible) return { ...entry, visible: false };
+        const { visible: _drop, ...rest } = entry;
+        return rest;
+      });
+    },
+    [mutateManifestPart],
+  );
+
   // Absent `scale` is [1,1,1], so unchecking drops the field.
   const handleTogglePartScale = useCallback(
     (partName: string, on: boolean) => {
@@ -867,6 +880,7 @@ export function usePartEdits({
     handleTogglePartRotation,
     handleChangePartScale,
     handleTogglePartScale,
+    handleTogglePartRestVisible,
     handleChangePartOpenBoundaries,
     handleStrokeRegions,
     handleFillRegion,

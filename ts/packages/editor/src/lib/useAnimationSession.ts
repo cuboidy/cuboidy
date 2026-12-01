@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { clampRetime, clampToClip, formatTimeKey, isInlineAnimation, nearestExistingKey, restValue, sampleAnimation, type AttrValue, type Geometry, type InlineAnimation, type KeyAttr, type Keyframe, type Manifest, type Pose } from '@cuboidy/core';
+import { clampRetime, clampToClip, formatTimeKey, isInlineAnimation, nearestExistingKey, restValue, restVisibility, sampleAnimation, type AttrValue, type Geometry, type InlineAnimation, type KeyAttr, type Keyframe, type Manifest, type Pose } from '@cuboidy/core';
 
 import { SNAP_STEP } from './timeline-snap.js';
 import type { SelectedKey } from '@cuboidy/ui';
@@ -174,9 +174,12 @@ export function useAnimationSession({
     }
   }, [loop, playing, duration, time]);
 
+  // A track's `visible` starts from the part's rest visibility (§6.5), so a
+  // part hidden at rest stays hidden until a key shows it.
+  const rest = useMemo(() => restVisibility(manifest), [manifest]);
   const poses = useMemo<Map<string, Pose> | null>(
-    () => (inline ? sampleAnimation(inline, time) : null),
-    [inline, time],
+    () => (inline ? sampleAnimation(inline, time, rest) : null),
+    [inline, time, rest],
   );
 
   // Latest-value refs so the stable add-key callback can read the current
@@ -189,6 +192,8 @@ export function useAnimationSession({
   const playingRef = useRef(playing);
   timeRef.current = time;
   posesRef.current = poses;
+  const restRef = useRef(rest);
+  restRef.current = rest;
   inlineRef.current = inline;
   activeNameRef.current = activeName;
   playingRef.current = playing;
@@ -264,7 +269,7 @@ export function useAnimationSession({
       const pose = posesRef.current?.get(part);
       const value: AttrValue =
         attr === 'visible'
-          ? (pose?.visible ?? true)
+          ? (pose?.visible ?? restRef.current(part))
           : (pose?.[attr] ?? restValue(attr));
       const animName = activeNameRef.current;
       onAddAnimKey(animName, part, t, attr, value);

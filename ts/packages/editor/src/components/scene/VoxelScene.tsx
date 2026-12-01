@@ -641,6 +641,9 @@ export function VoxelScene({
           registerObject={registerPartObject}
           picking={picking}
           voxelStroke={voxelStroke}
+          // A part hidden at rest (§6.2) is drawn while it is selected, so
+          // it can be found and edited in place.
+          revealPart={selectedPart}
         />
       ) : (
         // Geometry view: origin-stacked, no rig transforms by design. Part

@@ -105,7 +105,7 @@ class SceneImage:
 
 
 def _held_quads(held: Held, frame: Frame, merge: bool) -> Tuple[List[Quad], int]:
-    poses = layered_pose(held.model.clips, held.layers) if held.layers else None
+    poses = layered_pose(held.model.clips, held.layers, held.model.rest_visible) if held.layers else None
     quads = []
     model_quads, faces = _model_quads(held.model, poses, None, merge)
     for q in model_quads:
@@ -171,7 +171,7 @@ def render_scene(
     models are always drawn whole. `merge` draws every model greedy-meshed
     (`merge_faces`): the same surface in fewer quads. ValueError for a socket
     the host does not publish."""
-    poses = layered_pose(model.clips, layers) if layers else None
+    poses = layered_pose(model.clips, layers, model.rest_visible) if layers else None
     sockets = model.socket_frames(poses)
     quads, faces = _model_quads(model, poses, only, merge)
     for h in held:

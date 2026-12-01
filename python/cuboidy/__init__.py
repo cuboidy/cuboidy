@@ -111,4 +111,4 @@ from .socket_frame import (
 )
 
 # Tracks the spec version it implements, as the npm packages do.
-__version__ = "0.12.0"
+__version__ = "0.13.0"

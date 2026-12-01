@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { EXTENSIONS, INLINE, MULTIFILE, loadFolder, openTab, tab } from './helpers.js';
+import { EXTENSIONS, INLINE, MULTIFILE, REST_VISIBILITY, loadFolder, openTab, tab } from './helpers.js';
 
 // Editor E2E regression suite (audit D-1). Covers the workflows the
 // 2026-07-10 audit flagged as untested and the A-6 text/AST races. Those
@@ -639,4 +639,29 @@ test('the geometry tab is there only when the model has a geometry file', async 
   await expect(tab(page, 'body.json')).toBeVisible();
   // Put back behind the source tabs, not in front of the preview.
   await expect(page.locator('.dock-tab.active', { hasText: /^Preview$/ })).toHaveCount(1);
+});
+
+// SPEC §6.2 — a part hidden at rest. The checkbox reads it and writes only
+// `false`: showing the part again drops the field.
+test('visible at rest is read and written on a part', async ({ page }) => {
+  await loadFolder(page, REST_VISIBILITY);
+  const part = async (name: string) => {
+    await openTab(page, 'cuboidy.json');
+    const text = await page.locator('.source-textarea').first().inputValue();
+    return (JSON.parse(text) as { parts: Array<{ name: string; visible?: boolean }> }).parts.find(
+      (p) => p.name === name,
+    );
+  };
+  await openTab(page, 'Parts');
+  await page.locator('.tree-name', { hasText: /^eye_closed$/ }).click();
+  await openTab(page, 'Properties');
+  const box = page.getByLabel('Visible at rest');
+  await expect(box).not.toBeChecked();
+  await box.check();
+  expect(await part('eye_closed')).not.toHaveProperty('visible');
+  await openTab(page, 'Properties');
+  await page.getByLabel('Visible at rest').uncheck();
+  expect((await part('eye_closed'))?.visible).toBe(false);
+  await openTab(page, 'Console');
+  await expect(page.locator('.console-entry.error')).toHaveCount(0);
 });

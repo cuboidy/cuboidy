@@ -58,7 +58,7 @@ def transforms_and_sockets(model: CuboidyModel, clip: Optional[str], time: float
         # model has a rest scale, so the parity files cannot tell the two
         # apart.)
         scale = compose_scale(_rest_scale(model, name), pose.scale if pose is not None else None) or (1.0, 1.0, 1.0)
-        visible = pose is None or pose.visible
+        visible = pose.visible if pose is not None else model.rest_visible(name)
         lines.append(
             f"transform {name} pos={vec(frame.pos)} quat={quat(frame.quat)} "
             f"scale={vec(scale)} visible={1 if visible else 0}"
@@ -114,7 +114,7 @@ def mesh_lines(model: CuboidyModel, clip: Optional[str], time: float, with_faces
         if rp is None:
             continue
         pose = poses.get(name)
-        if pose is not None and not pose.visible:
+        if not (pose.visible if pose is not None else model.rest_visible(name)):
             part_lines.append(f"mesh-part {name} hidden")
             continue
         # §6.14 is a rest-pose statement: with no pose the seam faces are

@@ -1,4 +1,4 @@
-import { sampleAnimation, type Pose } from '@cuboidy/core';
+import { restVisibility, sampleAnimation, type Pose } from '@cuboidy/core';
 import {
   addStudioLighting,
   buildModelObject,
@@ -276,7 +276,9 @@ export function createStage(
     if (data.clip !== undefined) {
       const steps = 12;
       for (let i = 0; i < steps; i++) {
-        model.setPose(sampleAnimation(data.clip, (data.clip.duration * i) / steps));
+        model.setPose(
+          sampleAnimation(data.clip, (data.clip.duration * i) / steps, restVisibility(data.manifest)),
+        );
         model.object.updateMatrixWorld(true);
         box.union(new Box3().setFromObject(model.object));
       }
@@ -361,7 +363,9 @@ export function createStage(
   // ── Per-frame. ────────────────────────────────────────────────────────
   const q = new Quaternion();
   const poseAt = (s: Shown): ReadonlyMap<string, Pose> | null =>
-    s.data.clip === undefined ? null : sampleAnimation(s.data.clip, clipTime);
+    s.data.clip === undefined
+      ? null
+      : sampleAnimation(s.data.clip, clipTime, restVisibility(s.data.manifest));
 
   const pose = (s: Shown, dt: number): void => {
     const tParts = reducedMotion ? 0 : T_PARTS;

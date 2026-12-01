@@ -90,6 +90,10 @@ export interface PlacedPart extends OrientedPart {
   // ASCII legend, one draw), so a consumer that does not merge should read
   // this and never build the table.
   palette: Palette;
+  // SPEC §6.2 rest visibility. A part hidden at rest is absent from the
+  // rest `grid` and from a rest-pose picture; a posed consumer draws it as
+  // `pose?.visible ?? restVisible`.
+  restVisible: boolean;
 }
 
 export interface LoadResult {
@@ -366,7 +370,11 @@ function assembleWorld(
     }
     const { part, remap, palette } = entry;
     const transform = transforms.get(mp.name)!;
-    resolvedParts.push({ name: mp.name, part, remap, transform, palette, scale: mp.scale });
+    const restVisible = mp.visible !== false;
+    resolvedParts.push({ name: mp.name, part, remap, transform, palette, scale: mp.scale, restVisible });
+    // The rest grid is what is drawn at rest, so a part hidden at rest is
+    // not in it (§6.2). It is still placed above: a clip may show it.
+    if (!restVisible) continue;
     const wp = transform.pos;
     const px = part.pivot.pos.x;
     const py = part.pivot.pos.y;

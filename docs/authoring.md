@@ -652,6 +652,12 @@ to interpolate.
   the thing has the same cells at both instants: if it does, it is a transform
   animation and a flipbook would be eight copies of one drawing. If it does
   not, no transform exists that gets you there.
+- **Hide every frame but the first at rest.** `"visible": false` on a part
+  (§6.2) keeps it out of the rest pose, out of stills and out of every clip
+  that does not key it, so the editor, `cuboidy-snap` and another clip's gif
+  show one frame instead of the whole stack. The same goes for any part only
+  a clip shows — the closed eye a blink swaps in: hide it at rest, and key
+  `visible: true` only where the blink shows it.
 - **Each frame is complete, and they are mutually exclusive.** Not a base part
   plus a changing tip: one part, the whole flame, drawn eight times. Splitting
   it into several parts each on its own cycle is the tempting shortcut and it

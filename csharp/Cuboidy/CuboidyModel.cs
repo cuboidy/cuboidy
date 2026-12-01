@@ -130,14 +130,26 @@ public sealed class CuboidyModel
                 (Clips.Count == 0 ? "" : $" (has: {string.Join(", ", Clips.Keys)})"));
         }
 
-        return Sampler.SampleAnimation(animation, time);
+        return Sampler.SampleAnimation(animation, time, RestVisible);
+    }
+
+    // §6.2 rest visibility by part name: false only for a manifest part that
+    // says `"visible": false`. A name the manifest lacks (§6.8) is visible.
+    public bool RestVisible(string part)
+    {
+        foreach (ManifestPart mp in Manifest.Parts)
+        {
+            if (mp.Name == part) return mp.RestVisible;
+        }
+
+        return true;
     }
 
     public bool TryPose(string clip, double time, out OrderedMap<Pose> poses)
     {
         if (Clips.TryGetValue(clip, out InlineAnimation? animation))
         {
-            poses = Sampler.SampleAnimation(animation, time);
+            poses = Sampler.SampleAnimation(animation, time, RestVisible);
             return true;
         }
 
@@ -181,7 +193,7 @@ public sealed class CuboidyModel
             var resolved = new Dictionary<string, ResolvedClip>(StringComparer.Ordinal);
             foreach (KeyValuePair<string, InlineAnimation> entry in Clips)
             {
-                resolved[entry.Key] = new ResolvedClip(entry.Value);
+                resolved[entry.Key] = new ResolvedClip(entry.Value, RestVisible);
             }
 
             resolvedClips = resolved;
@@ -245,9 +257,11 @@ public sealed class CuboidyModel
             ResolvedPart? resolved = plan.Resolved[i];
             if (resolved is null) continue;
             string name = plan.Chain.NameAt(i);
+            // A part the pose does not mention is at rest, drawn by its §6.2
+            // rest visibility.
             Pose p = poses is not null && poses.TryGetValue(name, out Pose pose)
                 ? pose
-                : Runtime.Pose.Default;
+                : Runtime.Pose.DefaultFor(plan.RestVisible[i]);
             into.Add(new Placement(
                 name,
                 world[i],
@@ -296,11 +310,13 @@ public sealed class CuboidyModel
     // pose itself is what a caller keeps.
     private sealed class PosePlan
     {
-        public PosePlan(RigChain chain, ResolvedPart?[] resolved, Vec3?[] restScales, SocketSeat[] sockets)
+        public PosePlan(
+            RigChain chain, ResolvedPart?[] resolved, Vec3?[] restScales, bool[] restVisible, SocketSeat[] sockets)
         {
             Chain = chain;
             Resolved = resolved;
             RestScales = restScales;
+            RestVisible = restVisible;
             Sockets = sockets;
         }
 
@@ -309,6 +325,8 @@ public sealed class CuboidyModel
         public ResolvedPart?[] Resolved { get; }
 
         public Vec3?[] RestScales { get; }
+
+        public bool[] RestVisible { get; }
 
         public SocketSeat[] Sockets { get; }
     }
@@ -333,6 +351,7 @@ public sealed class CuboidyModel
             var at = new Dictionary<string, int>(StringComparer.Ordinal);
             var resolved = new ResolvedPart?[chain.Count];
             var scales = new Vec3?[chain.Count];
+            var visible = new bool[chain.Count];
             for (int i = 0; i < chain.Count; i++)
             {
                 string name = chain.NameAt(i);
@@ -340,6 +359,7 @@ public sealed class CuboidyModel
                 resolved[i] = Project.Parts.TryGetValue(name, out ResolvedPart? r) ? r : null;
                 restScales.TryGetValue(name, out Vec3? rest);
                 scales[i] = rest;
+                visible[i] = RestVisible(name);
             }
 
             var sockets = new List<SocketSeat>();
@@ -374,7 +394,7 @@ public sealed class CuboidyModel
                 sockets.Add(new SocketSeat(entry.Key, target.Part, hostAt, host.Part, socket, rest));
             }
 
-            plan = new PosePlan(chain, resolved, scales, sockets.ToArray());
+            plan = new PosePlan(chain, resolved, scales, visible, sockets.ToArray());
             return plan;
         }
     }
