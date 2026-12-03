@@ -47,7 +47,13 @@ so. The format does not change, only what a reader does by default:
   Python `load(dir, read, references=...)` / `CuboidyModel.load(dir,
   references=...)`, the Godot addon's `CuboidyPackageReader.LoadModel(path,
   scope)`: `package` (the default), `none`, `any`.
-- `cuboidy-lint` and the other CLIs read with the default.
+- The Godot addon's `CuboidyModelCache.References` — `(path) => scope` —
+  gives the scope for packages read through the cache, which is how every
+  drawing node reads.
+- `cuboidy-lint --references=package|none|any` lints a model the way the
+  reader that will load it reads it: `any` for a library-style model that
+  shares a palette above its folder, `none` for a model meant to travel as one
+  file. The other CLIs read with the default.
 
 ### §6.5 says a negative keyframe `scale` mirrors the part
 

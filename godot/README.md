@@ -49,6 +49,19 @@ answer false for a part whose faces are read one cell at a time in any other
 way. Set it before the first model is read: a package already cached keeps
 its meshes until `Forget`.
 
+**References** stay inside the package folder (SPEC §8): a `../` reference is
+not opened and is reported as `missing`. `CuboidyPackageReader.LoadModel(path,
+scope)` takes a `ReferenceScope`; the cache, which every drawing node reads
+through, takes it from `CuboidyModelCache.References` — `(path) => scope`, set
+once like `MergeFaces`. A game that draws models other players sent answers
+`None` for those, so a received body cannot name any file at all.
+
+A package whose reading **throws** — a `CellTags` or `MergeFaces` that fails
+on it — is reported once and drawn as nothing until `Forget`, rather than
+thrown into every node that draws it. `Forget` also releases packages a game is
+done with, such as the bodies other players brought into a world it is
+leaving.
+
 ## Building and testing
 
 ```sh

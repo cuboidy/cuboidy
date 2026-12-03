@@ -45,6 +45,8 @@ public partial class AddonTests : Node
         Run("a keyframe scale of 0 poses without failing", ScaleZero);
         Run("a negative keyframe scale mirrors the part's node", Mirror);
         Run("references stay inside the package unless the caller widens them", ReferenceScope);
+        Run("the cache reads a package with the scope References gives it", CacheReferences);
+        Run("a package whose reading throws is reported once, not on every draw", CacheFaulted);
 
         GD.Print($"addon tests: {_passed} passed, {_failed} failed");
         GetTree().Quit(_failed == 0 ? 0 : 1);
@@ -345,6 +347,66 @@ public partial class AddonTests : Node
         finally
         {
             node.QueueFree();
+        }
+    }
+
+    private static void CacheReferences()
+    {
+        string model = $"{Repo}/fixtures/references/outside-package/model".SimplifyPath();
+        CuboidyModelCache.Forget(model);
+        try
+        {
+            CuboidyModelCache.References = path => path == model ? Cub.ReferenceScope.None : Cub.ReferenceScope.Package;
+            CuboidyModelCache.Entry entry = CuboidyModelCache.Get(model) ?? throw new Exception("not loaded");
+            Expect(entry.Model.Project.Diagnostics.Any(d => d.File == "parts/body.json"
+                    && d.Diag.Message.Contains("allows no files but the manifest", StringComparison.Ordinal)),
+                "None not applied: parts/body.json was read");
+        }
+        finally
+        {
+            CuboidyModelCache.References = null;
+            CuboidyModelCache.Forget(model);
+        }
+    }
+
+    // A CellTags that throws stands for any consumer code that fails on one
+    // package. Before, the faulted read stayed in `Pending` (or was redone by
+    // `Get`), and every later draw threw it again.
+    private static void CacheFaulted()
+    {
+        string path = Fixture("extensions");
+        int calls = 0;
+        CuboidyModelCache.Forget(path);
+        try
+        {
+            CuboidyModelCache.CellTags = (_, _, _) =>
+            {
+                calls++;
+                throw new InvalidOperationException("tags failed");
+            };
+
+            // Ahead, on a worker.
+            CuboidyModelCache.Ticket ticket = CuboidyModelCache.Prepare(path) ?? throw new Exception("nothing to prepare");
+            Expect(CuboidyModelCache.Finish(ticket, double.PositiveInfinity), "not finished");
+            Expect(ticket.Done && ticket.Threw && !ticket.Loaded, $"done {ticket.Done}, threw {ticket.Threw}, loaded {ticket.Loaded}");
+            Expect(CuboidyModelCache.Get(path) == null && CuboidyModelCache.Get(path) == null, "drew a package that threw");
+            Expect(CuboidyModelCache.Prepare(path) == null, "prepared again");
+            Expect(calls == 1, $"read {calls} times");
+
+            // On the drawing frame.
+            CuboidyModelCache.Forget(path);
+            Expect(CuboidyModelCache.Get(path) == null && CuboidyModelCache.Get(path) == null, "drew a package that threw");
+            Expect(calls == 2, $"read {calls} times");
+
+            // Forget lets it be tried again, and it loads once nothing throws.
+            CuboidyModelCache.CellTags = null;
+            CuboidyModelCache.Forget(path);
+            Expect(CuboidyModelCache.Get(path) != null, "not loaded after Forget");
+        }
+        finally
+        {
+            CuboidyModelCache.CellTags = null;
+            CuboidyModelCache.Forget(path);
         }
     }
 

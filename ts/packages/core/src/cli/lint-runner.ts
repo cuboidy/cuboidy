@@ -3,7 +3,11 @@ import { join, resolve } from 'node:path';
 import { parseManifest } from '../manifest.js';
 import type { Manifest } from '../manifest.js';
 import { MANIFEST_FILE, resolveProject } from '../project.js';
-import { explainRefusedReferences, stagePackageFiles } from '../package-loader.js';
+import {
+  explainRefusedReferences,
+  stagePackageFiles,
+  type ReferenceScope,
+} from '../package-loader.js';
 import { tryReadText } from './fs.js';
 import { CROSS_FILE, lintProject } from '../lint/project-lint.js';
 import { parseGeometryText } from '../geometry/parse.js';
@@ -38,6 +42,12 @@ import type { Diagnostic } from '../diagnostic.js';
 
 export interface RunOptions {
   strict?: boolean;
+  // Which references lint reads (SPEC §8), the same scope the loader takes:
+  // lint judges a model the way the reader that will load it does. Default
+  // `package`; `any` for a library-style model that shares a palette above
+  // its folder (the workspace app reads those), `none` for a model meant to
+  // travel as one file.
+  references?: ReferenceScope;
 }
 
 export interface FileDiagnostic {
@@ -122,12 +132,15 @@ export async function runLint(
   // `cannot read voxels.json`, for a file §6.9 says a reader "MUST NOT
   // demand" from a model that does not use it. There is no model here to
   // ask what it references.
+  const references = opts.references ?? 'package';
   const files =
     manifest === null
       ? new Map<string, string>()
-      : await stagePackageFiles(manifest, (ref) => tryReadText(join(root, ref)));
+      : await stagePackageFiles(manifest, (ref) => tryReadText(join(root, ref)), {
+          references,
+        });
 
-  const project = explainRefusedReferences(resolveProject(manifest, files));
+  const project = explainRefusedReferences(resolveProject(manifest, files), references);
   for (const d of project.diagnostics) {
     diagnostics.push({ file: join(root, d.file), diag: d.diag });
   }

@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { loadPackage, referenceAllowed, type ReferenceScope } from '../src/package-loader.js';
+import { runLint } from '../src/cli/lint-runner.js';
 
 // SPEC §8: a load reads inside the package folder unless its caller says
 // otherwise. The fixture's model reaches `../shared/` through all five
@@ -71,5 +72,29 @@ describe('loading the outside-package fixture', () => {
     expect(asked).toEqual(['cuboidy.json']);
     const inside = project.diagnostics.find((d) => d.file === 'parts/body.json');
     expect(inside?.diag.message).toMatch(/^not read: parts\/body.json — this load allows no files but the manifest/);
+  });
+});
+
+// Lint takes the loader's scope rather than an allowance of its own, so a
+// model is judged the way the reader that will load it reads it.
+describe('runLint with references', () => {
+  const refused = (r: Awaited<ReturnType<typeof runLint>>) =>
+    r.diagnostics.filter((d) => d.diag.message.startsWith('not read: ')).map((d) => d.diag.message);
+
+  it('by default reports every reference above the package as missing', async () => {
+    const r = await runLint(MODEL);
+    expect(refused(r)).toHaveLength(3);
+    expect(r.exitCode).toBe(1);
+  });
+
+  it("with 'any', reads them and has nothing to say about them", async () => {
+    const r = await runLint(MODEL, { references: 'any' });
+    expect(refused(r)).toEqual([]);
+    expect(r.diagnostics.filter((d) => d.diag.code === 'missing')).toEqual([]);
+  });
+
+  it("with 'none', refuses the geometry file inside the package too", async () => {
+    const r = await runLint(MODEL, { references: 'none' });
+    expect(refused(r)).toContainEqual(expect.stringMatching(/^not read: parts\/body.json — this load allows no files/));
   });
 });

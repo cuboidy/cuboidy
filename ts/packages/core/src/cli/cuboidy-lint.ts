@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 import { formatDiagnostic, runLint } from './lint-runner.js';
+import type { ReferenceScope } from '../package-loader.js';
 
-// CLI shell for `cuboidy-lint <dir> [--strict]`. All real work lives in
+// CLI shell for `cuboidy-lint <dir> [--strict] [--references=…]`. All real work lives in
 // lint-runner.ts so the CLI surface (argv parsing, stdout writing,
 // process.exit) can stay small and the runtime logic stays testable
 // without spawning a subprocess.
@@ -9,7 +10,10 @@ import { formatDiagnostic, runLint } from './lint-runner.js';
 interface Args {
   dir: string;
   strict: boolean;
+  references: ReferenceScope;
 }
+
+const SCOPES: readonly ReferenceScope[] = ['package', 'none', 'any'];
 
 // `{ error }`, not `null`, so a usage mistake is DIAGNOSED. Every other CLI
 // here says what was wrong before printing the help; this one printed the
@@ -20,21 +24,28 @@ function parseArgs(
 ): Args | { help: true } | { error: string } {
   const positional: string[] = [];
   let strict = false;
+  let references: ReferenceScope = 'package';
   for (const a of argv) {
     if (a === '--help' || a === '-h') return { help: true };
     if (a === '--strict') strict = true;
-    else if (a.startsWith('-')) return { error: `unknown flag "${a}"` };
+    else if (a.startsWith('--references=')) {
+      const v = a.slice('--references='.length);
+      if (!(SCOPES as readonly string[]).includes(v)) {
+        return { error: `--references must be one of ${SCOPES.join(', ')}, got "${v}"` };
+      }
+      references = v as ReferenceScope;
+    } else if (a.startsWith('-')) return { error: `unknown flag "${a}"` };
     else positional.push(a);
   }
   if (positional.length === 0) return { error: 'expected a model directory' };
   if (positional.length > 1) {
     return { error: `expected one directory, got ${positional.length}` };
   }
-  return { dir: positional[0]!, strict };
+  return { dir: positional[0]!, strict, references };
 }
 
 const HELP_TEXT =
-  'Usage: cuboidy-lint <dir> [--strict]\n' +
+  'Usage: cuboidy-lint <dir> [--strict] [--references=package|none|any]\n' +
   '\n' +
   'Lint a cuboidy model directory. Reads <dir>/cuboidy.json (REQUIRED —\n' +
   'SPEC §3) plus the geometry it references, or writes inline (§6.13),\n' +
@@ -43,6 +54,13 @@ const HELP_TEXT =
   '\n' +
   'Options:\n' +
   '  --strict      treat warnings as errors for exit code\n' +
+  '  --references=package|none|any\n' +
+  '                which referenced files to read, as the loader that will\n' +
+  '                read the model does (SPEC §8). package (default): only\n' +
+  '                inside <dir>; a reference above it is reported missing.\n' +
+  '                none: the manifest alone, for a model that travels as one\n' +
+  '                file. any: follow ../ too, for a model that shares a\n' +
+  '                palette above its folder\n' +
   '  --help, -h    show this message\n' +
   '\n' +
   'Exit codes:\n' +
@@ -62,7 +80,10 @@ ${HELP_TEXT}`);
     process.stdout.write(HELP_TEXT);
     return 0;
   }
-  const result = await runLint(parsed.dir, { strict: parsed.strict });
+  const result = await runLint(parsed.dir, {
+    strict: parsed.strict,
+    references: parsed.references,
+  });
   for (const fd of result.diagnostics) {
     process.stdout.write(formatDiagnostic(fd) + '\n');
   }
