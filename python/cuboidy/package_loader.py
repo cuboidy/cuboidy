@@ -20,6 +20,19 @@ package-relative path and returns its text or None. `load_directory` is
 `load` over the file system; `load_files` over a map a caller already holds
 (an upload, an archive it opened itself, one model held as a string).
 
+References stay inside the package folder unless the caller says otherwise
+(`references`, SPEC §8):
+
+  "package"  the default: a path that resolves above the package
+             (`../shared/walk.json`, `a/../../x.json`) is never handed to `read`
+  "none"     no file but the manifest: a one-file model received from
+             elsewhere, whose folder is not its own
+  "any"      follow `..` wherever it leads: a workspace-aware caller that means
+             to read what is above the package
+
+Absolute paths, drive letters, URLs and backslashes never get that far: they
+fail the §8 path check while the manifest or a geometry file is parsed.
+
 SPEC §13 packed `.cuboidy` archives are NOT read here, as in C# and in core:
 §13's MUST-level entry-path rules belong to an archive reader above this.
 """
@@ -27,13 +40,14 @@ SPEC §13 packed `.cuboidy` archives are NOT read here, as in C# and in core:
 from __future__ import annotations
 
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from typing import Callable, Dict, Mapping, Optional
 
 from .manifest import Manifest, parse_manifest_text
 from .project import (
     MANIFEST_FILE,
     ResolvedProject,
+    normalize_ref_path,
     palette_paths_of,
     project_file_paths,
     resolve_geometries,
@@ -52,6 +66,44 @@ class CuboidyPackage:
     files: Mapping[str, str]
 
 
+REFERENCE_SCOPES = ("package", "none", "any")
+
+
+def reference_allowed(path: str, references: str = "package") -> bool:
+    """Whether a package-relative path may be read under `references`."""
+    if references not in REFERENCE_SCOPES:
+        raise ValueError(f"references must be one of {', '.join(REFERENCE_SCOPES)}, got '{references}'")
+    if references == "any":
+        return True
+    if references == "none":
+        return False
+    p = normalize_ref_path(path)
+    return p != ".." and not p.startswith("../")
+
+
+def explain_refused_references(project: ResolvedProject, references: str = "package") -> ResolvedProject:
+    """A refused reference is left out of the files, so the resolver reports
+    it as `missing` like any file it was not given; this says why, on that same
+    diagnostic. §8 already calls an out-of-package reference unreadable to a
+    tool scoped to one folder, so the code stays `missing`."""
+    if references == "any":
+        return project
+    why = (
+        "this load allows no files but the manifest"
+        if references == "none"
+        else "it is outside the package folder (SPEC §8)"
+    )
+    out = []
+    changed = False
+    for d in project.diagnostics:
+        prefix = f"cannot read {d.file}"
+        if d.diag.code == MISSING and not reference_allowed(d.file, references) and d.diag.message.startswith(prefix):
+            changed = True
+            d = replace(d, diag=replace(d.diag, message=f"not read: {d.file} — {why}{d.diag.message[len(prefix):]}"))
+        out.append(d)
+    return replace(project, diagnostics=tuple(out)) if changed else project
+
+
 def read_package_file(path: str) -> Optional[str]:
     """UTF-8 with the BOM NOT stripped (hazard S2): §9 forbids a BOM and the
     JSON parser is what refuses it, as `JSON.parse` does in the reference.
@@ -64,46 +116,52 @@ def read_package_file(path: str) -> Optional[str]:
         return None
 
 
-def load_directory(directory: str) -> Result:
+def load_directory(directory: str, references: str = "package") -> Result:
     """Result[CuboidyPackage]. The failure is only about the MANIFEST; a file
     it references that could not be read is a diagnostic on `project`, so
-    check `project.resolved` before drawing."""
+    check `project.resolved` before drawing. References stay inside
+    `directory` unless `references` says otherwise."""
 
     def read(reference: str) -> Optional[str]:
-        # §8 paths are forward-slashed; a leading `..` is kept, as §8 allows.
+        # §8 paths are forward-slashed; a leading `..` reaches here only
+        # under references="any".
         return read_package_file(os.path.join(directory, *reference.split("/")))
 
     manifest_path = os.path.join(directory, MANIFEST_FILE)
     text = read(MANIFEST_FILE)
     if text is None:
         return Result.failure(MISSING, f"cannot read {manifest_path}")
-    return _load(text, read, directory, manifest_path)
+    return _load(text, read, directory, manifest_path, references)
 
 
-def load(directory: str, read: Callable[[str], Optional[str]]) -> Result:
+def load(directory: str, read: Callable[[str], Optional[str]], references: str = "package") -> Result:
     """Result[CuboidyPackage] over any storage, as C#'s `PackageLoader.Load`:
     `read` is handed package-relative §8 paths (`cuboidy.json`,
     `anims/walk.json`, ...) and returns the text, or None when it cannot.
     `directory` is only what the package records and what a manifest failure
     names. A host whose model of one file is not called `cuboidy.json`
-    answers that name with the file it has."""
+    answers that name with the file it has. `references` decides which paths
+    are handed to `read` at all."""
     where = f"{directory.rstrip('/').rstrip(chr(92))}/{MANIFEST_FILE}" if directory else MANIFEST_FILE
     text = read(MANIFEST_FILE)
     if text is None:
         return Result.failure(MISSING, f"cannot read {where}")
-    return _load(text, read, directory, where)
+    return _load(text, read, directory, where, references)
 
 
-def load_files(files: Mapping[str, str]) -> Result:
+def load_files(files: Mapping[str, str], references: str = "package") -> Result:
     """Result[CuboidyPackage] from texts keyed by package-relative §8 path,
     `cuboidy.json` among them. A one-file model is `{"cuboidy.json": text}`."""
     text = files.get(MANIFEST_FILE)
     if text is None:
         return Result.failure(MISSING, f"no {MANIFEST_FILE} among the files")
-    return _load(text, files.get, None, MANIFEST_FILE)
+    return _load(text, files.get, None, MANIFEST_FILE, references)
 
 
-def _load(text: str, read: Callable[[str], Optional[str]], directory: Optional[str], where: str) -> Result:
+def _load(
+    text: str, read: Callable[[str], Optional[str]], directory: Optional[str], where: str, references: str
+) -> Result:
+    reference_allowed("", references)  # an unknown scope fails before anything is read
     parsed = parse_manifest_text(text)
     if not parsed.ok:
         return Result.failure(parsed.code, f"{where}: {parsed.message}", parsed.path)
@@ -111,7 +169,7 @@ def _load(text: str, read: Callable[[str], Optional[str]], directory: Optional[s
     files: Dict[str, str] = {}
 
     def stage(reference: str) -> None:
-        if reference in files:
+        if reference in files or not reference_allowed(reference, references):
             return
         content = read(reference)
         if content is not None:
@@ -129,4 +187,5 @@ def _load(text: str, read: Callable[[str], Optional[str]], directory: Optional[s
     for reference in palette_paths_of(resolve_geometries(manifest, files).geometries):
         stage(reference)
 
-    return Result.success(CuboidyPackage(directory, manifest, resolve_project(manifest, files), files))
+    project = explain_refused_references(resolve_project(manifest, files), references)
+    return Result.success(CuboidyPackage(directory, manifest, project, files))

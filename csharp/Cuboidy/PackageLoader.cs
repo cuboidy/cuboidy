@@ -54,8 +54,82 @@ public sealed record CuboidyPackage(
     // touching the disk again.
     IReadOnlyDictionary<string, string> Files);
 
+// Which references a load may follow (SPEC §8).
+//
+// Absolute paths, drive letters, URLs and backslashes never get this far:
+// they fail the §8 path check while the manifest or a geometry file is
+// parsed, whatever the scope.
+public enum ReferenceScope
+{
+    // The default: only files inside the package folder. A path that resolves
+    // above it (`../shared/walk.json`, `a/../../x.json`) is never handed to
+    // `read`.
+    Package,
+
+    // No file but the manifest: for a one-file model received from elsewhere,
+    // whose folder is not its own (a folder of imported models, each filed
+    // under a name of its own, can otherwise name its neighbours).
+    None,
+
+    // Follow `..` wherever it leads: for a workspace-aware caller that knows
+    // what is above the package and means to read it.
+    Any,
+}
+
 public static class PackageLoader
 {
+    // Whether a package-relative path may be read under `scope`.
+    public static bool ReferenceAllowed(string path, ReferenceScope scope = ReferenceScope.Package)
+    {
+        if (path is null) throw new ArgumentNullException(nameof(path));
+        switch (scope)
+        {
+            case ReferenceScope.Any:
+                return true;
+            case ReferenceScope.None:
+                return false;
+            default:
+                string p = Project.NormalizeRefPath(path);
+                return p != ".." && !p.StartsWith("../", StringComparison.Ordinal);
+        }
+    }
+
+    // A refused reference is left out of the files, so the resolver reports it
+    // as `missing` like any file it was not given; this says why, on that same
+    // diagnostic. §8 already calls an out-of-package reference unreadable to a
+    // tool scoped to one folder, so the code stays `missing`.
+    public static ResolvedProject ExplainRefusedReferences(
+        ResolvedProject project, ReferenceScope scope = ReferenceScope.Package)
+    {
+        if (project is null) throw new ArgumentNullException(nameof(project));
+        if (scope == ReferenceScope.Any) return project;
+        string why = scope == ReferenceScope.None
+            ? "this load allows no files but the manifest"
+            : "it is outside the package folder (SPEC §8)";
+        bool changed = false;
+        var diagnostics = new List<ProjectDiagnostic>(project.Diagnostics.Count);
+        foreach (ProjectDiagnostic d in project.Diagnostics)
+        {
+            string prefix = $"cannot read {d.File}";
+            bool refused = d.Diag.Code == CuboidyErrorCode.Missing
+                && !ReferenceAllowed(d.File, scope)
+                && d.Diag.Message.StartsWith(prefix, StringComparison.Ordinal);
+            if (!refused)
+            {
+                diagnostics.Add(d);
+                continue;
+            }
+
+            changed = true;
+            diagnostics.Add(d with
+            {
+                Diag = d.Diag with { Message = $"not read: {d.File} — {why}{d.Diag.Message.Substring(prefix.Length)}" },
+            });
+        }
+
+        return changed ? project with { Diagnostics = diagnostics } : project;
+    }
+
     // Reads a package off disk and resolves it.
     //
     // The failure here is only about the MANIFEST — absent, not JSON, or not a
@@ -64,14 +138,17 @@ public static class PackageLoader
     // because a package with one unreadable geometry file still has a manifest,
     // a part list and every other file, and a caller deciding what to do about
     // it needs all of them. Check `Project.Resolved` before drawing.
-    public static Result<CuboidyPackage> LoadDirectory(string directory)
+    //
+    // References stay inside `directory` unless `scope` says otherwise.
+    public static Result<CuboidyPackage> LoadDirectory(
+        string directory, ReferenceScope scope = ReferenceScope.Package)
     {
         if (directory is null) throw new ArgumentNullException(nameof(directory));
         return Load(directory, reference =>
         {
             Result<string> text = ReadPackageFile(Combine(directory, reference));
             return text.Ok ? text.Value : null;
-        });
+        }, scope);
     }
 
     // The same walk over any storage: `read` is handed a package-relative §8
@@ -90,7 +167,12 @@ public static class PackageLoader
     // Text should come back as `ReadPackageFile` leaves it: UTF-8, lossy, BOM
     // kept, so a BOM fails at the JSON parser exactly as it does in the
     // reference.
-    public static Result<CuboidyPackage> Load(string directory, Func<string, string?> read)
+    //
+    // `scope` (default `Package`) decides which paths are handed to `read` at
+    // all; a refused one is left out like an unreadable one, and its
+    // diagnostic says why.
+    public static Result<CuboidyPackage> Load(
+        string directory, Func<string, string?> read, ReferenceScope scope = ReferenceScope.Package)
     {
         if (directory is null) throw new ArgumentNullException(nameof(directory));
         if (read is null) throw new ArgumentNullException(nameof(read));
@@ -118,7 +200,7 @@ public static class PackageLoader
         // duplicating it would say the same thing twice in two vocabularies.
         void Stage(string reference)
         {
-            if (files.ContainsKey(reference)) return;
+            if (files.ContainsKey(reference) || !ReferenceAllowed(reference, scope)) return;
             string? text = read(reference);
             if (text is not null) files[reference] = text;
         }
@@ -136,7 +218,9 @@ public static class PackageLoader
         foreach (string reference in Project.PalettePathsOf(staged.Geometries)) Stage(reference);
 
         return Result.Ok(new CuboidyPackage(
-            directory, manifest, Project.ResolveProject(manifest, files), files));
+            directory, manifest,
+            ExplainRefusedReferences(Project.ResolveProject(manifest, files), scope),
+            files));
     }
 
     // What a failure names: the package-relative path under the directory as

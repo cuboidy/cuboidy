@@ -1,0 +1,13 @@
+{
+  "name": "reacher",
+  "version": "0.13",
+  "palette": "../shared/palette.json",
+  "geometry": ["parts/body.json", "../shared/secret.json"],
+  "parts": [
+    { "name": "body" },
+    { "name": "lid", "parent": "body", "position": [0, 1, 0] },
+    { "name": "cap", "parent": "body", "position": [0, 2, 0], "geometry": { "path": "a/../../shared/secret.json", "part": "lid" } },
+    { "name": "tag", "parent": "body", "position": [1, 0, 0], "geometry": { "size": [1, 1, 1], "voxels": [["0"]] } }
+  ],
+  "animations": { "walk": "../shared/walk.json" }
+}

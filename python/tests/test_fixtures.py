@@ -21,6 +21,9 @@ DOCUMENT_READERS = {
     "palette": parse_palette_file_text,
 }
 PACKAGE_KINDS = {"project", "resolves"}
+# Read by a test of their own, because what they pin is how a load is called
+# rather than a code a document reports.
+OWN_TEST_KINDS = {"references": "test_reference_scope.py"}
 
 
 def _read(path):
@@ -34,7 +37,8 @@ class FixtureTests(unittest.TestCase):
         self.assertTrue(kinds)
         for kind in kinds:
             self.assertTrue(
-                kind in DOCUMENT_READERS or kind in PACKAGE_KINDS, f"fixtures/{kind}/ has no reader in test_fixtures.py"
+                kind in DOCUMENT_READERS or kind in PACKAGE_KINDS or kind in OWN_TEST_KINDS,
+                f"fixtures/{kind}/ has no reader in test_fixtures.py",
             )
 
     def test_every_document_reports_the_code_its_directory_is_named_after(self):

@@ -44,6 +44,7 @@ public partial class AddonTests : Node
         Run("a part hidden at rest is hidden until a clip shows it", RestVisibility);
         Run("a keyframe scale of 0 poses without failing", ScaleZero);
         Run("a negative keyframe scale mirrors the part's node", Mirror);
+        Run("references stay inside the package unless the caller widens them", ReferenceScope);
 
         GD.Print($"addon tests: {_passed} passed, {_failed} failed");
         GetTree().Quit(_failed == 0 ? 0 : 1);
@@ -275,6 +276,33 @@ public partial class AddonTests : Node
         {
             node.QueueFree();
         }
+    }
+
+    // SPEC §8, through FileAccess: the fixture's model names `../shared/`
+    // five ways, and the reader opens none of it unless asked to.
+    private static void ReferenceScope()
+    {
+        string model = $"{Repo}/fixtures/references/outside-package/model".SimplifyPath();
+
+        Cub.Result<Cub.CuboidyPackage> inside = CuboidyPackageReader.LoadDirectory(model);
+        Expect(inside.Ok, "default load");
+        Expect(inside.Value.Project.Diagnostics.Count == 3, $"default: {inside.Value.Project.Diagnostics.Count} diagnostics");
+        foreach (Cub.ProjectDiagnostic d in inside.Value.Project.Diagnostics)
+        {
+            Expect(d.Diag.Message.StartsWith($"not read: {d.File} — it is outside the package folder", StringComparison.Ordinal),
+                d.Diag.Message);
+        }
+
+        Expect(!inside.Value.Files.Keys.Any(k => k.StartsWith("..", StringComparison.Ordinal)), "default read outside");
+
+        Cub.Result<Cub.CuboidyPackage> any = CuboidyPackageReader.LoadDirectory(model, Cub.ReferenceScope.Any);
+        Expect(any.Ok && any.Value.Project.Resolved, "any: not resolved");
+
+        // A one-file model under a name of its own, as a player's import is
+        // filed: with `None` it can name nothing beside it.
+        Cub.Result<Cub.CuboidyPackage> alone =
+            CuboidyPackageReader.LoadDirectory($"{model}/cuboidy.json", Cub.ReferenceScope.None);
+        Expect(alone.Ok && alone.Value.Files.Count == 0, "none: read a file beside the manifest");
     }
 
     private void ScaleZero()

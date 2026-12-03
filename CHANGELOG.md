@@ -30,6 +30,25 @@ the format offered, and a clip borrowed from another model cannot carry it.
   it stays hidden, which is what hiding the frames but the first is for. W10
   still says whether exactly one frame is on at every instant.
 
+### A reader stays inside the package unless asked — §8
+
+A `../` reference was followed by every reader to whatever file it reached:
+the geometry list, a part's `geometry.path`, a clip, the manifest's palette
+and a geometry file's palette alike. A model received from someone else
+could make the game open any file the game could read. Now a reader reads
+only inside the package folder by default; a reference that leaves it is not
+opened and is reported as `missing`, saying why. A workspace-aware caller can
+allow it, and a caller can refuse every reference, for a one-file model
+received from elsewhere. Absolute paths were already `invalid-value` and stay
+so. The format does not change, only what a reader does by default:
+
+- TypeScript `loadPackage(dir, read, { references })`, C#
+  `PackageLoader.Load(dir, read, scope)` / `CuboidyModel.Load(dir, scope)`,
+  Python `load(dir, read, references=...)` / `CuboidyModel.load(dir,
+  references=...)`, the Godot addon's `CuboidyPackageReader.LoadModel(path,
+  scope)`: `package` (the default), `none`, `any`.
+- `cuboidy-lint` and the other CLIs read with the default.
+
 ### §6.5 says a negative keyframe `scale` mirrors the part
 
 It was accepted and nowhere stated, and two renderers disagreed about it:

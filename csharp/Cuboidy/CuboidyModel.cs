@@ -74,9 +74,11 @@ public sealed class CuboidyModel
     // Read a package off disk and resolve it. The failure is only about the
     // MANIFEST; everything a manifest references that could not be read comes
     // back on `Project.Diagnostics`, so check `Resolved` before drawing.
-    public static Result<CuboidyModel> Load(string directory)
+    //
+    // References stay inside `directory` unless `scope` says otherwise (§8).
+    public static Result<CuboidyModel> Load(string directory, ReferenceScope scope = ReferenceScope.Package)
     {
-        Result<CuboidyPackage> package = PackageLoader.LoadDirectory(directory);
+        Result<CuboidyPackage> package = PackageLoader.LoadDirectory(directory, scope);
         return package.Ok ? Result.Ok(From(package.Value)) : package.ToError<CuboidyModel>();
     }
 

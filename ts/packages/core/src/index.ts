@@ -8,8 +8,13 @@ export {
 } from './manifest.js';
 export type { Manifest, ManifestPart, PublishedSocket } from './manifest.js';
 export { EXTENSION_DEPTH_MAX, ExtensionsSchema } from './extensions.js';
-export { loadPackage, stagePackageFiles } from './package-loader.js';
-export type { LoadedPackage, PackageReader } from './package-loader.js';
+export {
+  explainRefusedReferences,
+  loadPackage,
+  referenceAllowed,
+  stagePackageFiles,
+} from './package-loader.js';
+export type { LoadOptions, LoadedPackage, PackageReader, ReferenceScope } from './package-loader.js';
 export type { Extensions } from './extensions.js';
 
 export {

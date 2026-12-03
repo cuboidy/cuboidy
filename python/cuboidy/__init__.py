@@ -52,7 +52,15 @@ from .manifest import (
 from .mesh import MeshData, MeshGroup, MeshMaterial, OpenBoundaryCull, build_mesh, compare_materials, voxel_at
 from .model import CuboidyModel, Placement
 from .open_boundary import OpenPlane, RestPlacement, bounds_of, face_on_open_plane, open_planes_for
-from .package_loader import CuboidyPackage, load, load_directory, load_files
+from .package_loader import (
+    REFERENCE_SCOPES,
+    CuboidyPackage,
+    explain_refused_references,
+    load,
+    load_directory,
+    load_files,
+    reference_allowed,
+)
 from .palette_file import parse_palette_file, parse_palette_file_text
 from .project import (
     MANIFEST_FILE,

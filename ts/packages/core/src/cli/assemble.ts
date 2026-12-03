@@ -16,7 +16,7 @@ import {
   type GeometryFile,
   type ResolvedPart as ProjectPart,
 } from '../project.js';
-import { stagePackageFiles } from '../package-loader.js';
+import { explainRefusedReferences, stagePackageFiles } from '../package-loader.js';
 import { tryReadText } from './fs.js';
 
 // Shared assembly layer used by cuboidy-view (2D projection),
@@ -148,7 +148,7 @@ export async function loadAndAssemble(dir: string): Promise<LoadResult | LoadErr
     return { ok: false, message: `cannot read ${unreadable}`, exitCode: 2 };
   }
 
-  const project = resolveProject(manifest, files);
+  const project = explainRefusedReferences(resolveProject(manifest, files));
   if (!project.complete) {
     const first = project.diagnostics[0]!;
     return {

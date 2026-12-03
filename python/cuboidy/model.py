@@ -83,18 +83,20 @@ class CuboidyModel:
         self._culls: Optional[Dict[str, OpenBoundaryCull]] = None
 
     @staticmethod
-    def load(directory: str) -> Result:
+    def load(directory: str, references: str = "package") -> Result:
         """Result[CuboidyModel] from a package directory. The failure is only
-        about the MANIFEST; check `resolved` before drawing."""
-        r = load_directory(directory)
+        about the MANIFEST; check `resolved` before drawing. References stay
+        inside `directory` unless `references` says otherwise ("none" for a
+        model received from elsewhere, "any" to follow `..`; SPEC §8)."""
+        r = load_directory(directory, references)
         return Result.success(CuboidyModel(r.value)) if r.ok else r
 
     @staticmethod
-    def load_files(files: Mapping[str, str]) -> Result:
+    def load_files(files: Mapping[str, str], references: str = "package") -> Result:
         """Result[CuboidyModel] from texts keyed by package-relative path,
         `cuboidy.json` among them -- `{"cuboidy.json": text}` for a one-file
         model."""
-        r = load_files(files)
+        r = load_files(files, references)
         return Result.success(CuboidyModel(r.value)) if r.ok else r
 
     @property

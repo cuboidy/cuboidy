@@ -3,7 +3,7 @@ import { join, resolve } from 'node:path';
 import { parseManifest } from '../manifest.js';
 import type { Manifest } from '../manifest.js';
 import { MANIFEST_FILE, resolveProject } from '../project.js';
-import { stagePackageFiles } from '../package-loader.js';
+import { explainRefusedReferences, stagePackageFiles } from '../package-loader.js';
 import { tryReadText } from './fs.js';
 import { CROSS_FILE, lintProject } from '../lint/project-lint.js';
 import { parseGeometryText } from '../geometry/parse.js';
@@ -127,7 +127,7 @@ export async function runLint(
       ? new Map<string, string>()
       : await stagePackageFiles(manifest, (ref) => tryReadText(join(root, ref)));
 
-  const project = resolveProject(manifest, files);
+  const project = explainRefusedReferences(resolveProject(manifest, files));
   for (const d of project.diagnostics) {
     diagnostics.push({ file: join(root, d.file), diag: d.diag });
   }

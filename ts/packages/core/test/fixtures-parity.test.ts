@@ -44,7 +44,10 @@ const REPO_ROOT = resolve(
 type KindCheck =
   | { shape: 'document'; parse: (json: unknown) => Result<unknown> }
   | { shape: 'package' }
-  | { shape: 'resolving package' };
+  | { shape: 'resolving package' }
+  // Read by a test of its own, named here, because what it pins is how a
+  // load is called rather than a code a document reports.
+  | { shape: 'own test'; test: string };
 
 const KINDS: Record<string, KindCheck> = {
   geometry: { shape: 'document', parse: parseGeometry },
@@ -52,6 +55,7 @@ const KINDS: Record<string, KindCheck> = {
   palette: { shape: 'document', parse: parsePaletteFile },
   project: { shape: 'package' },
   resolves: { shape: 'resolving package' },
+  references: { shape: 'own test', test: 'reference-scope.test.ts' },
 };
 
 async function kinds(): Promise<string[]> {
@@ -148,6 +152,7 @@ describe('fixtures parity', () => {
     for (const kind of await kinds()) {
       const check = KINDS[kind];
       if (check === undefined) continue; // reported by the test above
+      if (check.shape === 'own test') continue;
       const root = join(REPO_ROOT, 'fixtures', kind);
       const codeDirs = await readdir(root);
       expect(codeDirs.length, `fixtures/${kind} is empty`).toBeGreaterThan(0);

@@ -157,6 +157,18 @@ fixtures/
     └── missing/
         └── part-in-no-file/           a manifest part that no listed file
                                        defines
+├── references/                        how far a reader follows references (§8)
+│   └── outside-package/
+│       ├── model/                     reaches ../shared/ five ways: the geometry
+│       │                              list, a part's geometry.path (spelled
+│       │                              a/../../), a clip, the manifest's palette,
+│       │                              and parts/body.json's palette. By default
+│       │                              none of it is opened: three `missing`
+│       │                              diagnostics, each saying it leaves the
+│       │                              package. Allowed to follow `..`, it loads
+│       │                              whole; allowed nothing, only the manifest
+│       │                              is read
+│       └── shared/                    the files outside the package
 └── resolves/                          packages that MUST load (no code level)
     └── manifest-palette/              §6.1 / §6.13: the manifest names its own
                                        palette file, `colors.json`, for inline

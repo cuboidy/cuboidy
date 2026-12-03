@@ -1,6 +1,7 @@
 import { parseManifest, type Manifest } from './manifest.js';
 import {
   MANIFEST_FILE,
+  normalizeRefPath,
   palettePathsOf,
   projectFilePaths,
   resolveGeometries,
@@ -25,6 +26,64 @@ import { err, ok, type Result } from './result.js';
 // file holds it: UTF-8, a BOM left in so the JSON parser refuses it (§9).
 export type PackageReader = (path: string) => string | null | Promise<string | null>;
 
+// Which references a load may follow (SPEC §8).
+//
+// - `package` — the default: only files inside the package folder. A path
+//   that resolves above it (`../shared/walk.json`, or `a/../../x.json`) is
+//   not handed to `read` at all.
+// - `none` — no file but the manifest: for a one-file model received from
+//   elsewhere, whose folder is not its own (a folder of imported models,
+//   each filed under a name of its own, can otherwise name its neighbours).
+// - `any` — follow `..` wherever it leads: for a workspace-aware caller that
+//   knows what is above the package and means to read it.
+//
+// Absolute paths, drive letters, URLs and backslashes never get this far:
+// they fail the §8 path check in the manifest or geometry parser, whatever
+// the scope.
+export type ReferenceScope = 'package' | 'none' | 'any';
+
+export interface LoadOptions {
+  references?: ReferenceScope;
+}
+
+// Whether a package-relative path may be read under `scope`.
+export function referenceAllowed(path: string, scope: ReferenceScope = 'package'): boolean {
+  if (scope === 'any') return true;
+  if (scope === 'none') return false;
+  const p = normalizeRefPath(path);
+  return p !== '..' && !p.startsWith('../');
+}
+
+// A refused reference is left out of the files, so the resolver reports it as
+// `missing` like any file it was not given; this says why, on that same
+// diagnostic. §8 already calls an out-of-package reference unreadable to a
+// tool scoped to one folder, so the code stays `missing`.
+export function explainRefusedReferences(
+  project: ResolvedProject,
+  scope: ReferenceScope = 'package',
+): ResolvedProject {
+  if (scope === 'any') return project;
+  const why =
+    scope === 'none'
+      ? 'this load allows no files but the manifest'
+      : 'it is outside the package folder (SPEC §8)';
+  let changed = false;
+  const diagnostics = project.diagnostics.map((d) => {
+    const prefix = `cannot read ${d.file}`;
+    const refused =
+      d.diag.code === 'missing' &&
+      !referenceAllowed(d.file, scope) &&
+      d.diag.message.startsWith(prefix);
+    if (!refused) return d;
+    changed = true;
+    return {
+      ...d,
+      diag: { ...d.diag, message: `not read: ${d.file} — ${why}${d.diag.message.slice(prefix.length)}` },
+    };
+  });
+  return changed ? { ...project, diagnostics } : project;
+}
+
 export interface LoadedPackage {
   // What the caller called it. Only recorded, and named in a failure.
   directory: string;
@@ -39,13 +98,18 @@ export interface LoadedPackage {
 // animations), then the palette files named INSIDE geometry files, visible
 // only once those are parsed. A path that cannot be read is left out, and
 // `resolveProject` reports it as `missing` against the path the author wrote.
+//
+// `opts.references` (default `package`) decides which paths are handed to
+// `read` at all; a refused one is left out like an unreadable one.
 export async function stagePackageFiles(
   manifest: Manifest,
   read: PackageReader,
+  opts: LoadOptions = {},
 ): Promise<Map<string, string>> {
+  const scope = opts.references ?? 'package';
   const files = new Map<string, string>();
   const stage = async (path: string) => {
-    if (files.has(path)) return;
+    if (files.has(path) || !referenceAllowed(path, scope)) return;
     const text = await read(path);
     if (text !== null) files.set(path, text);
   };
@@ -64,10 +128,15 @@ export async function stagePackageFiles(
 // not be read is a diagnostic on `project`, so check `project.resolved`
 // before drawing. A host whose model of one file is not called
 // `cuboidy.json` answers that name with the file it has.
+//
+// References stay inside the package folder unless `opts.references` says
+// otherwise (see ReferenceScope).
 export async function loadPackage(
   directory: string,
   read: PackageReader,
+  opts: LoadOptions = {},
 ): Promise<Result<LoadedPackage>> {
+  const scope = opts.references ?? 'package';
   const where =
     directory === '' ? MANIFEST_FILE : `${directory.replace(/[/\\]+$/, '')}/${MANIFEST_FILE}`;
   const text = await read(MANIFEST_FILE);
@@ -80,11 +149,11 @@ export async function loadPackage(
   }
   const parsed = parseManifest(json);
   if (!parsed.ok) return err(parsed.code, `${where}: ${parsed.message}`, parsed.path);
-  const files = await stagePackageFiles(parsed.value, read);
+  const files = await stagePackageFiles(parsed.value, read, { references: scope });
   return ok({
     directory,
     manifest: parsed.value,
-    project: resolveProject(parsed.value, files),
+    project: explainRefusedReferences(resolveProject(parsed.value, files), scope),
     files,
   });
 }

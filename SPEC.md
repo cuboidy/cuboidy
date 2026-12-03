@@ -1182,10 +1182,25 @@ Examples (assuming the reference is written in `models/owl/cuboidy.json`):
 | `../shared/walk.json` | `models/shared/walk.json` |
 
 A `../` path resolves as shown, but it leaves the package, and §3 defines a
-model as a self-contained folder. Such a reference is syntactically valid and
-may load in a tool that can see the parent directory, while a tool scoped to
-one folder — a browser editor granted access to that folder, for instance —
-cannot resolve it and reports it as unreadable. Keep references inside the
+model as a self-contained folder. Such a reference is syntactically valid, but
+**a reader does not follow it unless its caller asked it to**:
+
+- By default a reader reads only files inside the package folder. A reference
+  that resolves above it — `../shared/walk.json`, or `a/../../x.json`, judged
+  after `.` and `..` are resolved — is not opened at all, and is reported as
+  **`missing`**, saying that it leaves the package. A model is often received
+  from someone else, and a reference is otherwise a way for it to make the
+  reader open any file the reader can reach.
+- A caller that knows what lies above the package and means to read it — a
+  workspace of models sharing one palette, for instance — may let a reader
+  follow such references.
+- A caller may also refuse every reference: a one-file model (§6.9) received
+  from elsewhere is often kept in a folder that is not its own, among other
+  files, and then even a reference that stays inside that folder names a file
+  the model does not own.
+
+Absolute paths, URLs and the rest of the forbidden forms above are
+`invalid-value` whatever the caller allows. Keep references inside the
 package unless the consumer is known to be workspace-aware.
 
 Reference cycles (a → b → a) are an error.
